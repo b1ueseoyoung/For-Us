@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ForUS 프로토타입</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sun-typeface/SUITE@2/fonts/variable/woff2/SUITE-Variable.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="stage" data-theme="light">
+  <nav class="who" aria-label="볼 휴대폰">
+    <button data-who="a" aria-pressed="true">지우 폰</button>
+    <button data-who="b" aria-pressed="false">민호 폰</button>
+  </nav>
+  <section class="phones">
+    <div class="device"><div class="phone" id="phone-a"></div></div>
+    <div class="device"><div class="phone" id="phone-b"></div></div>
+  </section>
+  <aside class="panel" aria-label="조절판">
+    <h1>조절판</h1>
+    <fieldset>
+      <legend>화면 모드</legend>
+      <div class="seg" data-set="theme"><button data-v="light">라이트</button><button data-v="dark">다크</button></div>
+    </fieldset>
+    <fieldset>
+      <legend>스프링</legend>
+      <label>response <output id="o-response"></output><input type="range" id="response" min="0.15" max="0.8" step="0.01"></label>
+      <label>dampingFraction <output id="o-damping"></output><input type="range" id="damping" min="0.4" max="1" step="0.01"></label>
+      <div class="seg" data-set="speed"><button data-v="1">원래 속도</button><button data-v="0.2">5배 느리게</button></div>
+      <button class="plain" id="spring-reset">기획서 값으로</button>
+    </fieldset>
+    <fieldset>
+      <legend>두 폰의 화면</legend>
+      <div class="seg" data-set="screen"><button data-v="app">앱</button><button data-v="lock">잠금화면</button><button data-v="home">홈 위젯</button></div>
+    </fieldset>
+    <fieldset>
+      <legend>계절 리포트 배너</legend>
+      <div class="seg" data-set="news"><button data-v="date">날짜대로</button><button data-v="spring">봄</button><button data-v="summer">여름</button><button data-v="autumn">가을</button><button data-v="winter">겨울</button></div>
+      <p class="note">‘날짜대로’가 실제 앱의 동작입니다. 계절이 바뀌고 2주 동안만 뜹니다. 지금 보려면 계절을 고르세요. 지운 배너도 다시 뜹니다.</p>
+    </fieldset>
+    <fieldset>
+      <legend>AI로 나간 내용</legend>
+      <pre id="log">아직 없음</pre>
+      <p class="note">프로토타입의 AI 응답은 기기 안 규칙으로 흉내 냅니다. 실제 전송은 없습니다.</p>
+    </fieldset>
+    <fieldset>
+      <legend>데이터</legend>
+      <button class="plain" id="seed">예시 대화로 되돌리기</button>
+      <button class="plain" id="fresh">가입부터 시작</button>
+    </fieldset>
+  </aside>
+</main>
+<script src="logic.js"></script>
+<script src="card.js"></script>
+<script src="sample.js"></script>
+<script src="story.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
