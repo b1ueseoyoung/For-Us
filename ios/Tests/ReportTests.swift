@@ -1,4 +1,5 @@
 import ForUSCore
+import Observation
 import SwiftUI
 import XCTest
 @testable import ForUS
@@ -60,6 +61,15 @@ import XCTest
         let fresh = Demo.store(at: "chat"), r = await Report.make(Term.today(.now), fresh, today: true)
         XCTAssertEqual(r.stage.word, "오늘"); XCTAssertFalse(r.stage.range.contains("-"))
         for f in Format.allCases where f != .polaroid || !r.pics.isEmpty { try attach(r.picture(f, partner: "민호", show: [.topics, .moments, .stats], line: ""), "54-today-\(f)") }
+    }
+
+    /// 답을 고르면 화면에 알려야 투명한 답 단추가 걷히고 다음 장으로 넘길 수 있다
+    func testAnswerReachesTheScreen() {
+        let reel = Reel(), told = expectation(description: "화면에 알림")
+        reel.start([Slide(id: "quiz", light: true, question: "누굴까?", say: "") { _, _, _, _ in }, Slide(id: "next", light: true, say: "") { _, _, _, _ in }])
+        XCTAssertTrue(withObservationTracking { reel.waiting } onChange: { told.fulfill() })
+        reel.pick(true); wait(for: [told], timeout: 1); XCTAssertFalse(reel.waiting)
+        reel.go(1); XCTAssertFalse(reel.waiting); reel.go(0); XCTAssertTrue(reel.waiting, "되돌아가면 다시 묻는다")
     }
 
     func testBannerCanBePutAway() {

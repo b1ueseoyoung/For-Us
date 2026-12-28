@@ -156,28 +156,31 @@ struct PastView: View {
     @ObservationIgnored private var last: Date?
 
     var slide: Slide? { slides.indices.contains(i) ? slides[i] : nil }
-    var waiting: Bool { slide?.question != nil && memos[i].pick == nil }
+    /// 퀴즈의 답을 기다리는 중인지. memos 는 화면이 지켜보지 않으므로 따로 적어 둔다
+    private(set) var waiting = false
+    private func look() { waiting = slide?.question != nil && memos[i].pick == nil }
     /// 지금 장이 얼마나 지났는지
     var part: Double {
         guard let s = slide, s.ms > 0 else { return 1 }
         if s.question != nil { return memos[i].pick == nil ? min(0.4, t / 9e3) : min(1, 0.4 + 0.6 * (t - memos[i].at) / s.ms) }
         return min(1, t / s.ms)
     }
-    func start(_ s: [Slide]) { slides = s; memos = s.map { _ in .init() }; i = 0; t = calm ? 2e4 : 0; wipe = 1 }
+    func start(_ s: [Slide]) { slides = s; memos = s.map { _ in .init() }; i = 0; t = calm ? 2e4 : 0; wipe = 1; look() }
     /// 사진을 바꾸고 돌아왔을 때. 보던 장에 그대로 머문다
     func swap(_ s: [Slide]) {
         let id = slide?.id, old = slides, kept = memos
         memos = s.map { n in old.firstIndex { $0.id == n.id }.map { kept[$0] } ?? .init() }
-        slides = s; i = s.firstIndex { $0.id == id } ?? 0; before = nil; wipe = 1
+        slides = s; i = s.firstIndex { $0.id == id } ?? 0; before = nil; wipe = 1; look()
     }
     func go(_ n: Int) {
         guard slides.indices.contains(n) else { return }
         before = (i, t); way = n < i ? -1 : 1; i = n; t = calm ? 2e4 : 0; wipe = calm ? 1 : 0
         if slides[n].question != nil { memos[n].pick = nil }
+        look()
     }
     func pick(_ mine: Bool) {
         guard waiting else { return }
-        memos[i].at = calm ? t - 2e4 : t; memos[i].pick = mine; t += 0.001 // 골랐다는 것을 화면에 알린다
+        memos[i].at = calm ? t - 2e4 : t; memos[i].pick = mine; t += 0.001; look() // 멈춘 화면도 다시 그리게 한다
         Haptic.send()
     }
     func step(_ now: Date) {
