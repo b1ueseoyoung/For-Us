@@ -191,26 +191,25 @@ enum Texture {
     static let grain = make(160, 160) { c in
         for i in 0..<25600 { c.setFillColor(gray: Paint.rnd(i, 11), alpha: 0.05); c.fill(CGRect(x: i % 160, y: i / 160, width: 1, height: 1)) }
     }
-    /// 창살 사이로 들어온 빛. 아주 작게 그린 뒤 키워서 부드럽게 번지게 한다
-    static let window: UIImage = {
-        var t = make(54, 96) { c in
-            c.setFillColor(red: 0.42, green: 0.353, blue: 0.322, alpha: 1); c.fill(CGRect(x: 0, y: 0, width: 54, height: 96)); c.setBlendMode(.clear)
-            let panes: [(Double, Double)] = [(6, 2), (27, -3), (1, 37), (22, 32), (-4, 72), (17, 67)]
-            for (x, y) in panes { c.addLines(between: [pt(x, y + 5), pt(x + 18, y), pt(x + 14, y + 30), pt(x - 4, y + 35)]); c.fillPath() }
-        }
-        for _ in 0..<2 { let small = t, w = Double(t.size.width) * 3, h = Double(t.size.height) * 3; t = make(w, h) { _ in small.draw(in: box(0, 0, w, h)) } }
-        return t
-    }()
+    /// 창살 사이로 들어온 빛
+    static let window = make(486, 864) { c in
+        c.scaleBy(x: 9, y: 9)
+        c.setFillColor(red: 0.42, green: 0.353, blue: 0.322, alpha: 1); c.fill(CGRect(x: 0, y: 0, width: 54, height: 96)); c.setBlendMode(.clear)
+        let panes: [(Double, Double)] = [(6, 2), (27, -3), (1, 37), (22, 32), (-4, 72), (17, 67)]
+        for (x, y) in panes { c.addLines(between: [pt(x, y + 5), pt(x + 18, y), pt(x + 14, y + 30), pt(x - 4, y + 35)]); c.fillPath() }
+    }.blurred(7)
 }
 
 extension UIImage {
     private static let lens = CIContext()
+    func blurred(_ sigma: Double) -> UIImage {
+        guard let sharp = CIImage(image: self), let out = Self.lens.createCGImage(sharp.clampedToExtent().applyingGaussianBlur(sigma: sigma), from: sharp.extent) else { return self }
+        return UIImage(cgImage: out)
+    }
     /// 화면 비율에 맞춰 잘라 흐리게 만든다
     func soft(_ tall: Double) -> UIImage {
         let f = UIGraphicsImageRendererFormat(); f.scale = 1; f.opaque = true
         let w = 270.0, h = (w * tall).rounded(), k = max(w / Double(size.width), h / Double(size.height)), iw = Double(size.width) * k, ih = Double(size.height) * k
-        let small = UIGraphicsImageRenderer(size: CGSize(width: w, height: h), format: f).image { _ in draw(in: box((w - iw) / 2, (h - ih) / 2, iw, ih)) }
-        guard let sharp = CIImage(image: small), let out = Self.lens.createCGImage(sharp.clampedToExtent().applyingGaussianBlur(sigma: 11), from: sharp.extent) else { return small }
-        return UIImage(cgImage: out)
+        return UIGraphicsImageRenderer(size: CGSize(width: w, height: h), format: f).image { _ in draw(in: box((w - iw) / 2, (h - ih) / 2, iw, ih)) }.blurred(11)
     }
 }

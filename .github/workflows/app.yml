@@ -60,7 +60,16 @@ jobs:
           set -o pipefail
           if [ ${{ matrix.part }} = 1 ]; then set -- -skip-testing:ForUSUITests/ScreenTests/testMotion; how=skip; else set --; how=only; fi
           for t in $SECOND; do set -- "$@" "-$how-testing:ForUSUITests/ScreenTests/$t"; done
-          xcodebuild test-without-building -project ForUS.xcodeproj -scheme ForUS -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" -resultBundlePath "$RUNNER_TEMP/test.xcresult" -parallel-testing-enabled NO "$@" 2>&1 | grep -E "error:|Test Case|\*\* " | tee "$RUNNER_TEMP/screens/test.log"
+          try() {
+            rm -rf "$RUNNER_TEMP/test.xcresult"
+            xcodebuild test-without-building -project ForUS.xcodeproj -scheme ForUS -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" -resultBundlePath "$RUNNER_TEMP/test.xcresult" -parallel-testing-enabled NO "$@" 2>&1 | tee "$RUNNER_TEMP/test-all.log" | grep -E "error:|Test Case|\*\* " | tee "$RUNNER_TEMP/screens/test.log"
+          }
+          if try "$@"; then exit 0; fi
+          if grep -q "Test Case" "$RUNNER_TEMP/screens/test.log"; then exit 1; fi
+          # 시뮬레이터 탓에 검사를 시작도 못 했을 때만 이유를 남기고 한 번 더 한다
+          tail -n 60 "$RUNNER_TEMP/test-all.log" > "$RUNNER_TEMP/screens/start.log"
+          xcrun simctl shutdown "$UDID" || true; xcrun simctl boot "$UDID" || true; xcrun simctl bootstatus "$UDID" >/dev/null
+          try "$@"
       - name: 화면 올리기
         if: ${{ !cancelled() }} # 새로 올리면 바로 비켜 준다
         run: |
