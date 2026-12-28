@@ -1,0 +1,4 @@
+** TEST BUILD SUCCEEDED **
+2026-12-28 02:09:18.077 appintentsmetadataprocessor[2390:10656] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+2026-12-28 02:09:18.548 appintentsmetadataprocessor[2396:10670] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+2026-12-28 02:09:18.869 appintentsmetadataprocessor[2402:10683] warning: Metadata extraction skipped. No AppIntents.framework dependency found.

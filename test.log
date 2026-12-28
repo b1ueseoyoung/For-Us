@@ -1,0 +1,27 @@
+Test Case '-[ForUSTests.StoreTests testLinkSharesNameAndColor]' started.
+Test Case '-[ForUSTests.StoreTests testMessageIsDeliveredThenRead]' started.
+Test Case '-[ForUSTests.StoreTests testNothingIsLostOrDoubledWhenTheLineDrops]' started.
+Test Case '-[ForUSTests.StoreTests testOnlyRecentMessagesAreLoaded]' started.
+Test Case '-[ForUSTests.StoreTests testOnlyRecentMessagesAreLoaded]' started.
+Test Case '-[ForUSTests.StoreTests testPhotoIsShrunk]' started.
+Test Case '-[ForUSTests.StoreTests testPlansAreSharedAndNotesAreNot]' started.
+Test Case '-[ForUSTests.StoreTests testPrivateNumbersAreHiddenInMemory]' started.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.002) seconds
+Test Case '-[ForUSUITests.ScreenTests testChat]' started.
+/Users/runner/work/For-Us/For-Us/ios/UITests/ScreenTests.swift:27: error: -[ForUSUITests.ScreenTests testChat] : XCTAssertTrue failed - TextField (First Match) 가 보이지 않는다
+Test Case '-[ForUSUITests.ScreenTests testChat]' failed (19.373 seconds).
+Test Case '-[ForUSUITests.ScreenTests testDark]' started.
+/Users/runner/work/For-Us/For-Us/ios/UITests/ScreenTests.swift:51: error: -[ForUSUITests.ScreenTests testDark] : XCTAssertTrue failed - Any (First Match) 가 보이지 않는다
+Test Case '-[ForUSUITests.ScreenTests testDark]' failed (14.324 seconds).
+Test Case '-[ForUSUITests.ScreenTests testJoin]' started.
+/Users/runner/work/For-Us/For-Us/ios/UITests/ScreenTests.swift:23: error: -[ForUSUITests.ScreenTests testJoin] : XCTAssertTrue failed - Any (First Match) 가 보이지 않는다
+Test Case '-[ForUSUITests.ScreenTests testJoin]' failed (29.305 seconds).
+Test Case '-[ForUSUITests.ScreenTests testScrollStartingOnBubble]' started.
+/Users/runner/work/For-Us/For-Us/ios/UITests/ScreenTests.swift:41: error: -[ForUSUITests.ScreenTests testScrollStartingOnBubble] : XCTAssertTrue failed - Any (First Match) 가 보이지 않는다
+Test Case '-[ForUSUITests.ScreenTests testScrollStartingOnBubble]' failed (18.360 seconds).
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.002) seconds
+** TEST EXECUTE FAILED **
