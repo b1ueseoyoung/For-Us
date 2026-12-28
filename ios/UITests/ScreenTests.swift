@@ -29,7 +29,7 @@ import XCTest
         open("chat"); see(field); pause(1); shot("6-chat")
         field.tap(); pause(0.6); field.typeText("그때 우동도 먹자"); shot("7-typing")
         app.buttons["보내기"].tap(); see(text("그때 우동도 먹자")); pause(2.8); see(text("읽음")); shot("8-sent")
-        XCTAssertTrue(app.keyboards.firstMatch.exists, "보낸 뒤에도 키보드가 남아 있어야 한다")
+        XCTAssertTrue(app.keyboards.firstMatch.exists, "보낸 뒤에도 키보드가 남아 있어야 한다. 입력창 선택: \(focused)")
         let bubble = text("그때 우동도 먹자")
         bubble.press(forDuration: 0.7); see(app.buttons["복사"]); pause(0.5); shot("9-press")
         app.buttons["❤️ 반응"].tap(); see(text("내 반응 ❤️")); pause(0.5); shot("10-reacted")
@@ -37,6 +37,21 @@ import XCTest
         app.buttons["보기"].tap(); see(text("성수역")); pause(0.5); shot("12-calendar")
         if Calendar.current.component(.day, from: .now) > 1 { text("사진 1장").tap(); pause(0.5); shot("12-calendar-photo") } // 예시 사진은 어제 것이다
         text("메모장").tap(); see(text("산미 없는 커피")); pause(0.4); shot("13-notes")
+    }
+
+    private var focused: Bool { field.value(forKey: "hasKeyboardFocus") as? Bool ?? false }
+
+    /// 보낸 뒤 키보드가 가끔 내려간 적이 있다. 여러 번 보내 보고, 내려가면 입력창이 선택을 잃었는지도 남긴다
+    func testKeyboardStays() {
+        var drops: [String] = []
+        for round in 1...4 {
+            open("chat"); see(field); field.tap(); pause(0.6)
+            for n in 1...3 {
+                field.typeText("\(n)번째"); app.buttons["보내기"].tap(); pause(2.5)
+                if !app.keyboards.firstMatch.exists { drops.append("\(round)-\(n) 선택 \(focused)"); shot("20-keyboard-\(round)-\(n)"); field.tap(); pause(0.6) }
+            }
+        }
+        XCTAssertTrue(drops.isEmpty, "12번 중 \(drops.count)번 키보드가 내려갔다: \(drops)")
     }
 
     func testPhoto() {
