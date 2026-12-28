@@ -3,7 +3,7 @@ on:
   push: { branches: [app] }
 permissions: { contents: write }
 env: { GH_TOKEN: "${{ github.token }}" }
-concurrency: { group: "app-${{ github.ref }}", cancel-in-progress: true }
+concurrency: { group: "checks-${{ github.ref }}", cancel-in-progress: true }
 
 jobs:
   # 진짜 Supabase 를 띄워서 서버 규칙과 앱의 통신 코드를 함께 검사한다
@@ -36,9 +36,11 @@ jobs:
   # 검사와 화면 찍기(screens). 커밋 제목에 [모션] 이 있으면 다섯 배 느리게 돌린 녹화(motion) 도 올린다
   ios:
     # 맥이 모자라 배정받지 못할 때가 많아서 두 종류에 함께 신청한다. 하나만 돌아도 된다
-    strategy: { fail-fast: false, matrix: { os: [macos-26, macos-26-intel] } }
+    # 검사는 두 묶음으로 나눠 함께 돌린다. 2 는 아래에 적은 것, 1 은 나머지 모두라서 새로 만든 검사도 빠지지 않는다
+    strategy: { fail-fast: false, matrix: { os: [macos-26, macos-26-intel], part: [1, 2] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
+    env: { SECOND: "testReport testKeyboardStays testMemo testDark testDarkPages testWritePlan" }
     steps:
       - uses: actions/checkout@v7
       - name: 준비
@@ -56,7 +58,9 @@ jobs:
         working-directory: ios
         run: |
           set -o pipefail
-          xcodebuild test-without-building -project ForUS.xcodeproj -scheme ForUS -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" -resultBundlePath "$RUNNER_TEMP/test.xcresult" -parallel-testing-enabled NO -skip-testing:ForUSUITests/ScreenTests/testMotion 2>&1 | grep -E "error:|Test Case|\*\* " | tee "$RUNNER_TEMP/screens/test.log"
+          if [ ${{ matrix.part }} = 1 ]; then set -- -skip-testing:ForUSUITests/ScreenTests/testMotion; how=skip; else set --; how=only; fi
+          for t in $SECOND; do set -- "$@" "-$how-testing:ForUSUITests/ScreenTests/$t"; done
+          xcodebuild test-without-building -project ForUS.xcodeproj -scheme ForUS -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" -resultBundlePath "$RUNNER_TEMP/test.xcresult" -parallel-testing-enabled NO "$@" 2>&1 | grep -E "error:|Test Case|\*\* " | tee "$RUNNER_TEMP/screens/test.log"
       - name: 화면 올리기
         if: always()
         run: |
@@ -64,10 +68,10 @@ jobs:
           grep -hE "error:" "$RUNNER_TEMP"/screens/*.log | sort -u | head -8 | sed 's/^/::error::/' || true
           xcrun xcresulttool export attachments --path "$RUNNER_TEMP/test.xcresult" --output-path "$RUNNER_TEMP/raw" >/dev/null 2>&1 || true
           python3 ios/ci/shots.py "$RUNNER_TEMP/raw" "$RUNNER_TEMP/screens/shots" || true
-          sh ios/ci/publish.sh screens "$RUNNER_TEMP/screens"
+          sh ios/ci/publish.sh screens-${{ matrix.part }} "$RUNNER_TEMP/screens"
       # 오래 걸려서 커밋 제목에 [모션] 이 있을 때만 돌린다
       - name: 모션 녹화
-        if: ${{ !cancelled() && steps.build.outcome == 'success' && contains(github.event.head_commit.message, '[모션]') }}
+        if: ${{ matrix.part == 1 && !cancelled() && steps.build.outcome == 'success' && contains(github.event.head_commit.message, '[모션]') }}
         working-directory: ios
         run: |
           xcrun simctl io "$UDID" recordVideo --codec h264 --force "$RUNNER_TEMP/motion.mp4" & REC=$!

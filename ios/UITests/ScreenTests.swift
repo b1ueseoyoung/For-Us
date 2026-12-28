@@ -150,6 +150,22 @@ import XCTest
         app.buttons["기억함"].tap(); button("메모장").tap(); button("민호 메모", "고치기").tap(); see(app.textViews.firstMatch); pause(0.6); shot("39-dark-memo")
     }
 
+    /// 장면마다의 그림은 ReportTests 가 찍는다. 여기서는 열고, 고르고, 넘기고, 보내고, 지우는 것을 본다
+    func testReport() {
+        open("chat", "-past", "1", "-season", "autumn"); see(field); app.buttons["기억함"].tap()
+        let card = button("가을 리포트가"), next = app.buttons["다음 장면"], again = app.buttons["처음부터 다시"], guess = button("민호일 것 같아요")
+        see(card); pause(2.6); shot("43-banner"); card.tap(); see(next); pause(3); shot("44-report-cover")
+        for _ in 0..<12 where !again.exists {
+            if guess.exists { shot("45-report-quiz"); guess.tap(); XCTAssertTrue(guess.waitForNonExistence(timeout: 3)); pause(2.2); shot("46-report-answer") }
+            next.tap(); pause(1.1)
+        }
+        see(again); pause(2); shot("47-report-end"); app.buttons["이미지로 공유"].tap(); pause(4); shot("48-report-share")
+        app.terminate(); app.launch(); see(field); app.buttons["기억함"].tap(); see(card); card.tap(); see(next); app.buttons["닫기"].tap(); see(card)
+        app.buttons["가을 리포트 배너 지우기"].tap(); see(app.buttons["되돌리기"]); XCTAssertTrue(card.waitForNonExistence(timeout: 3)); app.buttons["되돌리기"].firstMatch.tap(); see(card)
+        app.buttons["내 프로필"].tap(); button("지난 리포트").tap(); see(button("9월부터 11월까지")); pause(1.6); shot("49-past-reports")
+        button("9월부터 11월까지").tap(); see(next)
+    }
+
     /// 다섯 배 느리게 돌려서 녹화한다. 모션을 한 장씩 보기 위한 것
     func testMotion() {
         open("chat", "-speed", "0.2")

@@ -6,7 +6,7 @@ struct MemoryView: View {
     @Environment(Store.self) private var store
     @Environment(\.tone) private var tone
     @Binding var place: HomeView.Place
-    var open: (Page) -> Void, detail: (UUID) -> Void, added: (UUID) -> Void
+    var open: (Page) -> Void, detail: (UUID) -> Void, added: (UUID) -> Void, report: (Term) -> Void, dismissed: (Term) -> Void
 
     var body: some View {
         ScrollView {
@@ -17,7 +17,16 @@ struct MemoryView: View {
                 }
                 .padding(.top, 6).padding(.bottom, 22)
                 switch place {
-                case .calendar: MonthView(show: detail, added: added)
+                case .calendar:
+                    if let news = store.news {
+                        SeasonCard(term: news, news: true) { report(news) }
+                            .overlay(alignment: .topTrailing) {
+                                Button { dismissed(news) } label: { Image(systemName: "xmark").font(.system(size: 15, weight: .bold)).frame(width: 46, height: 46).contentShape(Rectangle()) }
+                                    .buttonStyle(.plain).foregroundStyle(news.season == .autumn || news.season == .winter ? Color.white : .on).accessibilityLabel("\(news.season.name) 리포트 배너 지우기")
+                            }
+                            .padding(.bottom, 22).transition(.opacity)
+                    }
+                    MonthView(show: detail, added: added)
                 case .notes: VStack(spacing: 16) { ForEach([false, true], id: \.self) { me in PadView(aboutMe: me) { open(.memo(aboutMe: me)) } } }
                 }
             }

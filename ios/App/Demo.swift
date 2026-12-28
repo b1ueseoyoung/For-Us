@@ -29,10 +29,10 @@ actor DemoRelay: Relay {
 }
 
 @MainActor enum Demo {
-    static func store(at step: String) -> Store {
+    static func store(at step: String, past full: Bool = Launch.value("past") != nil) -> Store {
         let box = try! ModelContainer(for: Schema(Store.models), configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let start = Calendar.current.date(byAdding: .day, value: -284, to: .now)!
-        if step == "chat" { talk(box.mainContext) }
+        if step == "chat" { talk(box.mainContext); if full { past(box.mainContext, since: start) } }
         let s = Store(relay: DemoRelay(linked: step == "chat" ? start : nil), container: box)
         if step != "hello" { s.edit { $0.signed = true } }
         if step == "code" || step == "chat" { s.introduce(name: "지우", tint: .apricot) }
@@ -61,6 +61,40 @@ actor DemoRelay: Relay {
         _ = say(false, ago(22), "토요일 7시에 성수역에서 볼까?"); _ = say(true, ago(20), "좋아")
         for (i, (list, about, title)) in [("좋아하는 거", false, "산미 없는 커피"), ("좋아하는 거", false, "참치김밥"), ("좋아하는 거", false, "밤에 드라이브"), ("못 먹는 거", false, "고수"), ("갖고 싶은 거", true, "필름 카메라")].enumerated() {
             c.insert(Memory(mine: true, at: ago(1000 - Double(i)), from: nil, title: title, list: list, aboutMe: about))
+        }
+        try! c.save()
+    }
+
+    // MARK: 계절 리포트를 볼 수 있게 채우는 지난 계절. 시제품의 예시를 줄인 것이다
+
+    private static let common = ["일어났어?|방금 일어났어", "점심 뭐 먹었어?|김치찌개|맛있겠다", "퇴근했다|고생했어", "지금 지하철|조심히 와", "뭐 해?|드라마 보는 중|ㅋㅋ 나도", "회의 언제 끝나|이제 시작이야 ㅠㅠ|힘내", "집 도착|푹 쉬어", "저녁은?|아직|밥 챙겨 먹어", "보고 싶다|나도", "오늘 너무 웃겼어 ㅋㅋㅋㅋ|ㅋㅋㅋㅋㅋ 그만해", "자?|아니 아직|잘 자"]
+    private static let more: [Season: [String]] = [
+        .spring: ["오늘 날씨 미쳤다|산책 갈까?|좋아", "새로 생긴 카페 가 봤어?|아직. 같이 가자", "딸기 샀어|나도 줘"], .summer: ["더워서 잠이 안 와|나도. 선풍기 틀었어|아이스크림 먹을까", "냉면 먹고 싶다|지금?|지금 ㅋㅋㅋ", "맥주 한 캔?|콜 ㅋㅋㅋ"],
+        .autumn: ["군고구마 샀어|한 입만|두 개 샀지", "떡볶이 먹을까|순대도|튀김도", "김치찌개 끓였다|밥 먹으러 갈게 ㅋㅋ", "하늘 봐|진짜 높다"], .winter: ["춥다|감기 조심해", "손 시려|장갑 어디 뒀어", "집에 왔어|고생했어. 푹 쉬어"]]
+    private static let hours: [Season: [Int]] = [.spring: [8, 9, 12, 13, 18, 20, 22], .summer: [12, 18, 21, 22, 23, 0, 0, 1, 2], .autumn: [8, 12, 18, 19, 20, 22], .winter: [8, 18, 21, 22, 22, 23]]
+
+    private static func past(_ c: ModelContext, since start: Date) {
+        let cal = Calendar.current; var seed = 7
+        func rnd() -> Double { seed = seed * 16807 % 2147483647; return Double(seed) / 2147483647 }
+        func put(_ mine: Bool, _ at: Date, _ text: String?, _ love: Int = 0) -> Message? {
+            guard at >= start, at < cal.date(byAdding: .day, value: -4, to: .now)! else { return nil }
+            let m = Message(mine: mine, at: at, text: text, photo: text == nil ? dusk() : nil, ratio: 1.25, stage: .read, seen: true)
+            m.myEmoji = love > 1 ? "❤️" : nil; m.yourEmoji = love > 0 ? "❤️" : nil; c.insert(m); return m
+        }
+        _ = put(true, start.addingTimeInterval(60), "우리 오늘부터 1일이다", 1); _ = put(false, start.addingTimeInterval(120), "ㅋㅋㅋ 아직 실감 안 나")
+        for term in [Term.at(.now)] + Term.past(.now, since: start) {
+            let pool = common + more[term.season]! + more[term.season]!, span = Int(term.to.timeIntervalSince(term.from) / 86400)
+            for i in 0..<span { for _ in 0..<3 where rnd() < 0.5 {
+                let h = hours[term.season]![Int(rnd() * Double(hours[term.season]!.count))], day = cal.date(byAdding: .day, value: i + (h < 5 ? 1 : 0), to: term.from)!
+                var at = cal.date(bySettingHour: h, minute: Int(rnd() * 59), second: 0, of: day)!, mine = rnd() < 0.45
+                for line in pool[Int(rnd() * Double(pool.count))].split(separator: "|") { _ = put(mine, at, String(line)); mine.toggle(); at.addTimeInterval((rnd() * (mine ? 4 : 8)).rounded(.up) * 60) }
+            } }
+            for (n, place) in ["여의도", "석촌호수", "서울숲", "연남"].enumerated() where n * 18 + 12 < span { // 약속과 그날 사진
+                let at = cal.date(byAdding: .day, value: n * 18 + 12, to: term.from)!.addingTimeInterval(20 * 3600)
+                if let m = put(n % 2 == 0, at, "내일 8시에 \(place) 산책 가자") { let i = Remember.item(m.text!, at: m.at); c.insert(Memory(mine: m.mine, at: m.at, from: m.id, title: i.title, when: i.when, place: i.place)) }
+                _ = put(n % 2 == 1, at.addingTimeInterval(86400), nil, n % 3)
+            }
+            _ = put(false, term.from.addingTimeInterval(40 * 86400 + 23 * 3600), "오늘 네가 데리러 와 줘서 진짜 고마웠어. 비 오는 날 우산 하나로 걷는 것도 좋더라", 2)
         }
         try! c.save()
     }

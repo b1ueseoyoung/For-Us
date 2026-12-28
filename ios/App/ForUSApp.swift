@@ -44,10 +44,13 @@ struct RootView: View {
     nonisolated static let dark = ProcessInfo.processInfo.arguments.contains("-dark")
     /// 1 보다 작으면 모션을 느리게 돌린다. 눈으로 확인할 때만 쓴다
     nonisolated static let speed = value("speed").flatMap(Double.init) ?? 1
+    /// 배너로 볼 계절. 계절이 바뀐 직후가 아니어도 확인할 수 있게 한다
+    nonisolated static let season = value("season").flatMap { name in Season.allCases.first { "\($0)" == name } }
     static let canSignIn = true
     #else
     nonisolated static let dark = false
     nonisolated static let speed = 1.0
+    nonisolated static let season: Season? = nil
     static let canSignIn = false
     #endif
 }

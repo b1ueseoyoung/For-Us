@@ -87,6 +87,8 @@ struct Topic: Identifiable, Equatable {
         var startChanged: Date?
         /// 지운 약속과 지운 때. 지우기 전에 상대가 고친 것이 늦게 와도 되살아나지 않는다
         var gone: [UUID: Date]?
+        /// 배너를 지운 계절
+        var shut: String?
     }
 
     private(set) var pair: Pair
@@ -172,6 +174,24 @@ struct Topic: Identifiable, Equatable {
     /// 그 기간에 오간 사진. 글이 없는 말이 사진이다
     func photos(from: Date, to: Date) -> [Message] {
         (try? context.fetch(FetchDescriptor<Message>(predicate: #Predicate { $0.text == nil && $0.at >= from && $0.at < to }, sortBy: [SortDescriptor(\.at)]))) ?? []
+    }
+
+    // MARK: 계절 리포트가 읽는 것
+
+    func messages(in term: Term) -> [Message] {
+        let from = term.from, to = term.to
+        return (try? context.fetch(FetchDescriptor<Message>(predicate: #Predicate { $0.at >= from && $0.at < to }, sortBy: [SortDescriptor(\.at)]))) ?? []
+    }
+    func count(in term: Term) -> (all: Int, photos: Int) {
+        let from = term.from, to = term.to
+        let all = try? context.fetchCount(FetchDescriptor<Message>(predicate: #Predicate { $0.at >= from && $0.at < to }))
+        let photos = try? context.fetchCount(FetchDescriptor<Message>(predicate: #Predicate { $0.text == nil && $0.at >= from && $0.at < to }))
+        return (all ?? 0, photos ?? 0)
+    }
+    /// 처음 이야기한 때
+    var began: Date? {
+        var first = FetchDescriptor<Message>(sortBy: [SortDescriptor(\.at)]); first.fetchLimit = 1
+        return (try? context.fetch(first))?.first?.at
     }
 
     // MARK: 기억하기

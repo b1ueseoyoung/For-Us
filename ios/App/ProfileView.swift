@@ -2,7 +2,7 @@ import ForUSCore
 import SwiftUI
 
 /// 옆에서 밀려 들어오는 화면
-enum Page: Hashable { case me, partner, us, memo(aboutMe: Bool) }
+enum Page: Hashable { case me, partner, us, past, memo(aboutMe: Bool) }
 
 extension View {
     /// 밀려 들어온 화면의 위쪽 제목
@@ -78,6 +78,7 @@ struct MeView: View {
     @State private var name = ""
     @State private var line = ""
     @State private var picking = false
+    var open: (Page) -> Void
 
     var body: some View {
         let me = store.pair.me
@@ -91,6 +92,14 @@ struct MeView: View {
                     Rule()
                     Button { picking = true } label: { Row(title: "생일") { Text(me.birth.map(Say.full) ?? "적어 두기").foregroundStyle(Color.sub) } }.buttonStyle(.plain)
                 }
+                Panel {
+                    let names = store.pastTerms.filter { store.count(in: $0).all > 0 }.prefix(3).map(\.season.name).joined(separator: ", ")
+                    Button { open(.past) } label: {
+                        Row(title: "지난 리포트") { HStack(spacing: 6) { Text(names.isEmpty ? "아직 없어요" : names); Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)) }.foregroundStyle(Color.sub) }
+                    }
+                    .buttonStyle(.plain)
+                }
+                .padding(.top, 12)
                 head("내 색")
                 Swatches(tint: Binding { me.tint } set: { t in withAnimation(.out(0.2)) { store.edit { $0.me.tint = t } } })
                 HStack(spacing: 16) {

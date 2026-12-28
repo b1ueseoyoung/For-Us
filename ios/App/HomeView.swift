@@ -24,6 +24,7 @@ struct HomeView: View {
     @State private var jump: UUID?
     @State private var shown: Shown?
     @State private var event: Shown?
+    @State private var report: Term?
     /// 시트가 다 내려간 뒤에 할 일. 지운 것을 시트가 다시 읽지 않게 한다
     @State private var after: (() -> Void)?
 
@@ -36,16 +37,22 @@ struct HomeView: View {
         .tint(Color.ink)
         .sheet(item: $shown, onDismiss: { let run = after; after = nil; run?() }) { x in DetailView(x: x) { a in after = { act(a) }; shown = nil } }
         .sheet(item: $event) { CalendarSheet(plan: $0).ignoresSafeArea() }
+        .fullScreenCover(item: $report) { ReportView(term: $0) }
     }
     @ViewBuilder private func screen(_ p: Page) -> some View {
         switch p {
-        case .me: MeView()
+        case .me: MeView { path.append($0) }
+        case .past: PastView { report = $0 }
         case .partner: PartnerView { path.append($0) }
         case .us: UsView()
         case .memo(let aboutMe): MemoView(aboutMe: aboutMe, detail: detail)
         }
     }
     private func detail(_ id: UUID) { toast = nil; shown = store.memory(id).map(Shown.init) }
+    private func dismissed(_ term: Term) {
+        withAnimation(.out(0.28)) { store.edit { $0.shut = term.id } }
+        show("\(term.season.name) 리포트는 내 프로필에 있어요", .init(title: "되돌리기") { toast = nil; withAnimation(.out(0.28)) { store.edit { $0.shut = nil } } })
+    }
     private func added(_ id: UUID) {
         guard let x = store.memory(id).map(Shown.init), let at = x.when?.at else { return }
         show("두 사람 달력에 넣었어요", Say.left(at) < 0 ? nil : .init(title: "캘린더에 추가") { toast = nil; event = x })
@@ -70,7 +77,7 @@ struct HomeView: View {
                     HeadView(tab: tab, news: news, spots: spots, open: { toast = nil; path.append($0) }) { go($0) }
                     switch tab {
                     case .chat: ChatView(draft: $draft, jump: $jump, covered: !path.isEmpty, spots: spots, hidden: hidden, flying: flight?.id, shining: shining, send: send, landed: landed, lift: lift, remember: remember)
-                    case .memory: MemoryView(place: $place, open: { toast = nil; path.append($0) }, detail: detail, added: added)
+                    case .memory: MemoryView(place: $place, open: { toast = nil; path.append($0) }, detail: detail, added: added, report: { toast = nil; report = $0 }, dismissed: dismissed)
                     }
                 }
                 .blur(radius: dim ? 20 : 0)
