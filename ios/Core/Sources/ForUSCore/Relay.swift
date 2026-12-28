@@ -29,6 +29,9 @@ public struct Envelope: Codable, Equatable, Sendable, Identifiable {
         public var emoji: String?
         public var card: Card?
         public var plan: Plan?
+        public var start: Date?
+        /// 지우거나 고친 때. 둘이 동시에 고치면 나중 것이 남는다
+        public var changed: Date?
 
         public static func text(_ s: String) -> Body { Body(kind: "text", text: s) }
         /// 반응. emoji 가 없으면 지운다
@@ -37,7 +40,9 @@ public struct Envelope: Codable, Equatable, Sendable, Identifiable {
         public static func read(_ ids: [UUID]) -> Body { Body(kind: "read", refs: ids) }
         public static func card(_ c: Card) -> Body { Body(kind: "card", card: c) }
         public static func plan(_ p: Plan) -> Body { Body(kind: "plan", plan: p) }
-        public static func unplan(_ id: UUID) -> Body { Body(kind: "unplan", refs: [id]) }
+        public static func unplan(_ id: UUID, _ changed: Date) -> Body { Body(kind: "unplan", refs: [id], changed: changed) }
+        /// 사귄 날을 고쳤다
+        public static func start(_ day: Date, _ changed: Date) -> Body { Body(kind: "start", start: day, changed: changed) }
     }
 }
 
@@ -56,8 +61,14 @@ public struct Plan: Codable, Equatable, Sendable {
     public var place: String?
     /// 이 약속이 나온 메시지
     public var from: UUID?
-    public init(id: UUID, title: String, when: When, place: String?, from: UUID?) {
-        self.id = id; self.title = title; self.when = when; self.place = place; self.from = from
+    /// 직접 고쳐 적은 이름. 없으면 title 에서 뽑아 쓴다
+    public var label: String?
+    /// 받는 사람이 처음 넣은 약속인지. 지웠다가 되돌릴 때 필요하다
+    public var yours: Bool?
+    /// 넣거나 마지막으로 고친 때
+    public var changed: Date?
+    public init(id: UUID, title: String, when: When, place: String?, from: UUID?, label: String? = nil, yours: Bool? = nil, changed: Date? = nil) {
+        self.id = id; self.title = title; self.when = when; self.place = place; self.from = from; self.label = label; self.yours = yours; self.changed = changed
     }
 }
 

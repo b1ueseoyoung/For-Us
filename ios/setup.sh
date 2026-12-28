@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 mkdir -p App/Fonts
 for w in Medium SemiBold Bold ExtraBold Heavy; do
   f="App/Fonts/SUITE-$w.otf"
-  [ -s "$f" ] || curl -fsSL "https://cdn.jsdelivr.net/gh/sun-typeface/SUITE@2/fonts/static/otf/SUITE-$w.otf" -o "$f"
+  [ -s "$f" ] || curl -fsSL --retry 5 --retry-all-errors "https://cdn.jsdelivr.net/gh/sun-typeface/SUITE@2/fonts/static/otf/SUITE-$w.otf" -o "$f"
 done
-[ -s App/Fonts/OFL.txt ] || curl -fsSL "https://raw.githubusercontent.com/sun-typeface/SUITE/main/LICENSE" -o App/Fonts/OFL.txt
+[ -s App/Fonts/OFL.txt ] || curl -fsSL --retry 5 --retry-all-errors "https://raw.githubusercontent.com/sun-typeface/SUITE/main/LICENSE" -o App/Fonts/OFL.txt
 xcodegen generate

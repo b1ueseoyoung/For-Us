@@ -20,15 +20,53 @@ struct HomeView: View {
     @State private var shining: UUID?
     @State private var spark: Spark?
     @State private var toast: Toast?
+    @State private var path: [Page] = []
+    @State private var jump: UUID?
+    @State private var shown: Shown?
+    @State private var event: Shown?
+    /// 시트가 다 내려간 뒤에 할 일. 지운 것을 시트가 다시 읽지 않게 한다
+    @State private var after: (() -> Void)?
 
     var body: some View {
+        NavigationStack(path: $path) {
+            home.toolbar(.hidden, for: .navigationBar).navigationDestination(for: Page.self) { p in
+                screen(p).overlay(alignment: .bottom) { if let toast { ToastView(toast: toast).padding(.horizontal, 16).padding(.bottom, 24).id(toast.id) } }
+            }
+        }
+        .tint(Color.ink)
+        .sheet(item: $shown, onDismiss: { let run = after; after = nil; run?() }) { x in DetailView(x: x) { a in after = { act(a) }; shown = nil } }
+        .sheet(item: $event) { CalendarSheet(plan: $0).ignoresSafeArea() }
+    }
+    @ViewBuilder private func screen(_ p: Page) -> some View {
+        switch p {
+        case .me: MeView()
+        case .partner: PartnerView { path.append($0) }
+        case .us: UsView()
+        case .memo(let aboutMe): MemoView(aboutMe: aboutMe, detail: detail)
+        }
+    }
+    private func detail(_ id: UUID) { toast = nil; shown = store.memory(id).map(Shown.init) }
+    private func act(_ a: DetailView.Act) {
+        switch a {
+        case .jump(let id):
+            guard store.reveal(id) else { show("이 기기에 없는 말이에요"); return }
+            path = []; go(.chat); jump = id
+        case .calendar(let x): event = x
+        case .forget(let id):
+            guard let x = store.memory(id) else { return }
+            let undo = store.forget(x)
+            show("지웠어요", .init(title: "되돌리기") { toast = nil; undo() })
+        }
+    }
+
+    private var home: some View {
         GeometryReader { geo in
             ZStack(alignment: .topLeading) {
                 VStack(spacing: 0) {
-                    HeadView(tab: tab, news: news, spots: spots) { go($0) }
+                    HeadView(tab: tab, news: news, spots: spots, open: { toast = nil; path.append($0) }) { go($0) }
                     switch tab {
-                    case .chat: ChatView(draft: $draft, spots: spots, hidden: hidden, flying: flight?.id, shining: shining, send: send, landed: landed, lift: lift, remember: remember)
-                    case .memory: MemoryView(place: $place)
+                    case .chat: ChatView(draft: $draft, jump: $jump, covered: !path.isEmpty, spots: spots, hidden: hidden, flying: flight?.id, shining: shining, send: send, landed: landed, lift: lift, remember: remember)
+                    case .memory: MemoryView(place: $place, open: { toast = nil; path.append($0) }, detail: detail)
                     }
                 }
                 .blur(radius: dim ? 20 : 0)
@@ -230,7 +268,7 @@ private struct FocusView: View {
 private struct HeadView: View {
     @Environment(Store.self) private var store
     @Environment(\.tone) private var tone
-    var tab: HomeView.Tab, news: Bool, spots: Spots, go: (HomeView.Tab) -> Void
+    var tab: HomeView.Tab, news: Bool, spots: Spots, open: (Page) -> Void, go: (HomeView.Tab) -> Void
 
     var body: some View {
         VStack(spacing: 10) {
@@ -240,7 +278,8 @@ private struct HeadView: View {
                     .overlay(alignment: .topTrailing) { if news { Circle().fill(tone.ours).frame(width: 8, height: 8).offset(x: 9, y: 7).accessibilityLabel("새 소식 있음") } }
                     .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("home")) } action: { spots.memoryTab = $0 }
                 Spacer()
-                Avatar(name: store.pair.me.name, color: tone.mine, size: 34).padding(3).overlay { Circle().strokeBorder(tone.mine, lineWidth: 2) }
+                Button { open(.me) } label: { Avatar(name: store.pair.me.name, color: tone.mine, size: 34).padding(3).overlay { Circle().strokeBorder(tone.mine, lineWidth: 2) }.contentShape(Circle()) }
+                    .buttonStyle(Press()).accessibilityLabel("내 프로필")
             }
             .frame(height: 40).padding(.horizontal, 2)
             band
@@ -256,7 +295,7 @@ private struct HeadView: View {
 
     private var band: some View {
         HStack(spacing: -26) {
-            HStack(spacing: 9) {
+            Button { open(.partner) } label: { HStack(spacing: 9) {
                 Avatar(name: store.partner, color: .white.opacity(0.6), size: 44)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(store.partner).type(16.5, .extrabold, -0.035)
@@ -264,12 +303,12 @@ private struct HeadView: View {
                 }
                 Spacer(minLength: 0)
             }
-            .padding(.leading, 7).padding(.trailing, 32).frame(width: 200, height: 58).background(tone.yours, in: Capsule())
-            VStack(alignment: .leading, spacing: 1) {
+            .padding(.leading, 7).padding(.trailing, 32).frame(width: 200, height: 58).background(tone.yours, in: Capsule()) }.buttonStyle(.plain)
+            Button { open(.us) } label: { VStack(alignment: .leading, spacing: 1) {
                 Text("\(store.dayNumber)일째").type(16.5, .extrabold, -0.035).monospacedDigit()
                 Text(next).type(13, .medium).monospacedDigit()
             }
-            .padding(.leading, 40).padding(.trailing, 16).frame(maxWidth: .infinity, alignment: .leading).frame(height: 58).background(tone.mine, in: Capsule())
+            .padding(.leading, 40).padding(.trailing, 16).frame(maxWidth: .infinity, alignment: .leading).frame(height: 58).background(tone.mine, in: Capsule()) }.buttonStyle(.plain)
         }
         .lineLimit(1).foregroundStyle(Color.on)
         .overlay(alignment: .leading) { // 두 띠의 둥근 끝이 겹친 자리

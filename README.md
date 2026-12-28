@@ -36,7 +36,7 @@ supabase test db
 
 ## 빌드와 검사
 
-`app` 브랜치에 올리면 GitHub 이 서버 검사, 앱 검사, 화면 촬영, 모션 녹화를 돌립니다.
+`app` 브랜치에 올리면 GitHub 이 서버 검사, 앱 검사, 화면 촬영을 돌립니다. 커밋 제목에 `[모션]` 을 넣으면 모션 녹화도 합니다.
 결과는 브랜치가 아닌 `refs/ci/server`, `refs/ci/screens`, `refs/ci/motion` 에 마지막 것만 남습니다.
 
 ```sh

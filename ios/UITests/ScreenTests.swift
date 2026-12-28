@@ -99,6 +99,50 @@ import XCTest
         app.buttons["기억하기"].tap(); see(app.buttons["보기"]); app.buttons["기억함"].tap(); pause(0.6); shot("17-dark-memory")
     }
 
+    private func button(_ parts: String...) -> XCUIElement { app.buttons.matching(NSCompoundPredicate(andPredicateWithSubpredicates: parts.map { NSPredicate(format: "label CONTAINS %@", $0) })).firstMatch }
+    private func back() { app.navigationBars.buttons.firstMatch.tap(); pause(0.7) }
+
+    func testProfile() {
+        open("chat"); see(field); app.buttons["내 프로필"].tap()
+        let line = app.textFields["한마디"]; see(line); pause(0.6); shot("21-me")
+        line.tap(); line.typeText("집 가는 중\n"); app.buttons["하늘"].tap(); pause(0.6); shot("22-me-changed")
+        button("생일").tap(); see(app.buttons["저장"]); pause(0.6); shot("23-birthday")
+        app.buttons["저장"].tap(); see(button("생일", "2000년 1월 1일")); back()
+        button("민호", "칼퇴").tap(); let nick = app.textFields["내가 부르는 이름"]; see(nick); pause(0.6); shot("24-partner")
+        nick.tap(); nick.typeText("밍\n"); back(); see(button("밍", "칼퇴")); shot("25-changed-home")
+        button("일째").tap(); see(text("다가오는 날")); see(text("내 생일")); pause(0.4); shot("26-us")
+        button("사귄 날").tap(); see(app.buttons["저장"]); pause(0.6); shot("27-first-day")
+    }
+
+    func testMemo() {
+        open("chat"); see(field); app.buttons["기억함"].tap(); button("메모장").tap()
+        button("민호 메모", "고치기").tap(); let lines = app.textViews.matching(identifier: "메모 한 줄"); see(lines.firstMatch); pause(0.5); shot("28-memo")
+        XCTAssertEqual(app.textViews.firstMatch.value as? String, "좋아하는 거")
+        lines.element(boundBy: 2).tap(); pause(0.5); app.typeText("\n"); pause(0.5); app.typeText("바닐라 라떼"); pause(0.5); shot("29-memo-line") // 셋째 줄 뒤에 넷째 줄
+        XCTAssertEqual(lines.element(boundBy: 3).value as? String, "바닐라 라떼")
+        app.typeText("\n"); pause(0.3); app.typeText(XCUIKeyboardKey.delete.rawValue); pause(0.3); app.typeText("!") // 빈 줄에서 지우면 앞줄 끝으로
+        XCTAssertEqual(lines.element(boundBy: 3).value as? String, "바닐라 라떼!"); app.buttons["완료"].tap(); pause(0.5)
+        app.buttons["제목 직접 쓰기"].tap(); pause(0.6); app.typeText("신발 사이즈\n"); pause(0.5); app.typeText("275"); pause(0.5); shot("30-memo-topic")
+        app.buttons["완료"].tap(); pause(0.4)
+        button("어느 대화에서").tap(); see(app.buttons["지우기"]); pause(0.6); shot("31-memo-source")
+        app.buttons["지우기"].tap(); see(app.buttons["되돌리기"]); shot("32-memo-deleted"); app.buttons["되돌리기"].firstMatch.tap(); see(button("어느 대화에서"))
+        back(); see(text("바닐라 라떼!")); see(text("275")); shot("33-notes-after")
+    }
+
+    func testPlan() {
+        open("chat"); see(field); app.buttons["약속으로 기억하기"].tap(); see(app.buttons["보기"]); app.buttons["보기"].tap()
+        button("성수역", "오후").tap(); see(app.buttons["고치기"]); pause(0.6); shot("34-plan")
+        app.buttons["고치기"].tap(); let name = app.textFields["약속 이름"]; see(name); pause(0.5); shot("35-plan-edit")
+        name.coordinate(withNormalizedOffset: CGVector(dx: 0.98, dy: 0.5)).tap(); name.typeText(" 산책\n"); app.buttons["저장"].tap(); see(app.buttons["대화에서 보기"]); see(text("성수역 산책")); pause(0.4)
+        app.buttons["대화에서 보기"].tap(); see(field); pause(1.2); shot("36-jumped"); XCTAssertTrue(text("토요일 7시에 성수역에서 볼까?").isHittable)
+        app.buttons["기억함"].tap(); button("성수역 산책", "오후").tap(); see(app.buttons["캘린더에 추가"]); pause(0.5); app.buttons["캘린더에 추가"].tap(); pause(4); shot("37-calendar-add")
+    }
+
+    func testDarkPages() {
+        open("chat", "-dark"); see(field); app.buttons["내 프로필"].tap(); see(app.textFields["이름"]); pause(0.6); shot("38-dark-me"); back()
+        app.buttons["기억함"].tap(); button("메모장").tap(); button("민호 메모", "고치기").tap(); see(app.textViews.firstMatch); pause(0.6); shot("39-dark-memo")
+    }
+
     /// 다섯 배 느리게 돌려서 녹화한다. 모션을 한 장씩 보기 위한 것
     func testMotion() {
         open("chat", "-speed", "0.2")

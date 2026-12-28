@@ -6,6 +6,7 @@ struct MemoryView: View {
     @Environment(Store.self) private var store
     @Environment(\.tone) private var tone
     @Binding var place: HomeView.Place
+    var open: (Page) -> Void, detail: (UUID) -> Void
 
     var body: some View {
         ScrollView {
@@ -16,8 +17,8 @@ struct MemoryView: View {
                 }
                 .padding(.top, 6).padding(.bottom, 22)
                 switch place {
-                case .calendar: MonthView()
-                case .notes: VStack(spacing: 16) { PadView(aboutMe: false); PadView(aboutMe: true) }
+                case .calendar: MonthView(show: detail)
+                case .notes: VStack(spacing: 16) { ForEach([false, true], id: \.self) { me in PadView(aboutMe: me) { open(.memo(aboutMe: me)) } } }
                 }
             }
             .padding(.horizontal, 16).padding(.top, 10).padding(.bottom, 50)
@@ -44,6 +45,7 @@ private struct MonthView: View {
     @State private var month = Date.now
     @State private var day = Calendar.current.startOfDay(for: .now)
     private let cal = Calendar.current
+    var show: (UUID) -> Void
 
     var body: some View {
         let grid = Dates.month(of: month, start: store.pair.start, births: store.births)
@@ -123,13 +125,13 @@ private struct MonthView: View {
     private func group(_ xs: [Memory]) -> some View {
         VStack(spacing: 0) {
             ForEach(xs) { x in
-                HStack(spacing: 12) {
+                Button { show(x.id) } label: { HStack(spacing: 12) {
                     VStack(spacing: 0) { Text(Say.week1(x.day!)).type(11, .semibold); Text("\(cal.component(.day, from: x.day!))").type(20, .heavy, -0.045).monospacedDigit() }
                         .foregroundStyle(Color.on).frame(width: 48, height: 48).background(tone.ours, in: Circle())
                     VStack(alignment: .leading, spacing: 1) { Text(x.name).type(17, .bold); Text(about(x)).type(13).foregroundStyle(Color.sub).monospacedDigit() }
                     Spacer(minLength: 0)
                 }
-                .padding(.horizontal, 12).padding(.vertical, 11).accessibilityElement(children: .combine)
+                .padding(.horizontal, 12).padding(.vertical, 11).contentShape(Rectangle()) }.buttonStyle(.plain)
                 if x.id != xs.last?.id { Color.hairline.frame(height: 1).padding(.leading, 72) }
             }
         }
@@ -137,40 +139,6 @@ private struct MonthView: View {
     }
     private func about(_ x: Memory) -> String {
         let left = Say.left(x.day!)
-        return [left < 0 ? nil : left == 0 ? "오늘" : "\(left)일 남음", x.hasTime ? Say.clock(x.day!) : nil, x.place.flatMap { x.name.contains($0) ? nil : $0 }].compactMap { $0 }.joined(separator: ", ")
-    }
-}
-
-/// 한 사람에 한 장. 제목 아래 번호를 매겨 적는다. 나에게만 보인다
-private struct PadView: View {
-    @Environment(Store.self) private var store
-    @Environment(\.tone) private var tone
-    @Environment(\.colorScheme) private var scheme
-    var aboutMe: Bool
-
-    var body: some View {
-        let lists = notes, glue = aboutMe ? tone.mine : tone.yours
-        VStack(alignment: .leading, spacing: 0) {
-            glue.frame(height: 20)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(aboutMe ? "내 메모" : "\(store.partner) 메모").type(24, .extrabold, -0.045).frame(height: 36)
-                if lists.isEmpty { Text("좋아하는 거, 못 먹는 거, 가고 싶은 곳이 여기 모여요").type(16).foregroundStyle(Color.sub).frame(minHeight: 36) }
-                ForEach(lists, id: \.0) { list, xs in
-                    Text(list).type(17, .bold).padding(.horizontal, 6).background(alignment: .bottom) { glue.opacity(0.62).frame(height: 11).offset(y: -3) }.padding(.leading, -6).frame(height: 36).padding(.top, list == lists.first?.0 ? 0 : 18)
-                    ForEach(Array(xs.enumerated()), id: \.element.id) { i, x in
-                        HStack(alignment: .firstTextBaseline, spacing: 8) { Text("\(i + 1).").monospacedDigit().frame(minWidth: 20, alignment: .leading); Text(x.title); Spacer(minLength: 0); if x.from != nil { Text("✦").foregroundStyle(tone.oursDeep).accessibilityLabel("대화에서 나온 말") } }
-                            .type(17, .medium).frame(minHeight: 36)
-                    }
-                }
-            }
-            .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 18)
-        }
-        .background(paper).clipShape(UnevenRoundedRectangle(topLeadingRadius: 5, bottomLeadingRadius: 16, bottomTrailingRadius: 16, topTrailingRadius: 5))
-        .shadow(color: .black.opacity(scheme == .dark ? 0 : 0.12), radius: 10, y: 6)
-    }
-    private var paper: Color { Color(RGB(scheme == .dark ? 0x26262A : 0xFBFAF5)) }
-    private var notes: [(String, [Memory])] {
-        let xs = store.memories.filter { $0.day == nil && $0.aboutMe == aboutMe }
-        return Remember.lists.map { l in (l, xs.filter { ($0.list ?? Remember.Note.other) == l }) }.filter { !$0.1.isEmpty }
+        return [left < 0 ? nil : Say.soon(left), x.hasTime ? Say.clock(x.day!) : nil, x.place.flatMap { x.name.contains($0) ? nil : $0 }].compactMap { $0 }.joined(separator: ", ")
     }
 }

@@ -59,6 +59,67 @@ import XCTest
         b.forget(b.memories.first { $0.day != nil }!); await settle(); XCTAssertEqual(a.memories.count, 0)
     }
 
+    private var plans: (a: Memory?, b: Memory?) { (a.memories.first { $0.day != nil }, b.memories.first { $0.day != nil }) }
+    private func plan() async { a.remember(a.send(text: "토요일 7시에 성수역에서 볼까?")); await settle() }
+    private func when(_ days: Int) -> When { When(at: Calendar.current.date(byAdding: .day, value: days, to: .now)!, hasTime: true) }
+
+    func testEditedPlanChangesOnBothPhones() async {
+        await plan(); b.change(plans.b!.id, name: "성수 산책", when: when(3), place: "서울숲"); await settle()
+        XCTAssertEqual(plans.a?.name, "성수 산책"); XCTAssertEqual(plans.a?.when, plans.b?.when); XCTAssertEqual(plans.a?.place, "서울숲")
+        XCTAssertEqual(plans.a?.mine, true, "고쳐도 누가 넣었는지는 그대로"); XCTAssertEqual(plans.b?.mine, false); XCTAssertEqual(a.memories.count, 1)
+    }
+
+    func testDeletedPlanComesBackOnBothPhones() async {
+        await plan(); let undo = b.forget(plans.b!); XCTAssertNil(plans.b)
+        undo(); await settle() // 지운 것과 되돌린 것이 한꺼번에 도착한다
+        XCTAssertNotNil(plans.a); XCTAssertNotNil(plans.b); XCTAssertEqual(plans.a?.mine, true); XCTAssertEqual(plans.b?.mine, false)
+        let again = b.forget(plans.b!); await settle(); XCTAssertNil(plans.a)
+        again(); await settle(); XCTAssertEqual(plans.a?.mine, true); XCTAssertEqual(a.memories.count, 1)
+    }
+
+    func testBothPhonesAgreeWhenTheyChangeTheSamePlanAtOnce() async {
+        await plan(); await post.cut(true)
+        a.change(plans.a!.id, name: "먼저", when: when(1), place: nil); b.change(plans.b!.id, name: "나중", when: when(2), place: nil)
+        await settle(); await post.cut(false); await settle()
+        XCTAssertEqual(plans.a?.name, "나중"); XCTAssertEqual(plans.b?.name, "나중"); XCTAssertEqual(plans.a?.when, plans.b?.when)
+        // 한쪽이 고친 뒤에 다른 쪽이 지웠으면 둘 다 지워지고, 지운 뒤에 고쳤으면 둘 다 남는다
+        await post.cut(true); a.change(plans.a!.id, name: "고침", when: when(1), place: nil); let undo = b.forget(plans.b!)
+        await settle(); await post.cut(false); await settle(); XCTAssertNil(plans.a); XCTAssertNil(plans.b)
+        undo(); await settle(); await post.cut(true); a.forget(plans.a!); b.change(plans.b!.id, name: "마지막", when: when(1), place: nil)
+        await settle(); await post.cut(false); await settle(); XCTAssertEqual(plans.a?.name, "마지막"); XCTAssertEqual(plans.b?.name, "마지막")
+    }
+
+    func testPadIsSavedAsWritten() async {
+        b.remember(b.send(text: "너 고수 못 먹지")); XCTAssertEqual(b.memories.count, 1)
+        let me = b.memories[0].aboutMe; var pad = b.pad(aboutMe: me); let kept = pad[0].lines[0]
+        pad[0].lines.insert(.init(text: " 가지 "), at: 0); pad[0].lines.append(.init(text: "  ")); pad.append(Topic(name: "신발 사이즈", lines: [.init(text: "240")])); pad.append(Topic(name: "", lines: [.init(text: "제목 없음")]))
+        b.write(pad, aboutMe: me)
+        let now = b.pad(aboutMe: me)
+        XCTAssertEqual(now.map(\.name), [pad[0].name, "기억할 것", "신발 사이즈"]); XCTAssertEqual(now[0].lines.map(\.text), ["가지", kept.text]); XCTAssertEqual(now[0].lines[1].from, kept.from, "어느 말에서 왔는지 잊지 않는다")
+        XCTAssertTrue(b.pad(aboutMe: !me).isEmpty)
+        b.write([], aboutMe: me); XCTAssertTrue(b.memories.isEmpty)
+        await settle(); XCTAssertTrue(a.memories.isEmpty, "메모는 상대에게 가지 않는다")
+    }
+
+    func testProfileReachesPartnerOnceEditingEnds() async {
+        a.editing = true; a.edit { $0.me.name = "지"; $0.me.line = "퇴근 중" }; await settle(); XCTAssertEqual(b.pair.you.name, "지우")
+        let birth = Date(timeIntervalSince1970: 800_000_000)
+        a.edit { $0.me.name = "지우개"; $0.me.tint = .sky; $0.me.birth = birth }; a.editing = false; await settle()
+        XCTAssertEqual(b.pair.you, Card(name: "지우개", tint: .sky, line: "퇴근 중", birth: birth))
+        b.edit { $0.nick = "우리 지우" }; await settle(); XCTAssertEqual(b.partner, "우리 지우"); XCTAssertEqual(a.pair.me.name, "지우개")
+        let left = await post.count; XCTAssertEqual(left, 0)
+    }
+
+    func testFirstDayIsShared() async {
+        let day = Calendar.current.date(byAdding: .day, value: -99, to: Calendar.current.startOfDay(for: .now))!
+        b.since(day); await settle(); XCTAssertEqual(a.pair.start, day); XCTAssertEqual(a.dayNumber, 100); XCTAssertEqual(b.dayNumber, 100)
+    }
+
+    func testOldMessageCanBeFoundAgain() async {
+        let first = a.send(text: "처음"); for i in 0..<120 { a.send(text: "\(i)") }
+        XCTAssertFalse(a.messages.contains { $0.id == first.id }); XCTAssertTrue(a.reveal(first.id)); XCTAssertTrue(a.messages.contains { $0.id == first.id }); XCTAssertFalse(a.reveal(UUID()))
+    }
+
     func testPrivateNumbersAreHiddenInMemory() async {
         let x = a.remember(a.send(text: "내일 3시에 010-1234-5678 로 전화"))!
         XCTAssertFalse(x.title.contains("1234")); XCTAssertTrue(x.title.contains("가림"))

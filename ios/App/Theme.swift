@@ -11,6 +11,8 @@ extension Color {
     static let ink = Color(light: solid(0x15161A), dark: solid(0xF5F5F7))
     static let sub = Color(light: solid(0x74767C), dark: solid(0x97999F))
     static let raised = Color(light: .white, dark: solid(0x29292C))
+    static let sheet = Color(light: .white, dark: solid(0x141416))
+    static let paper = Color(light: solid(0xFBFAF5), dark: solid(0x26262A))
     static let hairline = Color(light: solid(0x15161A).withAlphaComponent(0.09), dark: .white.withAlphaComponent(0.11))
     /// 두 사람의 색 위에 놓는 글자. 화면 모드와 상관없이 어둡다
     static let on = Color(RGB(0x15161A))
@@ -80,12 +82,14 @@ struct Avatar: View {
 /// 날짜와 시간을 화면에 적는 말
 enum Say {
     private static func make(_ f: String) -> DateFormatter { let d = DateFormatter(); d.locale = Locale(identifier: "ko_KR"); d.dateFormat = f; return d }
-    private static let clockF = make("a h:mm"), dayF = make("M월 d일 EEEE"), shortF = make("M월 d일"), weekF = make("EEEE"), week1F = make("EEE")
+    private static let clockF = make("a h:mm"), dayF = make("M월 d일 EEEE"), shortF = make("M월 d일"), weekF = make("EEEE"), week1F = make("EEE"), fullF = make("yyyy년 M월 d일")
     static func clock(_ d: Date) -> String { clockF.string(from: d) }
     static func day(_ d: Date) -> String { dayF.string(from: d) }
     static func short(_ d: Date) -> String { shortF.string(from: d) }
     static func weekday(_ d: Date) -> String { weekF.string(from: d) }
     static func week1(_ d: Date) -> String { week1F.string(from: d) }
+    static func full(_ d: Date) -> String { fullF.string(from: d) }
+    static func soon(_ days: Int) -> String { days == 0 ? "오늘" : "\(days)일 남음" }
     static func left(_ d: Date, now: Date = .now) -> Int { Dates.count(from: now, to: d) - 1 }
     static func title(_ d: Date) -> String {
         switch left(d) {

@@ -6,9 +6,14 @@ struct ChatView: View {
     @Environment(Store.self) private var store
     @Environment(\.tone) private var tone
     @Binding var draft: String
+    /// 기억함에서 찾아온 말. 그 자리로 가서 한 번 커졌다 돌아온다
+    @Binding var jump: UUID?
+    /// 다른 화면에 가려져 있으면 온 말을 읽은 것으로 치지 않는다
+    var covered = false
     var spots: Spots, hidden: UUID?, flying: UUID?, shining: UUID?
     var send: (String) -> Void, landed: (UUID, CGRect) -> Void, lift: (Message) -> Void, remember: (Message) -> Void
     @State private var picked: PhotosPickerItem?
+    @State private var found: UUID?
     @State private var loading = false
     @State private var badPhoto = false
 
@@ -17,7 +22,7 @@ struct ChatView: View {
             if store.messages.isEmpty { hello } else { list }
             dock
         }
-        .onChange(of: store.messages.first?.id, initial: true) { store.see() }
+        .onChange(of: covered ? nil : store.messages.first?.id, initial: true) { if !covered { store.see() } }
         .onChange(of: picked) { if let picked { Task { await add(picked) } } }
         .alert("이 파일은 사진으로 열 수 없어요", isPresented: $badPhoto) {}
     }
@@ -41,7 +46,7 @@ struct ChatView: View {
                         let older = i + 1 < all.count ? all[i + 1] : nil, newer = i > 0 ? all[i - 1] : nil
                         MessageRow(message: m, look: Look(m, older, newer), saved: store.memory(of: m) != nil, hint: m.id == hint ? Remember.detect(m.text ?? "", at: m.at) : nil,
                                    receipt: m.id == lastMine, hidden: m.id == hidden, flying: m.id == flying, shining: m.id == shining, spots: spots, landed: landed, lift: lift, remember: remember)
-                            .scaleEffect(y: -1).transition(.identity)
+                            .scaleEffect(found == m.id ? 1.05 : 1).scaleEffect(y: -1).transition(.identity)
                             .onAppear { if i == all.count - 1 && store.hasOlder { store.older() } }
                     }
                 }
@@ -49,6 +54,14 @@ struct ChatView: View {
             }
             .scaleEffect(y: -1).scrollIndicators(.hidden).scrollDismissesKeyboard(.interactively)
             .onChange(of: all.first?.id) { if all.first?.mine == true, let id = all.first?.id { scroll.scrollTo(id, anchor: .top) } }
+            .task(id: jump) {
+                guard let id = jump else { return }
+                try? await Task.sleep(for: .milliseconds(120)) // 목록이 그려진 뒤에 옮긴다
+                scroll.scrollTo(id, anchor: .center)
+                try? await Task.sleep(for: .milliseconds(120)); withAnimation(.out(0.18)) { found = id }
+                try? await Task.sleep(for: .milliseconds(260)); withAnimation(.forus) { found = nil }
+                jump = nil
+            }
         }
         .clipped()
     }

@@ -77,19 +77,7 @@ private struct NameView: View {
                 .overlay { if typing { RoundedRectangle(cornerRadius: 19).strokeBorder(Color(tint.fill), lineWidth: 2.5) } }
                 .padding(.top, 28).padding(.bottom, 26)
                 .onChange(of: name) { if name.count > 10 { name = String(name.prefix(10)) } }
-            HStack(spacing: 0) {
-                ForEach(Tint.allCases, id: \.self) { t in
-                    Button { tint = t } label: {
-                        VStack(spacing: 7) {
-                            Circle().fill(Color(t.fill)).frame(width: 44).padding(5)
-                                .overlay { if t == tint { Circle().strokeBorder(Color.ink, lineWidth: 2.5) } }
-                            Text(t.name).type(13, t == tint ? .extrabold : .semibold).foregroundStyle(t == tint ? Color.ink : .sub)
-                        }
-                        .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.plain).accessibilityAddTraits(t == tint ? .isSelected : [])
-                }
-            }
+            Swatches(tint: $tint)
             Spacer(minLength: 12)
             WideButton(title: "다음", fill: .ink, text: .canvas) { store.introduce(name: trimmed, tint: tint) }
                 .disabled(trimmed.isEmpty).opacity(trimmed.isEmpty ? 0.3 : 1)
@@ -97,6 +85,26 @@ private struct NameView: View {
         .padding(.horizontal, 24).padding(.top, 44).padding(.bottom, 12)
     }
     private var trimmed: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
+}
+
+/// 여섯 가지 색. 가입할 때와 내 프로필에서 쓴다
+struct Swatches: View {
+    @Binding var tint: Tint
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(Tint.allCases, id: \.self) { t in
+                Button { tint = t } label: {
+                    VStack(spacing: 7) {
+                        Circle().fill(Color(t.fill)).frame(width: 44).padding(5)
+                            .overlay { if t == tint { Circle().strokeBorder(Color.ink, lineWidth: 2.5) } }
+                        Text(t.name).type(13, t == tint ? .extrabold : .semibold).foregroundStyle(t == tint ? Color.ink : .sub)
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.plain).accessibilityAddTraits(t == tint ? .isSelected : [])
+            }
+        }
+    }
 }
 
 private struct CodeView: View {

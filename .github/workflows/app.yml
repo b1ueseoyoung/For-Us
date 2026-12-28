@@ -33,7 +33,7 @@ jobs:
           grep -hE "error:|not ok" "$RUNNER_TEMP"/out/*.log | sort -u | head -8 | sed 's/^/::error::/' || true
           sh ios/ci/publish.sh server "$RUNNER_TEMP/out"
 
-  # 검사와 화면 찍기(screens) 를 먼저 올리고, 다섯 배 느리게 돌린 모션 녹화(motion) 를 이어서 올린다
+  # 검사와 화면 찍기(screens). 커밋 제목에 [모션] 이 있으면 다섯 배 느리게 돌린 녹화(motion) 도 올린다
   ios:
     # 맥이 모자라 배정받지 못할 때가 많아서 두 종류에 함께 신청한다. 하나만 돌아도 된다
     strategy: { fail-fast: false, matrix: { os: [macos-26, macos-26-intel] } }
@@ -43,14 +43,10 @@ jobs:
       - uses: actions/checkout@v7
       - name: 준비
         run: |
-          mkdir -p "$RUNNER_TEMP/screens/shots" "$RUNNER_TEMP/motion/shots"
-          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;print([d['udid'] for k,v in json.load(sys.stdin)['devices'].items() if k.endswith('iOS-26-5') for d in v if d['name']=='iPhone 17'][0])")
-          echo "UDID=$UDID" >> "$GITHUB_ENV"; xcrun simctl boot "$UDID"
-          # Intel 맥에서 brew 로 깔면 30분이 걸려서 만들어 둔 것을 받는다
-          curl -fsSL https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip -o "$RUNNER_TEMP/xcodegen.zip"
-          echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c -
-          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP" && PATH="$RUNNER_TEMP/xcodegen/bin:$PATH" sh ios/setup.sh
+          set -o pipefail; mkdir -p "$RUNNER_TEMP/screens/shots" "$RUNNER_TEMP/motion/shots"
+          sh ios/ci/prep.sh 2>&1 | tee "$RUNNER_TEMP/screens/prep.log" || { echo "::error::준비 실패: $(tail -c 700 "$RUNNER_TEMP/screens/prep.log" | tr '\n' ' ')"; exit 1; }
       - name: 빌드
+        id: build
         working-directory: ios
         run: |
           set -o pipefail
@@ -69,8 +65,9 @@ jobs:
           xcrun xcresulttool export attachments --path "$RUNNER_TEMP/test.xcresult" --output-path "$RUNNER_TEMP/raw" >/dev/null 2>&1 || true
           python3 ios/ci/shots.py "$RUNNER_TEMP/raw" "$RUNNER_TEMP/screens/shots" || true
           sh ios/ci/publish.sh screens "$RUNNER_TEMP/screens"
+      # 오래 걸려서 커밋 제목에 [모션] 이 있을 때만 돌린다
       - name: 모션 녹화
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && contains(github.event.head_commit.message, '[모션]') }}
         working-directory: ios
         run: |
           xcrun simctl io "$UDID" recordVideo --codec h264 --force "$RUNNER_TEMP/motion.mp4" & REC=$!
