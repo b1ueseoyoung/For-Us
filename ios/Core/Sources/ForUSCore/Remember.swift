@@ -88,9 +88,10 @@ public enum Remember {
         public var aboutListener: Bool
         public var when: When?
         public var place: String?
+        /// AI 가 지은 약속 이름
+        public var label: String? = nil
     }
     public static func item(_ text: String, at base: Date, calendar: Calendar = .current) -> Item {
-        func short(_ s: String) -> String { s.count > 60 ? s.prefix(59) + "…" : s }
         let kind = detect(text, at: base, calendar: calendar) ?? .taste, spot = spot(text)
         if kind == .plan {
             return Item(kind: .plan, list: nil, title: short(text), aboutListener: false, when: Dates.read(text, from: base, calendar: calendar), place: spot)
@@ -98,6 +99,25 @@ public enum Remember {
         let n = note(text)
         return Item(kind: kind, list: n.list, title: short(n.title), aboutListener: n.aboutListener, when: nil, place: spot)
     }
+
+    /// AI 의 답을 넣을 것으로 바꾼다. 빠지거나 이상한 곳은 기기 안의 규칙으로 채운다
+    public static func item(_ text: String, at base: Date, thought t: Thought, calendar cal: Calendar = .current) -> Item {
+        var x = item(text, at: base, calendar: cal)
+        let title = String(t.title.trimmed.prefix(60))
+        guard !title.isEmpty else { return x }
+        if t.kind == "plan" {
+            let f = DateFormatter(); f.calendar = cal; f.timeZone = cal.timeZone; f.locale = Locale(identifier: "en_US_POSIX")
+            f.dateFormat = "yyyy-MM-dd"; let day = t.date.flatMap { f.date(from: $0) }
+            f.dateFormat = "yyyy-MM-dd HH:mm"; let time = day == nil ? nil : t.time.flatMap { f.date(from: "\(t.date!) \($0)") }
+            guard let when = (time ?? day).map({ When(at: $0, hasTime: time != nil) }) ?? x.when else { return x }
+            return Item(kind: .plan, list: nil, title: short(text), aboutListener: false, when: when, place: t.place?.trimmed.nonEmpty ?? x.place, label: title)
+        }
+        x.kind = ["가고 싶은 곳", "갖고 싶은 거", "먹고 싶은 거"].contains(t.list) ? .wish : .taste
+        x.list = lists.contains(t.list) ? t.list : Note.other
+        x.title = title; x.aboutListener = t.about == "listener"; x.when = nil; x.place = t.place?.trimmed.nonEmpty
+        return x
+    }
+    private static func short(_ s: String) -> String { s.count > 60 ? s.prefix(59) + "…" : s }
 
     private static let masked = Rx(#"\[[^\]]+\]"#)
     private static let dayWord = Rx(#"(?:(?:이번|다음)\s?주\s?)?[일월화수목금토]요일(?:에|날)?|오늘|내일|모레|\d{4}[-.]\d{1,2}[-.]\d{1,2}|\d{1,2}월\s?\d{1,2}일(?:에)?"#)

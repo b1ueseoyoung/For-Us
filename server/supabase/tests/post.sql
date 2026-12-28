@@ -1,5 +1,5 @@
 begin;
-select plan(17);
+select plan(30);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'a@example.com'), ('00000000-0000-0000-0000-00000000000b', 'b@example.com'), ('00000000-0000-0000-0000-00000000000c', 'c@example.com');
@@ -11,6 +11,7 @@ select is((select count(*)::int from pg_tables where schemaname = 'public' and n
 select is((select count(*)::int from information_schema.role_table_grants where table_schema = 'public' and grantee in ('anon', 'authenticated')), 0, '테이블을 직접 다룰 수 없다');
 select is((select count(*)::int from pg_proc p where p.pronamespace = 'public'::regnamespace and has_function_privilege('anon', p.oid, 'execute')), 0, '로그인하지 않으면 함수를 부를 수 없다');
 select ok(not has_function_privilege('authenticated', 'public.sweep()', 'execute'), '청소는 사용자가 부를 수 없다');
+select is((select count(*)::int from (values ('public.letter(uuid,uuid)'), ('public.deafen(text)'), ('public.paid(uuid,bigint,bigint)')) f(n) where has_function_privilege('authenticated', n, 'execute')), 0, '서버의 함수는 사용자가 부를 수 없다');
 
 select pg_temp.be('a');
 create temp table code as select public.invite() as c;
@@ -33,6 +34,28 @@ select is(public.pull(), '[]'::jsonb, '남의 우편함은 보이지 않는다')
 select is(public.send(gen_random_uuid(), '{}'), 'not_linked', '이어지지 않으면 보낼 수 없다');
 select pg_temp.be('a');
 select is(public.pull() -> 0 -> 'body' ->> 'text', '안녕', '받는다');
+
+-- 종과 알림
+select ok((select count(*) from realtime.messages where topic = 'mail:00000000-0000-0000-0000-00000000000a' and private) >= 1, '새 봉투가 오면 종이 울린다');
+select is((select count(*)::int from realtime.messages where payload::text like '%안녕%'), 0, '종에는 내용이 없다');
+select lives_ok($$select public.device(repeat('ab', 32), true)$$, '알림 받을 휴대폰을 적는다');
+select is(public.letter('10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000a') ->> 'text', '안녕', '알림에 적을 말');
+select is(jsonb_array_length(public.letter('10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000a') -> 'devices'), 1, '받을 휴대폰');
+select pg_temp.be('b');
+select public.device(repeat('ab', 32), true);
+select is((select count(*)::int from public.devices), 1, '한 휴대폰은 마지막에 로그인한 사람의 것');
+
+-- AI 횟수와 구독
+select is((select min(public.spend()) from generate_series(1, 30)), 0, '한 달에 서른 번');
+select is(public.spend(), -1, '서른한 번째는 안 된다');
+select public.paid('00000000-0000-0000-0000-00000000000a', (extract(epoch from now() + interval '1 day') * 1000)::bigint, 2000);
+select ok(public.pro() is not null and public.spend() is null, '상대가 구독하면 나도 마음껏 쓴다');
+select public.paid('00000000-0000-0000-0000-00000000000a', 0, 1000);
+select ok(public.pro() is not null, '늦게 온 옛 결제 소식은 지나친다');
+select public.paid('00000000-0000-0000-0000-00000000000a', 0, 3000);
+select ok(public.pro() is null, '구독이 끝난다');
+select pg_temp.be('a');
+
 select throws_ok($$select public.send(gen_random_uuid(), jsonb_build_object('text', repeat('가', 16384)))$$, '23514', null, '너무 큰 봉투는 받지 않는다');
 
 update public.mail set at = now() - interval '7 days 1 minute';
@@ -42,6 +65,9 @@ select is((select count(*)::int from cron.job where jobname = 'forus-sweep' and 
 
 select public.leave();
 select is((select count(*)::int from public.members), 0, '한쪽이 나가면 둘 다 풀린다');
+
+select public.erase();
+select is((select count(*)::int from auth.users where id = '00000000-0000-0000-0000-00000000000a'), 0, '계정을 지운다');
 
 select * from finish();
 rollback;

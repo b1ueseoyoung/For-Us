@@ -1,0 +1,102 @@
+// 서버 함수의 규칙 검사. 바깥(데이터베이스, Apple, Google)은 흉내 낸다: node --test server/test/functions.test.mjs
+import assert from "node:assert/strict";
+import { generateKeyPairSync, verify } from "node:crypto";
+import { test, beforeEach } from "node:test";
+
+const { privateKey, publicKey } = generateKeyPairSync("ec", { namedCurve: "P-256" });
+Object.assign(process.env, {
+  SUPABASE_URL: "http://db", SUPABASE_SERVICE_ROLE_KEY: "service", PUSH_SECRET: "ring", PRO_SECRET: "pay", GEMINI_KEY: "g",
+  APPLE_TEAM: "TEAM", APPLE_KEY_ID: "KID", APPLE_KEY: privateKey.export({ type: "pkcs8", format: "pem" }).replaceAll("\n", "\\n"), APPLE_BUNDLE: "app.forus",
+  S3_ENDPOINT: "https://r2.example/", S3_REGION: "auto", S3_KEY: "k", S3_SECRET: "s", S3_BUCKET: "photos",
+});
+const load = async (n) => (await import(`../supabase/functions/${n}/index.ts`)).default;
+const [photo, remember, push, pro, join, erase] = await Promise.all(["photo", "remember", "push", "pro", "join", "erase"].map(load));
+const { sign } = await import("../supabase/functions/_shared/sign.ts");
+
+let calls, answers;
+beforeEach(() => { calls = []; answers = {}; });
+globalThis.fetch = async (url, o = {}) => {
+  url = String(url); calls.push({ url, ...o });
+  const key = Object.keys(answers).find((k) => url.includes(k));
+  const a = typeof answers[key] === "function" ? answers[key](url, o) : answers[key];
+  return a instanceof Response ? a : new Response(JSON.stringify(a ?? null), { status: 200 });
+};
+const ask = (body, headers = { authorization: "Bearer me", apikey: "anon" }) => new Request("http://f/", { method: "POST", headers, body: JSON.stringify(body) });
+const id = "3f0c6c1e-0000-4000-8000-000000000001", room = "aaaaaaaa-0000-4000-8000-000000000001";
+
+test("S3 서명은 AWS 문서의 예와 같다", async () => {
+  const b = { endpoint: "https://examplebucket.s3.amazonaws.com", region: "us-east-1", key: "AKIAIOSFODNN7EXAMPLE", secret: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY" };
+  const url = await sign(b, "GET", "test.txt", 86400, {}, new Date("2013-05-24T00:00:00Z"));
+  assert.match(url, /X-Amz-Signature=aeeed9bbccd4d02ee5c0109b86d86835f995330da4c265957d157751f604d404$/);
+});
+
+test("사진 주소는 우리 방 것만, 크기를 지켜서", async () => {
+  answers = { "rpc/room": room };
+  const { url } = await (await photo(ask({ do: "put", id: id.toUpperCase(), size: 1000 }))).json();
+  assert.ok(url.startsWith(`https://r2.example/photos/${room}/${id}?`)); assert.match(url, /SignedHeaders=content-length%3Bhost/);
+  assert.equal(calls[0].headers.authorization, "Bearer me");
+  assert.equal((await photo(ask({ do: "put", id, size: 9e6 }))).status, 413);
+  assert.equal((await photo(ask({ do: "get", id: "../../남의방" }))).status, 400);
+  answers = {}; assert.equal((await photo(ask({ do: "get", id }))).status, 409);
+  assert.equal((await photo(ask({ do: "get", id }, {}))).status, 401);
+});
+
+test("고른 말 하나만 보내고, 기록을 끄고, 횟수를 센다", async () => {
+  const item = { kind: "note", list: "못 먹는 거", title: "복숭아 (알레르기)", about: "speaker", date: null, time: null, place: null };
+  answers = { "rpc/spend": 29, generateContent: { candidates: [{ content: { parts: [{ text: JSON.stringify(item) }] } }] } };
+  assert.deepEqual(await (await remember(ask({ text: "나 복숭아 알레르기 있잖아", at: "2026-12-29 화요일 14:05" }))).json(), { item, left: 29 });
+  const sent = JSON.parse(calls[1].body); assert.equal(sent.store, false); assert.match(sent.contents[0].parts[0].text, /복숭아/); assert.equal(calls.length, 2);
+  answers["rpc/spend"] = -1; calls = [];
+  const over = await remember(ask({ text: "가", at: "x" })); assert.equal(over.status, 429); assert.equal((await over.json()).error, "used_up"); assert.equal(calls.length, 1, "다 썼으면 AI 를 부르지 않는다");
+  answers = { "rpc/spend": 3, generateContent: { promptFeedback: { blockReason: "SAFETY" } } };
+  assert.equal((await remember(ask({ text: "가", at: "x" }))).status, 502);
+  assert.equal((await remember(ask({ text: "가".repeat(1001), at: "x" }))).status, 400);
+});
+
+test("실패해도 받은 글을 기록에 남기지 않는다", async () => {
+  const seen = [], keep = console.error; console.error = (...a) => seen.push(a.join(" "));
+  answers = { "rpc/spend": () => { throw new TypeError("비밀 이야기"); } };
+  assert.equal((await remember(ask({ text: "비밀 이야기", at: "x" }))).status, 500); console.error = keep;
+  assert.deepEqual(seen, ["failed TypeError"]);
+});
+
+test("알림: 봉투를 읽어 Apple 에 넘기고, 지운 휴대폰은 뺀다", async () => {
+  const token = "ab".repeat(32), dead = "cd".repeat(32);
+  answers = {
+    "rpc/letter": { kind: "text", text: "토요일 7시?", badge: 2, devices: [{ token, sandbox: true }, { token: dead, sandbox: false }] },
+    [dead]: () => new Response('{"reason":"Unregistered"}', { status: 410 }), [token]: () => new Response(null, { status: 200 }),
+  };
+  assert.deepEqual(await (await push(ask({ id, to: id }, { "x-forus-key": "ring" }))).json(), { sent: 1 });
+  assert.equal(calls[0].headers.authorization, "Bearer service");
+  const one = calls.find((c) => c.url === `https://api.sandbox.push.apple.com/3/device/${token}`), load = JSON.parse(one.body);
+  assert.deepEqual(load.aps, { alert: { title: "ForUS", body: "토요일 7시?" }, sound: "default", badge: 2, "mutable-content": 1, "thread-id": "chat" });
+  assert.equal(one.headers["apns-topic"], "app.forus"); assert.ok(calls.some((c) => c.url.endsWith("rpc/deafen") && c.body.includes(dead)));
+  const [h, c, s] = one.headers.authorization.slice(7).split(".");
+  assert.ok(verify("sha256", Buffer.from(`${h}.${c}`), { key: publicKey, dsaEncoding: "ieee-p1363" }, Buffer.from(s, "base64url")), "Apple 이 확인할 수 있는 서명");
+  assert.deepEqual(JSON.parse(Buffer.from(h, "base64url")), { alg: "ES256", kid: "KID" });
+  assert.equal((await push(ask({ id, to: id }, { "x-forus-key": "no" }))).status, 401);
+  answers = {}; assert.deepEqual(await (await push(ask({ id, to: id }, { "x-forus-key": "ring" }))).json(), { sent: 0 });
+});
+
+test("구독: 끝나는 때를 적고, 다른 권한은 지나친다", async () => {
+  const e = { type: "RENEWAL", app_user_id: id, entitlement_ids: ["pro"], expiration_at_ms: 2e12, event_timestamp_ms: 1.9e12 }, go = (event, key = "pay") => pro(ask({ event }, { authorization: key }));
+  await go(e); assert.deepEqual(JSON.parse(calls[0].body), { who: id, until_ms: 2e12, heard_ms: 1.9e12 });
+  calls = []; await go({ ...e, app_user_id: "$RCAnonymousID:x", original_app_user_id: "y", aliases: [id] }); assert.equal(JSON.parse(calls[0].body).who, id);
+  calls = []; await go({ ...e, entitlement_ids: ["other"] }); await go({ ...e, entitlement_ids: null }); assert.equal(calls.length, 0);
+  await go({ type: "TRANSFER", transferred_from: [id], transferred_to: ["z"], event_timestamp_ms: 5 }); assert.deepEqual(JSON.parse(calls[0].body), { who: id, until_ms: 5, heard_ms: 5 });
+  assert.equal((await go(e, "no")).status, 401);
+});
+
+test("초대 링크는 아이폰에서 앱을 연다", async () => {
+  const go = (c, agent) => join(new Request(`http://f/join?c=${c}`, { headers: { "user-agent": agent } }));
+  assert.equal((await go("482913", "iPhone")).headers.get("location"), "forus://join/482913");
+  assert.match(await (await go("482913", "Windows")).text(), /482913/);
+  assert.equal((await go("4829%0d%0a", "iPhone")).status, 404);
+});
+
+test("계정 지우기: Apple 연결도 끊고, Apple 이 답하지 않아도 지운다", async () => {
+  answers = { "auth/token": { refresh_token: "r" }, "auth/revoke": {} };
+  assert.deepEqual(await (await erase(ask({ apple: "code" }))).json(), { revoked: true }); assert.ok(calls.at(-1).url.endsWith("rpc/erase"));
+  answers = { "auth/token": () => { throw new Error(); } }; assert.deepEqual(await (await erase(ask({ apple: "code" }))).json(), { revoked: false }); assert.ok(calls.at(-1).url.endsWith("rpc/erase"));
+  calls = []; await erase(ask({})); assert.equal(calls.length, 1);
+});

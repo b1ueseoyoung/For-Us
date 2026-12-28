@@ -30,10 +30,15 @@ public struct Envelope: Codable, Equatable, Sendable, Identifiable {
         public var card: Card?
         public var plan: Plan?
         public var start: Date?
+        /// 사진의 가로÷세로. 사진은 봉투 번호와 같은 이름으로 따로 맡긴다
+        public var ratio: Double?
         /// 지우거나 고친 때. 둘이 동시에 고치면 나중 것이 남는다
         public var changed: Date?
 
         public static func text(_ s: String) -> Body { Body(kind: "text", text: s) }
+        public static func photo(_ ratio: Double) -> Body { Body(kind: "photo", ratio: ratio) }
+        /// 새 휴대폰에서 다시 들어왔다. 받은 쪽이 이름, 사귄 날, 약속을 다시 보내 준다
+        public static let hi = Body(kind: "hi")
         /// 반응. emoji 가 없으면 지운다
         public static func react(_ id: UUID, _ emoji: String?) -> Body { Body(kind: "react", refs: [id], emoji: emoji) }
         public static func got(_ ids: [UUID]) -> Body { Body(kind: "got", refs: ids) }
@@ -76,7 +81,23 @@ public enum RelayError: String, Error, Equatable, Sendable {
     /// 없는 코드이거나 기한이 지났다
     case notFound = "not_found"
     case own, tooMany = "too_many", alreadyLinked = "already_linked", notLinked = "not_linked"
+    /// 이번 달 AI 를 다 썼다
+    case usedUp = "used_up"
     case signedOut, offline, broken
+}
+
+/// AI 가 정리한 것
+public struct Thought: Codable, Equatable, Sendable {
+    public var kind: String, list: String, title: String, about: String
+    public var date: String?, time: String?, place: String?
+    public init(kind: String, list: String, title: String, about: String, date: String? = nil, time: String? = nil, place: String? = nil) {
+        self.kind = kind; self.list = list; self.title = title; self.about = about; self.date = date; self.time = time; self.place = place
+    }
+}
+/// 이번 달에 남은 AI 횟수(구독 중이면 nil)와 구독이 끝나는 때
+public struct Plus: Codable, Equatable, Sendable {
+    public var left: Int?, until: Date?
+    public init(left: Int?, until: Date?) { self.left = left; self.until = until }
 }
 
 /// 두 기기 사이의 우체부. 진짜 서버, 미리보기용 가짜, 테스트용이 이 모양을 따른다.
@@ -89,4 +110,35 @@ public protocol Relay: Sendable {
     func pull() async throws -> [Envelope]
     /// 받은 것을 기기에 저장했다고 알린다. 서버는 그 봉투를 바로 지운다.
     func ack(_ ids: [UUID]) async throws
+
+    /// 새것이 왔다는 종. true 면 이어져 있거나 방금 울렸고, false 면 끊겨서 다시 거는 중이다
+    func bell() -> AsyncStream<Bool>
+    /// 사진을 맡기고, 찾고, 치운다. 이미 치웠으면 notFound
+    func put(_ id: UUID, _ photo: Data) async throws
+    func fetch(_ id: UUID) async throws -> Data
+    func drop(_ id: UUID) async throws
+    /// AI 를 쓸 수 있는 우체부인지
+    var thinks: Bool { get }
+    func think(_ text: String, at: Date) async throws -> (Thought, left: Int?)
+    func plus() async throws -> Plus
+    /// 알림을 받을 휴대폰
+    func device(_ token: String, on: Bool) async throws
+    /// 누르면 코드가 채워진 채로 앱이 열리는 주소
+    func link(_ code: String) -> URL?
+    /// 연결 끊기, 계정 지우기. apple 은 Apple 로 가입한 사람이 지우기 직전에 다시 확인하며 받은 코드
+    func leave() async throws
+    func erase(apple: String?) async throws
+}
+public extension Relay {
+    func bell() -> AsyncStream<Bool> { AsyncStream { $0.finish() } }
+    func put(_ id: UUID, _ photo: Data) async throws {}
+    func fetch(_ id: UUID) async throws -> Data { throw RelayError.notFound }
+    func drop(_ id: UUID) async throws {}
+    var thinks: Bool { false }
+    func think(_ text: String, at: Date) async throws -> (Thought, left: Int?) { throw RelayError.offline }
+    func plus() async throws -> Plus { Plus(left: nil, until: nil) }
+    func device(_ token: String, on: Bool) async throws {}
+    func link(_ code: String) -> URL? { nil }
+    func leave() async throws {}
+    func erase(apple: String?) async throws {}
 }

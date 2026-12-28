@@ -14,10 +14,21 @@ jobs:
       - uses: actions/checkout@v7
       - uses: supabase/setup-cli@v3
         with: { version: latest }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
       - run: mkdir -p "$RUNNER_TEMP/out"
+      - name: 서버 함수 검사
+        run: set -o pipefail; node --test server/test/functions.test.mjs 2>&1 | tee "$RUNNER_TEMP/out/functions.log"
       - name: 서버 켜기 # 켜질 때 나오는 열쇠는 기록에 남기지 않는다
         working-directory: server
-        run: set -o pipefail; supabase start -x studio,imgproxy,storage-api,edge-runtime,logflare,vector,mailpit,realtime,postgres-meta,supavisor 2>&1 | grep -viE "secret|key|token|eyJ" | tail -30 | tee "$RUNNER_TEMP/out/start.log"
+        # 사진 통의 열쇠는 supabase 가 개발용으로 늘 똑같이 내주는 것이다. Apple 과 Google 자리에는 흉내 서버를 둔다
+        run: |
+          set -o pipefail
+          nohup node test/fake.mjs > /dev/null 2>&1 &
+          { printf '%s\n' S3_ENDPOINT=http://127.0.0.1:54321/storage/v1/s3 S3_REGION=local S3_BUCKET=photos S3_KEY=625729a08b95bf1b7ff351a663f3a23c S3_SECRET=850181e4652dd023b7a98c58ae0d2d34bd487ee0cc3254aed6eda37307425907
+            printf '%s\n' APNS_URL=http://host.docker.internal:9999 GEMINI_URL=http://host.docker.internal:9999 GEMINI_KEY=local PUSH_SECRET=local-push PRO_SECRET="Bearer local-pro" APPLE_TEAM=T APPLE_KEY_ID=K APPLE_BUNDLE=com.b1ueseoyoung.forus
+            echo "APPLE_KEY=$(openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 2>/dev/null | grep -v -- ----- | tr -d '\n')"; } > supabase/functions/.env
+          supabase start -x studio,imgproxy,logflare,vector,mailpit,postgres-meta,supavisor 2>&1 | grep -viE "secret|key|token|eyJ" | tail -30 | tee "$RUNNER_TEMP/out/start.log"
       - name: 서버 규칙 검사
         working-directory: server
         run: set -o pipefail; supabase test db 2>&1 | tee "$RUNNER_TEMP/out/db.log"
@@ -26,11 +37,16 @@ jobs:
         run: |
           set -o pipefail
           eval "$(cd server && supabase status -o env 2>/dev/null | grep -E '^(API_URL|ANON_KEY)=')"
-          cd ios/Core && FORUS_URL="$API_URL" FORUS_KEY="$ANON_KEY" swift test 2>&1 | tee "$RUNNER_TEMP/out/core.log"
+          export FORUS_URL="$API_URL" FORUS_KEY="$ANON_KEY"
+          psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -qc "insert into public.hooks values ('push', 'http://api.supabase.internal:8000/functions/v1/push', 'local-push') on conflict do nothing"
+          node --test server/test/live.test.mjs 2>&1 | tee "$RUNNER_TEMP/out/live.log" || bad=1
+          (cd ios/Core && swift test 2>&1) | tee "$RUNNER_TEMP/out/core.log" || bad=1
+          docker logs supabase_edge_runtime_forus 2>&1 | grep -viE "secret|key|token|eyJ" | tail -60 > "$RUNNER_TEMP/out/edge.log" || true
+          [ -z "${bad:-}" ]
       - name: 결과 남기기
         if: ${{ !cancelled() }}
         run: |
-          grep -hE "error:|not ok" "$RUNNER_TEMP"/out/*.log | sort -u | head -8 | sed 's/^/::error::/' || true
+          grep -hE "error:|not ok|^✖" "$RUNNER_TEMP"/out/*.log | sort -u | head -8 | sed 's/^/::error::/' || true
           sh ios/ci/publish.sh server "$RUNNER_TEMP/out"
 
   # 검사와 화면 찍기(screens). 커밋 제목에 [모션] 이 있으면 다섯 배 느리게 돌린 녹화(motion) 도 올린다

@@ -14,10 +14,10 @@ final class ServerTests: XCTestCase {
         url = u; key = k
     }
     private func someone() async throws -> Server {
-        struct Answer: Decodable { var access_token: String, refresh_token: String }
+        struct Answer: Decodable { struct User: Decodable { var id: UUID }; var access_token: String, refresh_token: String, user: User }
         let a: Answer = try await Server.post(url.appending(path: "auth/v1/signup"), key: key, bearer: nil, ["email": "\(UUID().uuidString)@example.com", "password": UUID().uuidString])
         // 이미 지난 세션으로 시작해서, 첫 요청이 갱신도 함께 검사하게 한다
-        return Server(url: url, key: key, session: .init(access: a.access_token, refresh: a.refresh_token, until: .distantPast))
+        return Server(url: url, key: key, session: .init(access: a.access_token, refresh: a.refresh_token, until: .distantPast, user: a.user.id))
     }
     private func fails(_ want: RelayError, _ line: UInt = #line, _ work: () async throws -> Void) async {
         do { try await work(); XCTFail("실패해야 한다", line: line) } catch { XCTAssertEqual(error as? RelayError, want, line: line) }
@@ -46,6 +46,46 @@ final class ServerTests: XCTestCase {
         let still = try await b.pull(); XCTAssertEqual(still.count, 2) // 남의 봉투는 지울 수 없다
         try await b.ack(got.map(\.id))
         let empty = try await b.pull(); XCTAssertEqual(empty, [])
+    }
+
+    private func pair() async throws -> (Server, Server) {
+        let a = try await someone(), b = try await someone(); try await b.accept(a.invite()); return (a, b)
+    }
+
+    func testPhotoGoesThroughStorage() async throws {
+        let (a, b) = try await pair(), c = try await someone(), id = UUID(), photo = Data((0..<50_000).map { UInt8($0 % 251) })
+        try await a.put(id, photo); try await a.send(id, .photo(1.25))
+        let mail = try await b.pull(); XCTAssertEqual(mail.map(\.body), [.photo(1.25)]); XCTAssertEqual(mail[0].id, id)
+        await fails(.notLinked) { _ = try await c.fetch(id) }
+        let got = try await b.fetch(id); XCTAssertEqual(got, photo)
+        try await b.drop(id); await fails(.notFound) { _ = try await b.fetch(id) }
+        await fails(.broken) { try await a.put(UUID(), Data(count: 3_000_001)) }
+    }
+
+    func testThinkingIsCounted() async throws {
+        let (a, b) = try await pair()
+        let before = try await a.plus(); XCTAssertEqual(before, Plus(left: 30, until: nil))
+        let (t, left) = try await a.think("나 복숭아 알레르기 있잖아", at: .now); XCTAssertEqual(t.title, "복숭아 (알레르기)"); XCTAssertEqual(left, 29)
+        let other = try await b.plus(); XCTAssertEqual(other.left, 30)
+    }
+
+    func testLeaving() async throws {
+        let (a, b) = try await pair(); try await a.device(String(repeating: "ab", count: 32), on: true); try await a.device(String(repeating: "ab", count: 32), on: false)
+        try await b.leave(); let day = try await a.linked(); XCTAssertNil(day)
+        try await a.erase(apple: nil); await fails(.signedOut) { _ = try await a.pull() }
+    }
+
+    /// 상대가 보내면 종이 울린다
+    func testBell() async throws {
+        let (a, b) = try await pair()
+        let rings = Task { var n = 0; for await up in b.bell() { if !up { return -1 }; n += 1; if n == 2 { break } }; return n }
+        let send = Task { try await Task.sleep(for: .seconds(4)); try await a.send(UUID(), .text("딩동")) }
+        let limit = Task { try await Task.sleep(for: .seconds(20)); rings.cancel() }
+        let n = await rings.value; limit.cancel(); send.cancel()
+        #if os(Linux)
+        if n == -1 { throw XCTSkip("이 리눅스의 Foundation 은 웹소켓을 쓰지 못한다. 서버 쪽은 server/test/live.test.mjs 가 본다") }
+        #endif
+        XCTAssertEqual(n, 2)
     }
 
     func testGuessingIsLimited() async throws {
