@@ -1,6 +1,7 @@
 #if DEBUG
 import ForUSCore
 import SwiftData
+import SwiftUI
 import UIKit
 
 /// 서버 없이 화면을 볼 때 쓰는 가짜 상대. 배포용 빌드에는 들어가지 않는다.
@@ -54,7 +55,7 @@ actor DemoRelay: Relay {
         }
         _ = say(true, at(3, 15, 10), "회의가 끝나질 않아"); _ = say(false, at(3, 15, 14), "퇴근하고 커피 사 줄게"); _ = say(true, at(3, 15, 15), "ㅋㅋㅋ 딱 기다려")
         keep(say(false, at(2, 13, 0), "내일 저녁 7시에 우동 먹으러 가자"), mine: false); _ = say(true, at(2, 13, 4), "우동 좋지")
-        _ = say(true, at(1, 19, 24), nil, your: "❤️", photo: dusk()); _ = say(false, at(1, 19, 30), "국물 미쳤다"); _ = say(true, at(1, 19, 31), "여기 맛집 인정")
+        _ = say(true, at(1, 19, 24), nil, your: "❤️", photo: sky()); _ = say(false, at(1, 19, 30), "국물 미쳤다"); _ = say(true, at(1, 19, 31), "여기 맛집 인정")
         keep(say(false, at(1, 21, 50), "다음엔 성수에 새로 생긴 카페 가보고 싶다"), mine: true); _ = say(true, at(1, 21, 52), "고생했어 푹 자", your: "❤️")
         func ago(_ min: Double) -> Date { now.addingTimeInterval(-min * 60) }
         _ = say(true, ago(95), "점심에 후식으로 복숭아 나왔는데 못 먹었어"); _ = say(true, ago(94), "나 복숭아 알레르기 있잖아"); _ = say(false, ago(90), "아 맞다 기억할게")
@@ -74,11 +75,12 @@ actor DemoRelay: Relay {
     private static let hours: [Season: [Int]] = [.spring: [8, 9, 12, 13, 18, 20, 22], .summer: [12, 18, 21, 22, 23, 0, 0, 1, 2], .autumn: [8, 12, 18, 19, 20, 22], .winter: [8, 18, 21, 22, 22, 23]]
 
     private static func past(_ c: ModelContext, since start: Date) {
-        let cal = Calendar.current; var seed = 7
+        let cal = Calendar.current; var seed = 7, shots = 0
         func rnd() -> Double { seed = seed * 16807 % 2147483647; return Double(seed) / 2147483647 }
         func put(_ mine: Bool, _ at: Date, _ text: String?, _ love: Int = 0) -> Message? {
             guard at >= start, at < cal.date(byAdding: .day, value: -4, to: .now)! else { return nil }
-            let m = Message(mine: mine, at: at, text: text, photo: text == nil ? dusk() : nil, ratio: 1.25, stage: .read, seen: true)
+            if text == nil { shots += 1 }
+            let m = Message(mine: mine, at: at, text: text, photo: text == nil ? sky(shots) : nil, ratio: shots % 3 == 2 ? 0.8 : 1.25, stage: .read, seen: true)
             m.myEmoji = love > 1 ? "❤️" : nil; m.yourEmoji = love > 0 ? "❤️" : nil; c.insert(m); return m
         }
         _ = put(true, start.addingTimeInterval(60), "우리 오늘부터 1일이다", 1); _ = put(false, start.addingTimeInterval(120), "ㅋㅋㅋ 아직 실감 안 나")
@@ -99,14 +101,17 @@ actor DemoRelay: Relay {
         try! c.save()
     }
 
-    /// 사진 자리를 채우는 노을 그림
-    private static func dusk() -> Data {
-        UIGraphicsImageRenderer(size: CGSize(width: 1000, height: 800), format: { let f = UIGraphicsImageRendererFormat(); f.scale = 1; return f }()).jpegData(withCompressionQuality: 0.8) { r in
-            let g = r.cgContext, colors = [UIColor(red: 0.16, green: 0.2, blue: 0.42, alpha: 1), UIColor(red: 0.85, green: 0.45, blue: 0.46, alpha: 1), UIColor(red: 1, green: 0.78, blue: 0.52, alpha: 1)].map(\.cgColor)
-            g.drawLinearGradient(CGGradient(colorsSpace: nil, colors: colors as CFArray, locations: [0, 0.65, 1])!, start: .zero, end: CGPoint(x: 0, y: 560), options: [])
-            UIColor(red: 1, green: 0.93, blue: 0.8, alpha: 1).setFill(); g.fillEllipse(in: CGRect(x: 640, y: 380, width: 120, height: 120))
-            UIColor(red: 0.13, green: 0.15, blue: 0.27, alpha: 1).setFill(); g.fill(CGRect(x: 0, y: 560, width: 1000, height: 240))
-            for (x, h) in [(0, 90), (120, 150), (210, 70), (330, 190), (420, 110), (560, 60), (800, 130), (900, 80)] { g.fill(CGRect(x: x, y: 560 - h, width: 80, height: h)) }
+    /// 사진 자리를 채우는 하늘 그림. 번호마다 하늘빛이 다르고, 세 번째마다 세로 사진이다
+    private static func sky(_ n: Int = 0) -> Data {
+        let skies: [[UInt32]] = [[0x29336B, 0xD97375, 0xFFC785], [0x5AA9E6, 0xA9D8F5, 0xF4F1DE], [0x1B1F3B, 0x53487A, 0xE8A0BF], [0x2A6F6B, 0x9CCB9A, 0xF6E7A1]]
+        let w = n % 3 == 2 ? 800.0 : 1000, h = n % 3 == 2 ? 1000.0 : 800, low = h * 0.7, f = UIGraphicsImageRendererFormat(); f.scale = 1
+        return UIGraphicsImageRenderer(size: CGSize(width: w, height: h), format: f).jpegData(withCompressionQuality: 0.8) { r in
+            let g = r.cgContext, colors = skies[n % 4].map { UIColor(Color(RGB($0))).cgColor }
+            g.drawLinearGradient(CGGradient(colorsSpace: nil, colors: colors as CFArray, locations: [0, 0.65, 1])!, start: .zero, end: CGPoint(x: 0, y: low), options: [])
+            UIColor(red: 1, green: 0.93, blue: 0.8, alpha: 1).setFill(); g.fillEllipse(in: CGRect(x: w * 0.64, y: low - 180, width: 120, height: 120))
+            UIColor(red: 0.13, green: 0.15, blue: 0.27, alpha: 1).setFill(); g.fill(CGRect(x: 0, y: low, width: w, height: h - low))
+            let towers: [(Double, Double)] = [(0, 90), (120, 150), (210, 70), (330, 190), (420, 110), (560, 60), (800, 130), (900, 80)]
+            for (x, tall) in towers { g.fill(CGRect(x: x, y: low - tall, width: 80, height: tall)) }
         }
     }
 }

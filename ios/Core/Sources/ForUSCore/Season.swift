@@ -19,6 +19,8 @@ public struct Term: Equatable, Sendable, Identifiable {
         let from = cal.date(byAdding: .month, value: -3 * back, to: first)!, next = cal.date(byAdding: .month, value: 3, to: from)!
         return Term(season: Season(rawValue: cal.component(.month, from: from) % 12 / 3)!, year: cal.component(.year, from: from), from: from, to: min(next, now))
     }
+    /// 오늘 하루만
+    public static func today(_ now: Date, calendar cal: Calendar = .current) -> Term { var t = at(now, calendar: cal); t.from = cal.startOfDay(for: now); return t }
     /// 계절이 바뀌고 두 주 동안만 지난 계절의 리포트를 알린다
     public static func fresh(_ now: Date, calendar cal: Calendar = .current) -> Term? {
         now < cal.date(byAdding: .day, value: 14, to: at(now, calendar: cal).from)! ? at(now, back: 1, calendar: cal) : nil

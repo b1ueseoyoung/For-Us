@@ -13,6 +13,7 @@ final class SeasonTests: XCTestCase {
         let feb = Term.at(at(2027, 2, 10), calendar: cal); XCTAssertEqual(feb.from, at(2026, 12, 1), "겨울은 해를 넘긴다"); XCTAssertEqual(feb.year, 2026)
         let may = Term.at(at(2027, 5, 10), back: 1, calendar: cal); XCTAssertEqual(may.season, .winter); XCTAssertEqual(may.to, at(2027, 3, 1))
         XCTAssertEqual(Term.at(now, back: -1, calendar: cal).from, at(2027, 3, 1), "이번 계절의 리포트가 나오는 날")
+        let today = Term.today(now, calendar: cal); XCTAssertEqual(today.from, at(2026, 12, 24)); XCTAssertEqual(today.to, now); XCTAssertEqual(today.season, .winter)
     }
 
     func testNewsStaysForTwoWeeks() {

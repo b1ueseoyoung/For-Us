@@ -65,6 +65,15 @@ struct Topic: Identifiable, Equatable {
     var name: String, lines: [Line]
 }
 
+/// 대화에 없이 계절 리포트에만 직접 올린 사진. 이 폰에만 있다
+@Model final class Print {
+    @Attribute(.unique) var id: UUID
+    /// 어느 리포트의 것인지 정하는 때와, 올린 때
+    var at: Date, added: Date
+    @Attribute(.externalStorage) var photo: Data
+    init(at: Date, photo: Data) { id = UUID(); self.at = at; added = .now; self.photo = photo }
+}
+
 /// 아직 서버에 넘기지 못한 봉투. 앱이 꺼지거나 연결이 끊겨도 남는다
 @Model final class Outgoing {
     @Attribute(.unique) var id: UUID
@@ -89,6 +98,8 @@ struct Topic: Identifiable, Equatable {
         var gone: [UUID: Date]?
         /// 배너를 지운 계절
         var shut: String?
+        /// 리포트 맨 앞에 쓰기로 고른 사진
+        var cover: UUID?
     }
 
     private(set) var pair: Pair
@@ -109,7 +120,7 @@ struct Topic: Identifiable, Equatable {
     /// 프로필을 고치는 동안에는 쓰다 만 이름을 보내지 않는다
     @ObservationIgnored var editing = false
 
-    static let models: [any PersistentModel.Type] = [Message.self, Memory.self, Outgoing.self]
+    static let models: [any PersistentModel.Type] = [Message.self, Memory.self, Outgoing.self, Print.self]
 
     /// defaults 가 없으면 프로필을 저장하지 않는다(미리보기, 테스트)
     init(relay: any Relay, container: ModelContainer, defaults: UserDefaults? = nil) {
@@ -187,6 +198,23 @@ struct Topic: Identifiable, Equatable {
         let all = try? context.fetchCount(FetchDescriptor<Message>(predicate: #Predicate { $0.at >= from && $0.at < to }))
         let photos = try? context.fetchCount(FetchDescriptor<Message>(predicate: #Predicate { $0.text == nil && $0.at >= from && $0.at < to }))
         return (all ?? 0, photos ?? 0)
+    }
+    /// 직접 올린 사진, 나중에 올린 것부터
+    func prints(in term: Term) -> [Print] {
+        let from = term.from, to = term.to
+        return (try? context.fetch(FetchDescriptor<Print>(predicate: #Predicate { $0.at >= from && $0.at < to }, sortBy: [SortDescriptor(\.added, order: .reverse)]))) ?? []
+    }
+    func picture(_ id: UUID) -> Data? {
+        message(id)?.photo ?? (try? context.fetch(FetchDescriptor<Print>(predicate: #Predicate { $0.id == id })))?.first?.photo
+    }
+    /// 올린 사진을 맨 앞에 쓴다
+    func add(print photo: Data, at: Date) {
+        let p = Print(at: at, photo: photo); context.insert(p); try? context.save()
+        edit { $0.cover = p.id }
+    }
+    func drop(print id: UUID) {
+        (try? context.fetch(FetchDescriptor<Print>(predicate: #Predicate { $0.id == id })))?.forEach { context.delete($0) }
+        try? context.save(); edit { $0.cover = nil }
     }
     /// 처음 이야기한 때
     var began: Date? {

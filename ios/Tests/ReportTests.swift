@@ -42,6 +42,26 @@ import XCTest
         for slide in slides where ["hello", "letter", "heart", "cover"].contains(slide.id) { XCTAssertFalse(slide.share, "대화가 담긴 장면은 따로 보내지 않는다") }
     }
 
+    func testEveryKeepsake() async throws {
+        let term = try XCTUnwrap(store.pastTerms.first); store.edit { $0.nick = "곰돌이" }
+        func shoot(_ r: Report, _ name: String, _ show: Set<Part> = Set(Part.allCases), _ line: String = "") throws { for f in Format.allCases where f != .polaroid || !r.pics.isEmpty { try attach(r.picture(f, partner: "민호", show: show, line: line), "53-\(f)-\(name)") } }
+        let plain = await Report.make(term, store), sent = plain.recap.photos.count; XCTAssertFalse(plain.pics.isEmpty); try shoot(plain, "all")
+        let one = UIGraphicsImageRendererFormat(); one.scale = 1
+        let tall = UIGraphicsImageRenderer(size: CGSize(width: 600, height: 900), format: one).jpegData(withCompressionQuality: 0.8) { UIColor.systemTeal.setFill(); $0.fill(CGRect(x: 0, y: 0, width: 600, height: 900)); UIColor.white.setFill(); $0.cgContext.fillEllipse(in: CGRect(x: 200, y: 300, width: 200, height: 200)) }
+        store.add(print: tall, at: term.to.addingTimeInterval(-1))
+        let own = await Report.make(term, store), first = try XCTUnwrap(own.pics.first)
+        XCTAssertTrue(first.own); XCTAssertEqual(own.stage.photos.first?.size.height, 900); XCTAssertEqual(own.recap.photos.count, sent, "직접 올린 사진은 주고받은 사진으로 세지 않는다"); XCTAssertEqual(own.stage.notes.first?.date, "")
+        try shoot(own, "own", [.topics, .stats], "올가을 제일 좋았던 하루였어")
+        store.edit { $0.cover = plain.pics[1].id }; let moved = await Report.make(term, store); XCTAssertEqual(moved.pics.first?.id, plain.pics[1].id); XCTAssertEqual(moved.pics.count, own.pics.count)
+        store.drop(print: first.id); let back = await Report.make(term, store); XCTAssertEqual(back.pics.map(\.id), plain.pics.map(\.id))
+    }
+
+    func testTodayOnly() async throws {
+        let fresh = Demo.store(at: "chat"), r = await Report.make(Term.today(.now), fresh, today: true)
+        XCTAssertEqual(r.stage.word, "오늘"); XCTAssertFalse(r.stage.range.contains("-"))
+        for f in Format.allCases where f != .polaroid || !r.pics.isEmpty { try attach(r.picture(f, partner: "민호", show: [.topics, .moments, .stats], line: ""), "54-today-\(f)") }
+    }
+
     func testBannerCanBePutAway() {
         guard let news = store.news else { return } // 계절이 바뀌고 두 주 동안만 뜬다
         store.edit { $0.shut = news.id }; XCTAssertNil(store.news)

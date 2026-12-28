@@ -17,10 +17,15 @@ struct Stage {
     var H = 1920.0, top = 130.0, bottom = 1790.0
     /// 남에게 보낼 그림. 내가 부르는 이름과 대화 내용은 뺀다
     var safe = false
+    /// 사진마다 약속 이름과 날짜. 직접 올린 사진은 비어 있다
+    struct Note { var label = "", date = "" }
+    var notes: [Note] = []
+    /// 오늘 하루만 담은 것, 공유할 때 넣을 것, 직접 적은 한 줄
+    var today = false, show: Set<Part> = [.topics, .moments, .stats], line = ""
     /// 가로로 넓은 배너
     var wide = false
 
-    var word: String { season.name }
+    var word: String { today ? "오늘" : season.name }
     var people: [Person] { [left, right] }
     func person(_ mine: Bool) -> Person { mine ? right : left }
     var size: CGSize { CGSize(width: Paint.W, height: H) }
@@ -202,21 +207,23 @@ extension Stage {
         let X = Self.X, W = Self.W, C = Paint.C, IN = Paint.IN
         let first = d.opener.mine == d.opener.yours ? "똑같이" : person(d.opener.mine > d.opener.yours).name, sea = season == .summer
         var facts: [(String, String)] = []
-        func add(_ k: String, _ v: String?) { if let v, facts.count < 4, !facts.contains(where: { $0.0 == k }) { facts.append((k, v)) } }
+        func add(_ k: String, _ v: String?, _ part: Part = .stats) { if let v, show.contains(part), facts.count < 4, !facts.contains(where: { $0.0 == k }) { facts.append((k, v)) } }
         let days = d.days > 0 ? "\(d.days)일" : nil, peak = d.count > 4 ? d.peak : nil, top1 = d.topics.first?.label
-        switch season {
-        case .spring: add("먼저 말 건 사람", first); add("함께 보낸 날", days)
+        if !today { switch season {
+        case .spring: add("먼저 말 건 사람", first); add("함께 보낸 날", days, .moments)
         case .summer: add("제일 뜨거웠던 날", d.hot.map { Say.short($0.at) }); add("자정을 넘긴 밤", d.nights > 0 ? "\(d.nights)번" : nil); add("같이 친 \(d.laughs)", d.giggle.count > 2 ? "\(Paint.num(d.giggle.count))개" : nil)
-        case .autumn: add("많이 거둔 얘기", top1); add("함께 쓴 글자", "\(Paint.num(d.chars.sum))자"); add("함께 보낸 날", days)
+        case .autumn: add("많이 거둔 얘기", top1, .topics); add("함께 쓴 글자", "\(Paint.num(d.chars.sum))자"); add("함께 보낸 날", days, .moments)
         case .winter: add("따뜻한 말", d.care.sum > 0 ? "\(d.care.sum)번" : nil); add("잘 통하는 시간", peak)
-        }
-        add("주고받은 말", "\(Paint.num(d.count))개"); if season != .autumn { add("제일 많이 한 얘기", top1) }; add("함께 보낸 날", days); add("잘 통하는 시간", peak)
+        } }
+        add("주고받은 말", "\(Paint.num(d.count))개"); if today || season != .autumn { add("제일 많이 한 얘기", top1, .topics) }; add("함께 보낸 날", days, .moments); add("잘 통하는 시간", peak)
+        let said = !line.isEmpty ? line : show.contains(.quote) ? d.loved.map { "“\($0.text)”" } ?? "" : ""
 
-        let rows = Double((facts.count + 1) / 2), low = bottom - 96 - rows * 158, y0 = top + 262, cy = (y0 + low) / 2, r = min(352, (low - y0) / 2 - 34)
+        let rows = Double((facts.count + 1) / 2), low = bottom - 96 - rows * 158, y0 = top + 262 + (said.isEmpty ? 0 : 70), cy = (y0 + low) / 2, r = min(352, (low - y0) / 2 - 34)
         var h = g; fill(g, bg); if season == .autumn { h.opacity = 0.28; air(h, t, 6) }
         art(g, t - 150, sea ? cy - r * 0.06 : cy, sea ? r * 0.92 : r, photos.first, Paint.out(Paint.on(t, 1300, 700)))
         if season != .autumn { h.opacity = 0.6; air(h, t, season == .spring ? 10 : sea ? 6 : 34) }
-        rise(g, "\(word)의 우리는", X, top + 40, 48, ink, Paint.on(t, 80, 600), .bold); rise(g, d.persona.name, X - 4, top + 196, g.fit(d.persona.name, IN, 150), ink, Paint.on(t, 180, 900))
+        rise(g, today ? "오늘 우리는" : "\(word)의 우리는", X, top + 40, 48, ink, Paint.on(t, 80, 600), .bold); rise(g, d.persona.name, X - 4, top + 196, g.fit(d.persona.name, IN, 150), ink, Paint.on(t, 180, 900))
+        if !said.isEmpty { rise(g, g.cut(said, IN, 46, .semibold), X, top + 278, 46, ink, Paint.on(t, 400, 600), .semibold) }
         h.opacity = Paint.on(t, 1200, 500)
         func tag(_ p: Person, _ x: Double, _ y: Double, _ side: G.Side) { h.put(p.name, x, y, g.fit(p.name, r * 0.72, 54), Paint.ink, .heavy, side) }
         if sea { tag(left, X, cy + r * 0.12, .left); tag(right, W - X, cy + r * 0.66, .right) } else {

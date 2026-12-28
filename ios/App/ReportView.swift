@@ -3,34 +3,56 @@ import SwiftUI
 
 /// 리포트 하나를 그리는 데 필요한 것. 세는 일은 화면 밖에서 한다
 struct Report {
-    var recap: Recap, stage: Stage
+    /// 리포트에 쓸 수 있는 사진. own 은 대화에 없이 직접 올린 것
+    struct Pic: Identifiable { var id: UUID, own: Bool }
+    var recap: Recap, stage: Stage, pics: [Pic]
+    let stamp = UUID().uuidString
 
     /// side 는 사진을 읽는 크기, few 는 쓸 사진 수
-    @MainActor static func make(_ term: Term, _ store: Store, few: Int = 5, side: Int = 1280) async -> Report {
+    @MainActor static func make(_ term: Term, _ store: Store, today: Bool = false, few: Int = 5, side: Int = 1280) async -> Report {
         let found = store.messages(in: term), me = store.pair.me, you = store.pair.you
         let talks = found.map { Talk(id: $0.id, mine: $0.mine, at: $0.at, text: $0.text, emoji: [$0.myEmoji, $0.yourEmoji].compactMap { $0 }) }, walks = store.walks
         let recap = await Task.detached { Recap(talks, plans: walks, term: term) }.value
-        let picked = recap.photos.prefix(few).compactMap { id in found.first { $0.id == id && $0.photo != nil } }, files = picked.compactMap(\.photo)
+        let mine = store.prints(in: term), cover = store.pair.cover
+        var pics = mine.map { Pic(id: $0.id, own: true) } + recap.photos.map { Pic(id: $0, own: false) }
+        if let i = pics.firstIndex(where: { $0.id == cover }) { pics.insert(pics.remove(at: i), at: 0) } // 고른 사진을 맨 앞에 쓴다
+        let picked = pics.prefix(few).compactMap { p in store.picture(p.id).map { (pic: p, data: $0) } }, files = picked.map { $0.data }
         let pictures = await Task.detached { files.map { Shrink.image($0, side).map { UIImage(cgImage: $0) } } }.value
-        let shown = Dictionary(zip(picked.map(\.id), pictures).compactMap { k, v in v.map { (k, $0) } }) { a, _ in a }
+        let shown = Dictionary(zip(picked.map { $0.pic.id }, pictures).compactMap { k, v in v.map { (k, $0) } }) { a, _ in a }
 
         func person(_ mine: Bool) -> Stage.Person { let c = mine ? me : you; return .init(mine: mine, name: mine ? c.name : store.partner, fill: c.tint.fill, deep: c.tint.deep) }
         var s = Stage(left: person(false), right: person(true), ours: Tint.ours(me.tint, you.tint).fill, together: "\(store.dayNumber)일째", season: term.season, year: term.year, range: term.range)
         s.photos = pictures.compactMap { $0 }
         s.bits = found.map { .init(mine: $0.mine, text: $0.text, photo: shown[$0.id]) }
-        if let first = picked.first {
-            let hearts = [first.myEmoji, first.yourEmoji].compactMap { $0 }.count
-            s.best = recap.walks.first { Calendar.current.isDate($0.at, inSameDayAs: first.at) }?.label ?? "이 장면"
-            s.bestNote = Say.short(first.at) + (hearts > 0 ? ", 반응 \(hearts)개" : "")
+        s.today = today
+        func walk(_ m: Message) -> String? { recap.walks.first { Calendar.current.isDate($0.at, inSameDayAs: m.at) }?.label }
+        for (p, image) in zip(picked, pictures) where image != nil {
+            let m = found.first { $0.id == p.pic.id }
+            s.notes.append(Stage.Note(label: m.flatMap { walk($0) } ?? "", date: m.map { Term.dot($0.at) } ?? ""))
         }
-        return Report(recap: recap, stage: s)
+        if let first = picked.first {
+            if let m = found.first(where: { $0.id == first.pic.id }) {
+                let hearts = [m.myEmoji, m.yourEmoji].compactMap { $0 }.count
+                s.best = walk(m) ?? "이 장면"; s.bestNote = Say.short(m.at) + (hearts > 0 ? ", 반응 \(hearts)개" : "")
+            } else { s.best = "직접 고른 장면" }
+        }
+        return Report(recap: recap, stage: s, pics: pics)
     }
 
     /// 공유할 그림. 내가 부르는 이름 대신 본명을 쓴다
     @MainActor func picture(_ id: String, partner: String) -> UIImage? {
-        var s = stage; s.safe = true; s.left.name = partner; s.H = 1920; s.top = 130; s.bottom = 1790
-        guard let slide = Slide.all(recap, s).first(where: { $0.id == id }) else { return nil }
-        let r = ImageRenderer(content: Canvas { g, size in var g = g; g.scaleBy(x: size.width / Paint.W, y: size.width / Paint.W); slide.draw(g, 2e4, s, .init()) }.frame(width: 360, height: 640))
+        let s = safe(partner)
+        return Slide.all(recap, s).first { $0.id == id }.flatMap { slide in image { slide.draw($0, 2e4, s, .init()) } }
+    }
+    /// 고른 모양으로 그린 그림
+    @MainActor func picture(_ format: Format, partner: String, show: Set<Part>, line: String) -> UIImage? {
+        var s = safe(partner); s.show = show; s.line = line
+        let made = s, d = recap
+        return image { made.keepsake($0, format, d) }
+    }
+    private func safe(_ partner: String) -> Stage { var s = stage; s.safe = true; s.left.name = partner; s.H = 1920; s.top = 130; s.bottom = 1790; return s }
+    @MainActor private func image(_ draw: @escaping (GraphicsContext) -> Void) -> UIImage? {
+        let r = ImageRenderer(content: Canvas { g, size in var g = g; g.scaleBy(x: size.width / Paint.W, y: size.width / Paint.W); draw(g) }.frame(width: 360, height: 640))
         r.scale = 3; r.isOpaque = true
         return r.uiImage
     }
@@ -38,12 +60,9 @@ struct Report {
 
 extension Term {
     private var last: Date { to.addingTimeInterval(-1) }
+    static func dot(_ d: Date) -> String { let c = Calendar.current.dateComponents([.month, .day], from: d); return "\(c.month!).\(c.day!)" }
     /// "9.1 - 11.30"
-    var range: String {
-        let cal = Calendar.current
-        func dot(_ d: Date) -> String { "\(cal.component(.month, from: d)).\(cal.component(.day, from: d))" }
-        return "\(dot(from)) - \(dot(last))"
-    }
+    var range: String { let a = Term.dot(from), b = Term.dot(last); return a == b ? a : "\(a) - \(b)" }
     var months: String { "\(Calendar.current.component(.month, from: from))월부터 \(Calendar.current.component(.month, from: last))월까지" }
 }
 
@@ -86,7 +105,7 @@ struct SeasonCard: View {
             .frame(height: 128).clipShape(RoundedRectangle(cornerRadius: 26)).contentShape(RoundedRectangle(cornerRadius: 26))
         }
         .buttonStyle(Press())
-        .task(id: "\(term.id) \(n.all) \(store.pair.me.tint) \(store.pair.you.tint)") { stage = await Report.make(term, store, few: 1, side: 480).stage; born = .now }
+        .task(id: "\(term.id) \(n.all) \(store.pair.me.tint) \(store.pair.you.tint) \(store.pair.cover?.uuidString ?? "")") { stage = await Report.make(term, store, few: 1, side: 480).stage; born = .now }
     }
     @ViewBuilder private var picture: some View {
         if let stage {
@@ -145,6 +164,12 @@ struct PastView: View {
         return min(1, t / s.ms)
     }
     func start(_ s: [Slide]) { slides = s; memos = s.map { _ in .init() }; i = 0; t = calm ? 2e4 : 0; wipe = 1 }
+    /// 사진을 바꾸고 돌아왔을 때. 보던 장에 그대로 머문다
+    func swap(_ s: [Slide]) {
+        let id = slide?.id, old = slides, kept = memos
+        memos = s.map { n in old.firstIndex { $0.id == n.id }.map { kept[$0] } ?? .init() }
+        slides = s; i = s.firstIndex { $0.id == id } ?? 0; before = nil; wipe = 1
+    }
     func go(_ n: Int) {
         guard slides.indices.contains(n) else { return }
         before = (i, t); way = n < i ? -1 : 1; i = n; t = calm ? 2e4 : 0; wipe = calm ? 1 : 0
@@ -173,6 +198,7 @@ struct ReportView: View {
     @State private var report: Report?
     @State private var downAt: Date?
     @State private var sending: Sending?
+    @State private var studio = false
     struct Sending: Identifiable { let id = UUID(); var image: UIImage }
 
     var body: some View {
@@ -191,16 +217,21 @@ struct ReportView: View {
             }
             .foregroundStyle(ink).preferredColorScheme(light ? .dark : .light)
             .task {
-                let made = await Report.make(term, store); var r = made
-                r.stage.H = (Paint.W * geo.size.height / geo.size.width).rounded(); r.stage.top = 330; r.stage.bottom = r.stage.H - 250
+                let r = await made(geo.size)
                 report = r; reel.calm = calm; reel.start(Slide.all(r.recap, r.stage))
             }
+            .fullScreenCover(isPresented: $studio, onDismiss: { Task { let r = await made(geo.size); report = r; reel.swap(Slide.all(r.recap, r.stage)); reel.held = false } }) { StudioView(term: term) }
         }
         .ignoresSafeArea().background(Color.on.ignoresSafeArea())
         .sheet(item: $sending, onDismiss: { reel.held = false }) { ShareSheet(image: $0.image).presentationDetents([.medium, .large]).ignoresSafeArea() }
         .onChange(of: reel.i) { if let s = reel.slide { AccessibilityNotification.Announcement(s.question ?? s.say).post() } }
     }
 
+    private func made(_ size: CGSize) async -> Report {
+        var r = await Report.make(term, store)
+        r.stage.H = (Paint.W * size.height / size.width).rounded(); r.stage.top = 330; r.stage.bottom = r.stage.H - 250
+        return r
+    }
     private func film(_ size: CGSize) -> some View {
         TimelineView(.animation(paused: calm || report == nil)) { time in
             let i = reel.i, t = reel.t, wipe = reel.wipe, way = reel.way, before = reel.before, slides = reel.slides, memos = reel.memos
@@ -234,18 +265,25 @@ struct ReportView: View {
         if let s = reel.slide {
             if s.id == "end" {
                 HStack(spacing: 8) {
-                    WideButton(title: "이미지로 공유", fill: .on, text: .white, line: term.season == .autumn || term.season == .winter) { send(s) }
+                    WideButton(title: "사진 고르고 공유", fill: .on, text: .white, line: term.season == .autumn || term.season == .winter) { choose() }
                     WideButton(title: "처음부터 다시", fill: .white, text: .on) { reel.go(0) }
                 }
             } else if s.share && !reel.waiting {
-                Button { send(s) } label: {
-                    HStack(spacing: 7) { Image(systemName: "square.and.arrow.up").font(.system(size: 15, weight: .semibold)); Text("이 장면 공유").type(15, .bold) }
-                        .padding(.horizontal, 16).frame(height: 44).background(ink.opacity(0.12), in: Capsule())
+                HStack(spacing: 8) {
+                    pill("이 장면 공유", "square.and.arrow.up", ink) { send(s) }
+                    if s.id == "photo" { pill("사진 바꾸기", "photo", ink) { choose() } }
                 }
-                .buttonStyle(Press())
             }
         }
     }
+    private func pill(_ name: String, _ icon: String, _ ink: Color, _ tap: @escaping () -> Void) -> some View {
+        Button(action: tap) {
+            HStack(spacing: 7) { Image(systemName: icon).font(.system(size: 15, weight: .semibold)); Text(name).type(15, .bold) }
+                .padding(.horizontal, 16).frame(height: 44).background(ink.opacity(0.12), in: Capsule())
+        }
+        .buttonStyle(Press())
+    }
+    private func choose() { reel.held = true; studio = true }
     private func send(_ s: Slide) {
         reel.held = true
         if let image = report?.picture(s.id, partner: store.pair.you.name) { sending = Sending(image: image) } else { reel.held = false }
