@@ -27,6 +27,10 @@ struct HomeView: View {
     @State private var report: Term?
     /// 시트가 다 내려간 뒤에 할 일. 지운 것을 시트가 다시 읽지 않게 한다
     @State private var after: (() -> Void)?
+    /// AI 를 써도 되는지 묻고 있는 말
+    @State private var asking: Message?
+    /// AI 가 정리하고 있는 말
+    @State private var working: UUID?
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -38,6 +42,9 @@ struct HomeView: View {
         .sheet(item: $shown, onDismiss: { let run = after; after = nil; run?() }) { x in DetailView(x: x) { a in after = { act(a) }; shown = nil } }
         .sheet(item: $event) { CalendarSheet(plan: $0).ignoresSafeArea() }
         .fullScreenCover(item: $report) { ReportView(term: $0) }
+        .sheet(item: $asking, onDismiss: { let run = after; after = nil; run?() }) { m in ConsentSheet { yes in store.edit { $0.ai = yes }; after = { remember(m) }; asking = nil } }
+        .onChange(of: store.knocks) { path = []; report = nil; shown = nil; event = nil; toast = nil; go(.chat) }
+        .task { if store.live { await Notify.ask() }; await store.count() }
     }
     @ViewBuilder private func screen(_ p: Page) -> some View {
         switch p {
@@ -46,6 +53,9 @@ struct HomeView: View {
         case .partner: PartnerView { path.append($0) }
         case .us: UsView()
         case .memo(let aboutMe): MemoView(aboutMe: aboutMe, detail: detail)
+        case .settings: SettingsView { path.append($0) }
+        case .pro: ProView { path.append($0) }
+        case .privacy: PrivacyView()
         }
     }
     private func detail(_ id: UUID) { toast = nil; shown = store.memory(id).map(Shown.init) }
@@ -135,22 +145,32 @@ struct HomeView: View {
     // MARK: 기억하기 — 테두리로 빛이 지나가고, 기억함 탭으로 날아간다
 
     private func remember(_ m: Message) {
-        guard store.memory(of: m) == nil else { return }
+        guard store.memory(of: m) == nil, working == nil else { return }
+        if store.shouldAsk { asking = m; return }
+        working = m.id; toast = nil
         Task {
-            if !calm {
-                shining = m.id
-                try? await Task.sleep(for: .seconds(0.3 / Launch.speed)); shining = nil
-                if let b = spots.bubbles[m.id] {
-                    let s = Spark(from: CGPoint(x: b.midX, y: b.midY), to: CGPoint(x: spots.memoryTab.maxX + 5, y: spots.memoryTab.minY + 11)); spark = s
-                    try? await Task.sleep(for: .seconds(0.34 / Launch.speed)); if spark?.id == s.id { spark = nil }
-                }
+            defer { working = nil }
+            let ai = store.thinks && store.pair.ai == true
+            var item: Remember.Item?
+            if ai {
+                if calm { show("정리하고 있어요") }
+                let glow = Task { while !calm && !Task.isCancelled { await shine(m); try? await Task.sleep(for: .seconds(0.2)) } } // 답이 올 때까지 빛이 돈다
+                item = await store.think(m); glow.cancel(); await glow.value
+            } else if !calm { await shine(m) }
+            if !calm, let b = spots.bubbles[m.id] {
+                let s = Spark(from: CGPoint(x: b.midX, y: b.midY), to: CGPoint(x: spots.memoryTab.maxX + 5, y: spots.memoryTab.minY + 11)); spark = s
+                try? await Task.sleep(for: .seconds(0.34 / Launch.speed)); if spark?.id == s.id { spark = nil }
             }
-            guard let x = withAnimation(.forus, { store.remember(m) }) else { return }
+            guard let x = withAnimation(.forus, { store.remember(m, as: item) }) else { return }
             if tab == .chat { news = true }
+            if ai && item == nil && store.plus.left == 0 {
+                show("이번 달 AI를 다 써서 휴대폰에서 정리했어요", store.shop == nil ? nil : .init(title: "더 쓰기") { toast = nil; path.append(.pro) }); return
+            }
             let whose = x.aboutMe ? "내" : store.partner
             show(x.day != nil ? "두 사람 달력에 넣었어요" : "\(whose) 메모 ‘\(x.list ?? "")’에 적었어요", .init(title: "보기") { find(x) })
         }
     }
+    private func shine(_ m: Message) async { shining = m.id; try? await Task.sleep(for: .seconds(0.3 / Launch.speed)); shining = nil }
     private func find(_ x: Memory) { toast = nil; place = x.day != nil ? .calendar : .notes; go(.memory) }
 }
 

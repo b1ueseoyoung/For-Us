@@ -56,7 +56,7 @@ jobs:
     strategy: { fail-fast: false, matrix: { os: [macos-26, macos-26-intel], part: [1, 2] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
-    env: { SECOND: "testReport testKeyboardStays testMemo testDark testDarkPages testWritePlan testPressRightAfterLaunch" }
+    env: { SECOND: "testReport testKeyboardStays testMemo testDark testDarkPages testWritePlan testPressRightAfterLaunch testSettings testEnded" }
     steps:
       - uses: actions/checkout@v7
       - name: 준비
@@ -68,13 +68,15 @@ jobs:
         working-directory: ios
         run: |
           set -o pipefail
-          xcodebuild build-for-testing -project ForUS.xcodeproj -scheme ForUS -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error:|warning:|\*\* " | grep -v appintents | sort -u | tee "$RUNNER_TEMP/screens/build.log"
+          xcodebuild build-for-testing -project ForUS.xcodeproj -scheme ForUS -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual CODE_SIGNING_REQUIRED=NO 2>&1 | grep -E "error:|warning:|\*\* " | grep -v appintents | sort -u | tee "$RUNNER_TEMP/screens/build.log"
+          codesign -d --entitlements - "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/ForUS.app" 2>&1 | tail -20 >> "$RUNNER_TEMP/screens/build.log" || true
+          ls "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/ForUS.app/PlugIns" | tee -a "$RUNNER_TEMP/screens/build.log"
           xcrun simctl bootstatus "$UDID" >/dev/null
       - name: 검사와 화면 찍기
         working-directory: ios
         run: |
           set -o pipefail
-          if [ ${{ matrix.part }} = 1 ]; then set -- -skip-testing:ForUSUITests/ScreenTests/testMotion; how=skip; else set --; how=only; fi
+          if [ ${{ matrix.part }} = 1 ]; then set -- -skip-testing:ForUSUITests/ScreenTests/testMotion -skip-testing:ForUSUITests/ScreenTests/testOutside; how=skip; else set --; how=only; fi
           for t in $SECOND; do set -- "$@" "-$how-testing:ForUSUITests/ScreenTests/$t"; done
           try() {
             rm -rf "$RUNNER_TEMP/test.xcresult"
@@ -86,6 +88,23 @@ jobs:
           tail -n 60 "$RUNNER_TEMP/test-all.log" > "$RUNNER_TEMP/screens/start.log"
           xcrun simctl shutdown "$UDID" || true; xcrun simctl boot "$UDID" || true; xcrun simctl bootstatus "$UDID" >/dev/null
           try "$@"
+      # 맥이 밖에서 알림을 보내 주면서 앱 밖의 알림과 위젯을 본다
+      - name: 알림과 위젯 보기
+        if: ${{ matrix.part == 2 && !cancelled() && steps.build.outcome == 'success' }}
+        working-directory: ios
+        run: |
+          set -o pipefail
+          echo '{"aps":{"alert":{"title":"ForUS","body":"집 도착했어. 잘 자"},"mutable-content":1,"sound":"default"},"kind":"text"}' > "$RUNNER_TEMP/push.json"
+          while sleep 6; do xcrun simctl push "$UDID" com.b1ueseoyoung.forus "$RUNNER_TEMP/push.json" >/dev/null 2>&1; done & P=$!
+          xcodebuild test-without-building -project ForUS.xcodeproj -scheme ForUS -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" -resultBundlePath "$RUNNER_TEMP/outside.xcresult" -parallel-testing-enabled NO -only-testing:ForUSUITests/ScreenTests/testOutside 2>&1 | grep -E "error:|Test Case|\*\* " | tee "$RUNNER_TEMP/screens/outside.log" || bad=1
+          kill $P || true; [ -z "${bad:-}" ]
+      - name: 실시간 연결 검사
+        if: ${{ matrix.part == 2 && !cancelled() }}
+        run: |
+          set -o pipefail
+          node server/test/bell.mjs & P=$!
+          (cd ios/Core && FORUS_BELL=http://127.0.0.1:9998 swift test --filter BellTests 2>&1) | grep -E "error:|Test Case|Executed" | tee "$RUNNER_TEMP/screens/bell.log" || bad=1
+          kill $P || true; [ -z "${bad:-}" ]
       - name: 화면 올리기
         if: ${{ !cancelled() }} # 새로 올리면 바로 비켜 준다
         run: |
@@ -93,6 +112,10 @@ jobs:
           grep -hE "error:" "$RUNNER_TEMP"/screens/*.log | sort -u | head -8 | sed 's/^/::error::/' || true
           xcrun xcresulttool export attachments --path "$RUNNER_TEMP/test.xcresult" --output-path "$RUNNER_TEMP/raw" >/dev/null 2>&1 || true
           python3 ios/ci/shots.py "$RUNNER_TEMP/raw" "$RUNNER_TEMP/screens/shots" || true
+          if [ -d "$RUNNER_TEMP/outside.xcresult" ]; then
+            xcrun xcresulttool export attachments --path "$RUNNER_TEMP/outside.xcresult" --output-path "$RUNNER_TEMP/raw2" >/dev/null 2>&1 || true
+            python3 ios/ci/shots.py "$RUNNER_TEMP/raw2" "$RUNNER_TEMP/screens/shots" || true
+          fi
           sh ios/ci/publish.sh screens-${{ matrix.part }} "$RUNNER_TEMP/screens"
       # 오래 걸려서 커밋 제목에 [모션] 이 있을 때만 돌린다
       - name: 모션 녹화

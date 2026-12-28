@@ -13,9 +13,9 @@ import XCTest
         a = try make(0, "지우", .apricot); b = try make(1, "민호", .lilac)
         try await b.accept(await a.invite()); await settle()
     }
-    private func make(_ i: Int, _ name: String, _ tint: Tint) throws -> Store {
+    private func make(_ i: Int, _ name: String, _ tint: Tint, ai: Bool = false) throws -> Store {
         let box = try ModelContainer(for: Schema(Store.models), configurations: ModelConfiguration(UUID().uuidString, isStoredInMemoryOnly: true))
-        let s = Store(relay: Post.Window(post: post, me: i), container: box)
+        let s = Store(relay: Post.Window(post: post, me: i, thinks: ai), container: box)
         s.edit { $0.signed = true }; s.introduce(name: name, tint: tint)
         return s
     }
@@ -138,7 +138,7 @@ import XCTest
 
     func testEverythingSurvivesRestart() async throws {
         let url = URL.temporaryDirectory.appending(path: "\(UUID()).store"), defaults = UserDefaults(suiteName: UUID().uuidString)!
-        func open() throws -> Store { Store(relay: Post.Window(post: post, me: 0), container: try ModelContainer(for: Schema(Store.models), configurations: ModelConfiguration(url: url)), defaults: defaults) }
+        func open() throws -> Store { Store(relay: Post.Window(post: post, me: 0, thinks: false), container: try ModelContainer(for: Schema(Store.models), configurations: ModelConfiguration(url: url)), defaults: defaults) }
         await post.cut(true)
         do {
             let s = try open(), pair = a.pair; s.edit { $0 = pair }
@@ -149,6 +149,59 @@ import XCTest
         XCTAssertEqual(s.pair, a.pair); XCTAssertEqual(s.messages.map(\.text), [nil, "나 고수 못 먹어"]); XCTAssertEqual(s.messages[0].photo, Data([1, 2, 3])); XCTAssertEqual(s.memories.map(\.title), ["고수"])
         XCTAssertEqual(s.photos(from: .now.addingTimeInterval(-60), to: .now.addingTimeInterval(60)).count, 1)
         await s.sync(); await b.sync(); XCTAssertEqual(b.messages.map(\.text), ["나 고수 못 먹어"], "꺼지기 전에 못 보낸 말도 다시 켜면 간다")
+    }
+
+    private func until(_ line: UInt = #line, _ done: () async -> Bool) async {
+        for _ in 0..<200 { if await done() { return }; await settle(); await a.develop(); await b.develop(); try? await Task.sleep(for: .milliseconds(10)) }
+        XCTFail("기다려도 되지 않는다", line: line)
+    }
+
+    func testPhotoReachesTheOtherPhoneAndLeavesTheServer() async {
+        let m = a.send(photo: Data([1, 2, 3]), ratio: 0.5); a.send(text: "봐 봐")
+        await until { b.messages.contains { $0.photo == Data([1, 2, 3]) } && m.stage == .got }
+        let got = b.messages.first { $0.isPhoto }!; XCTAssertEqual(got.id, m.id); XCTAssertEqual(got.ratio, 0.5); XCTAssertFalse(got.missing)
+        await until { await post.photos == 0 }
+        XCTAssertEqual(b.photos(from: .now.addingTimeInterval(-60), to: .now.addingTimeInterval(60)).count, 1)
+    }
+
+    func testPhotoThatExpiredIsNotCounted() async {
+        await post.expire(true); a.send(photo: Data([1]), ratio: 1)
+        await until { b.messages.first?.lost == true }
+        XCTAssertNil(b.messages[0].photo); XCTAssertFalse(b.messages[0].missing); XCTAssertEqual(b.photos(from: .distantPast, to: .distantFuture).count, 0)
+    }
+
+    func testLeavingClearsOnlyMyPhone() async throws {
+        a.send(text: "안녕"); await plan(); try await b.unlink()
+        XCTAssertFalse(b.home); XCTAssertTrue(b.pair.signed); XCTAssertEqual(b.pair.me.name, "민호"); XCTAssertEqual(b.messages.count, 0); XCTAssertEqual(b.memories.count, 0)
+        a.send(text: "거기 있어?"); await a.sync(); XCTAssertEqual(a.pair.ended, true); XCTAssertTrue(a.home); XCTAssertEqual(a.messages.count, 3, "남은 사람의 대화는 그대로")
+        try await a.unlink(); XCTAssertFalse(a.home); XCTAssertNil(a.pair.ended); XCTAssertEqual(a.messages.count, 0)
+    }
+
+    func testOnlyTheSamePersonGetsTheTalkBack() async {
+        let me = UUID(); await a.entered(me); a.send(text: "안녕"); await settle()
+        await a.logout(); XCTAssertFalse(a.home); await a.entered(me); XCTAssertTrue(a.home); XCTAssertEqual(a.messages.count, 1)
+        await a.logout(); await a.entered(UUID()); XCTAssertEqual(a.messages.count, 0); XCTAssertEqual(a.pair.me.name, "")
+    }
+
+    func testNewPhoneGetsNamesAndPlansBack() async throws {
+        a.plan("영화 보기", when: when(2), place: nil); let day = Calendar.current.date(byAdding: .day, value: -100, to: .now)!; b.since(day); await settle()
+        let new = try make(0, "지우", .sky); for _ in 0..<3 { await new.sync(); await b.sync() }
+        XCTAssertEqual(new.pair.you.name, "민호"); XCTAssertEqual(new.pair.start, day); XCTAssertEqual(new.memories.map(\.name), ["영화 보기"]); XCTAssertEqual(new.memories.first?.mine, true); XCTAssertEqual(b.pair.you.tint, .sky)
+    }
+
+    func testAIHearsOnlyWhatWasAllowed() async throws {
+        let s = try make(0, "지우", .apricot, ai: true); await s.sync()
+        let m = s.send(text: "토요일 7시에 성수역에서 봐. 내 번호 010-1234-5678")
+        XCTAssertTrue(s.shouldAsk); var x = await s.think(m); XCTAssertNil(x)
+        s.edit { $0.ai = false }; XCTAssertFalse(s.shouldAsk); x = await s.think(m); XCTAssertNil(x); var said = await post.said; XCTAssertEqual(said, [], "동의하기 전에는 보내지 않는다")
+        s.edit { $0.ai = true }; x = await s.think(m); said = await post.said; XCTAssertEqual(said.count, 1); XCTAssertFalse(said[0].contains("1234")); XCTAssertEqual(s.plus.left, 0)
+        let plan = try XCTUnwrap(s.remember(m, as: x)); XCTAssertEqual(plan.name, "성수 데이트"); XCTAssertNotNil(plan.day); XCTAssertEqual(plan.place, "성수역")
+        x = await s.think(s.send(text: "나 고수 못 먹어")); XCTAssertNil(x, "다 쓰면 휴대폰의 규칙으로"); XCTAssertEqual(s.plus.left, 0)
+    }
+
+    func testLinksOpenTheRightPlace() throws {
+        let s = try make(0, "지우", .apricot); s.visit(URL(string: "forus://join/482913")!); XCTAssertEqual(s.invited, "482913"); s.visit(URL(string: "forus://chat")!); XCTAssertEqual(s.knocks, 1)
+        a.visit(URL(string: "forus://join/482913")!); XCTAssertNil(a.invited, "이미 이어진 사람은 링크를 눌러도 그대로")
     }
 
     func testPhotoIsShrunk() throws {
@@ -162,24 +215,41 @@ import XCTest
 
 /// 서버와 같은 규칙으로 움직이는 우체국. 줄을 끊거나 지웠다는 답을 잃어버릴 수 있다
 actor Post {
-    private var day: Date?, box: [(to: Int, mail: Envelope)] = [], down = false, deaf = false
+    private var day: Date?, box: [(to: Int, mail: Envelope)] = [], down = false, deaf = false, album: [UUID: Data] = [:], gone = false, left = 1
+    var said: [String] = []
+    var photos: Int { album.count }
+    /// 사진이 7일을 넘겨 지워진 것처럼
+    func expire(_ on: Bool) { gone = on }
     var count: Int { box.count }
     func cut(_ on: Bool) { down = on }
     func loseAck(_ on: Bool) { deaf = on }
     private func line() throws { if down { throw RelayError.offline } }
 
     struct Window: Relay {
-        let post: Post, me: Int
+        let post: Post, me: Int, thinks: Bool
         func invite() async throws -> String { "123456" }
         func accept(_ code: String) async throws { try await post.link() }
         func linked() async throws -> Date? { try await post.when() }
         func send(_ id: UUID, _ body: Envelope.Body) async throws { try await post.put(1 - me, id, body) }
         func pull() async throws -> [Envelope] { try await post.take(me) }
         func ack(_ ids: [UUID]) async throws { try await post.drop(me, ids) }
+        func put(_ id: UUID, _ photo: Data) async throws { try await post.keep(id, photo) }
+        func fetch(_ id: UUID) async throws -> Data { try await post.show(id) }
+        func drop(_ id: UUID) async throws { await post.toss(id) }
+        func leave() async throws { try await post.part() }
+        func think(_ text: String, at: Date) async throws -> (Thought, left: Int?) { try await post.think(text) }
+    }
+    private func keep(_ id: UUID, _ photo: Data) throws { try line(); if !gone { album[id] = photo } }
+    private func show(_ id: UUID) throws -> Data { try line(); guard let p = album[id] else { throw RelayError.notFound }; return p }
+    private func toss(_ id: UUID) { album[id] = nil }
+    private func part() throws { try line(); day = nil; box = [] }
+    private func think(_ text: String) throws -> (Thought, left: Int?) {
+        if left == 0 { throw RelayError.usedUp }
+        left -= 1; said.append(text); return (Thought(kind: "plan", list: "기억할 것", title: "성수 데이트", about: "speaker", place: "성수역"), left)
     }
     private func link() throws { try line(); day = .now }
     private func when() throws -> Date? { try line(); return day }
-    private func put(_ to: Int, _ id: UUID, _ body: Envelope.Body) throws { try line(); if !box.contains(where: { $0.mail.id == id }) { box.append((to, Envelope(id: id, at: .now, body: body))) } }
+    private func put(_ to: Int, _ id: UUID, _ body: Envelope.Body) throws { try line(); if day == nil { throw RelayError.notLinked }; if !box.contains(where: { $0.mail.id == id }) { box.append((to, Envelope(id: id, at: .now, body: body))) } }
     private func take(_ me: Int) throws -> [Envelope] { try line(); return box.filter { $0.to == me }.map(\.mail) }
     private func drop(_ me: Int, _ ids: [UUID]) throws { if deaf { throw RelayError.offline }; try line(); box.removeAll { $0.to == me && ids.contains($0.mail.id) } }
 }

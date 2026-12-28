@@ -16,15 +16,19 @@ struct ChatView: View {
     @State private var found: UUID?
     @State private var loading = false
     @State private var badPhoto = false
+    @State private var restart = false
 
     var body: some View {
         VStack(spacing: 0) {
             if store.messages.isEmpty { hello } else { list }
-            dock
+            if store.pair.ended == true { ended } else { dock }
         }
         .onChange(of: covered ? nil : store.messages.first?.id, initial: true) { if !covered { store.see() } }
         .onChange(of: picked) { if let picked { Task { await add(picked) } } }
         .alert("이 파일은 사진으로 열 수 없어요", isPresented: $badPhoto) {}
+        .confirmationDialog("새로 연결하면 지금 대화와 기억함이 이 휴대폰에서 지워져요.", isPresented: $restart, titleVisibility: .visible) {
+            Button("지우고 새로 연결하기", role: .destructive) { Task { try? await store.unlink() } }
+        }
     }
 
     private var hello: some View {
@@ -71,6 +75,15 @@ struct ChatView: View {
             guard let text = m.text, store.memory(of: m) == nil, let k = Remember.detect(text, at: m.at) else { return false }
             return !m.mine || k == .plan
         }?.id
+    }
+
+    /// 상대가 연결을 끊은 뒤. 지난 대화는 볼 수 있다
+    private var ended: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("\(store.partner)님이 연결을 끊었어요. 지금까지의 대화는 이 휴대폰에 그대로 있어요.").type(15).lineSpacing(4).foregroundStyle(Color.sub)
+            WideButton(title: "새로 연결하기") { restart = true }
+        }
+        .padding(.horizontal, 16).padding(.vertical, 12)
     }
 
     private var dock: some View {
@@ -147,10 +160,10 @@ private struct MessageRow: View {
         VStack(alignment: mine ? .trailing : .leading, spacing: 0) {
             if look.newDay { stamp }
             HStack(alignment: .bottom, spacing: 7) {
-                if mine && m.photo == nil { side }
+                if mine && !m.isPhoto { side }
                 BubbleBody(message: m, first: look.first)
                     .overlay { if shining { Shimmer(shape: BubbleShape(mine: mine, first: look.first), color: tone.ours) } }
-                    .overlay(alignment: mine ? .bottomTrailing : .bottomLeading) { if m.photo != nil { side.foregroundStyle(.white).shadow(color: .black.opacity(0.6), radius: 3, y: 1).padding(.horizontal, 14).padding(.bottom, 16) } }
+                    .overlay(alignment: mine ? .bottomTrailing : .bottomLeading) { if m.isPhoto { side.foregroundStyle(.white).shadow(color: .black.opacity(0.6), radius: 3, y: 1).padding(.horizontal, 14).padding(.bottom, 16) } }
                     .scaleEffect(pressed ? 0.97 : 1)
                     .opacity(hidden ? 0 : 1)
                     .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("home")) } action: { spots.bubbles[m.id] = $0; if hidden { landed(m.id, $0) } }
@@ -158,7 +171,7 @@ private struct MessageRow: View {
                     .accessibilityElement(children: .ignore).accessibilityLabel(spoken).accessibilityAddTraits(.isButton)
                     .accessibilityAction { lift(m) }
                     .overlay(alignment: mine ? .bottomLeading : .bottomTrailing) { if reacted { reactions.padding(.horizontal, 12).offset(y: 22).opacity(hidden ? 0 : 1) } }
-                if !mine && m.photo == nil { side }
+                if !mine && !m.isPhoto { side }
             }
             .padding(.bottom, reacted ? 26 : 0)
             if let hint {
@@ -186,7 +199,7 @@ private struct MessageRow: View {
         case .read: "읽음"
         case .got: "전달됨"
         case .sent: nil
-        case .waiting: store.online ? nil : "연결되면 보낼게요"
+        case .waiting: !store.online ? "연결되면 보낼게요" : message.isPhoto ? "사진 보내는 중" : nil
         }
     }
     private var stamp: some View {
@@ -201,10 +214,10 @@ private struct MessageRow: View {
     @ViewBuilder private var side: some View {
         if saved || look.last {
             HStack(spacing: 3) {
-                if saved { Text("✦").font(.system(size: 13)).foregroundStyle(message.photo == nil ? tone.oursDeep : .white) }
+                if saved { Text("✦").font(.system(size: 13)).foregroundStyle(message.isPhoto ? .white : tone.oursDeep) }
                 if look.last { Text(Say.clock(message.at)).type(11.5).monospacedDigit() }
             }
-            .foregroundStyle(message.photo == nil ? Color.sub : .white).fixedSize().padding(.bottom, 5).opacity(flying ? 0 : 1).accessibilityHidden(true)
+            .foregroundStyle(message.isPhoto ? .white : Color.sub).fixedSize().padding(.bottom, 5).opacity(flying ? 0 : 1).accessibilityHidden(true)
         }
     }
     private var reactions: some View {
@@ -236,8 +249,13 @@ struct BubbleBody: View {
     @Environment(\.tone) private var tone
     var message: Message, first: Bool
     var body: some View {
-        if let data = message.photo {
-            PhotoView(id: message.id, data: data).frame(width: 300, height: min(380, 300 / message.ratio)).clipShape(RoundedRectangle(cornerRadius: 24))
+        if message.isPhoto {
+            Group {
+                if let data = message.photo { PhotoView(id: message.id, data: data) } else {
+                    ZStack { Color.field; if !message.lost { ProgressView() } else { Text("받기 전에 지워진 사진이에요").type(14.5).foregroundStyle(Color.sub) } }
+                }
+            }
+            .frame(width: 300, height: min(380, 300 / message.ratio)).clipShape(RoundedRectangle(cornerRadius: 24))
         } else {
             Cap(width: 268) { BubbleText(text: message.text ?? "") }.background(tone.bubble(message.mine), in: BubbleShape(mine: message.mine, first: first))
         }

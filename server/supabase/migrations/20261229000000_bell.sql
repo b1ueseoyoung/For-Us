@@ -4,7 +4,7 @@
 create extension if not exists pg_net;
 
 create table public.devices (
-  token text primary key check (token ~ '^[0-9a-f]{32,400}$'),
+  token text primary key check (token ~ '^[0-9a-f]+$' and length(token) between 32 and 400),
   user_id uuid not null references auth.users on delete cascade,
   sandbox boolean not null,
   at timestamptz not null default now()

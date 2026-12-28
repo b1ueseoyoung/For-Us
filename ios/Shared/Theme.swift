@@ -44,18 +44,6 @@ extension View {
     }
 }
 
-extension Animation {
-    /// 기획서의 스프링. 전송과 꾹 누르기가 함께 쓴다
-    static var forus: Animation { .spring(response: 0.32, dampingFraction: 0.78).speed(Launch.speed) }
-    static func out(_ seconds: Double) -> Animation { .easeOut(duration: seconds).speed(Launch.speed) }
-}
-
-@MainActor enum Haptic {
-    private static let light = UIImpactFeedbackGenerator(style: .light), medium = UIImpactFeedbackGenerator(style: .medium)
-    static func send() { light.impactOccurred() }
-    static func lift() { medium.impactOccurred() }
-}
-
 /// 두 사람의 색이 겹치면 우리 색이 된다. 로고와 가입 화면에서 같은 그림을 쓴다
 struct Rings: View {
     @Environment(\.tone) private var tone

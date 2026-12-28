@@ -21,6 +21,11 @@ public actor Server: Relay {
     }
     /// 로그인했거나(세션) 로그아웃했다(nil)
     public func enter(_ s: Session?) { session = s; renewing = nil; keep(s) }
+    /// 로그아웃. 서버에 닿지 못해도 이 폰에서는 나간다
+    public func leaveSession() async {
+        if let s = session { let _: Nothing? = try? await Self.post(url.appending(path: "auth/v1/logout").appending(queryItems: [URLQueryItem(name: "scope", value: "local")]), key: key, bearer: s.access, [String: String]()) }
+        enter(nil)
+    }
 
     // MARK: 잇기와 배달
 

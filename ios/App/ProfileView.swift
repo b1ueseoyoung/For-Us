@@ -2,7 +2,7 @@ import ForUSCore
 import SwiftUI
 
 /// 옆에서 밀려 들어오는 화면
-enum Page: Hashable { case me, partner, us, past, memo(aboutMe: Bool) }
+enum Page: Hashable { case me, partner, us, past, memo(aboutMe: Bool), settings, pro, privacy }
 
 extension View {
     /// 밀려 들어온 화면의 위쪽 제목
@@ -114,6 +114,10 @@ struct MeView: View {
                     VStack(alignment: .leading, spacing: 1) { Text(me.name).type(16.5, .extrabold, -0.035); if !me.line.isEmpty { Text(me.line).type(13) } }
                 }
                 .foregroundStyle(Color.on).padding(.leading, 7).padding(.trailing, 24).frame(height: 58).background(tone.mine, in: Capsule()).accessibilityElement(children: .combine)
+                Panel {
+                    Button { open(.settings) } label: { Row(title: "설정") { Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.sub) } }.buttonStyle(.plain)
+                }
+                .padding(.top, 30)
             }
             .padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 56)
         }

@@ -1,6 +1,7 @@
 import ForUSCore
 import SwiftData
 import SwiftUI
+import WidgetKit
 
 @Model final class Message {
     @Attribute(.unique) var id: UUID
@@ -14,6 +15,13 @@ import SwiftUI
     var yourEmoji: String?
     /// 상대의 말이면 내가 봤는지
     var seen: Bool
+    /// 봉투는 왔는데 사진은 아직 받는 중
+    var missing: Bool = false
+    /// 받기 전에 서버에서 지워진 사진
+    var lost: Bool = false
+
+    /// 글이 없는 말이 사진이다
+    var isPhoto: Bool { text == nil }
 
     enum Stage: Int, Comparable {
         case waiting, sent, got, read
@@ -81,7 +89,9 @@ struct Topic: Identifiable, Equatable {
     @Attribute(.unique) var id: UUID
     var at: Date
     var body: Data
-    init(id: UUID, body: Data) { self.id = id; at = .now; self.body = body }
+    /// 사진은 올리는 데 오래 걸려서 다른 말을 막지 않게 따로 보낸다
+    var photo: Bool = false
+    init(id: UUID, body: Data, photo: Bool = false) { self.id = id; at = .now; self.body = body; self.photo = photo }
 }
 
 @MainActor @Observable final class Store {
@@ -102,6 +112,14 @@ struct Topic: Identifiable, Equatable {
         var shut: String?
         /// 리포트 맨 앞에 쓰기로 고른 사진
         var cover: UUID?
+        /// 로그인한 사람. 다른 사람이 로그인하면 이 폰의 대화를 지운다
+        var user: UUID?
+        /// 상대가 연결을 끊었다. 대화는 남겨 둔다
+        var ended: Bool?
+        /// AI 로 정리할지. 아직 묻지 않았으면 nil
+        var ai: Bool?
+        /// 알림을 받는 이 휴대폰의 번호
+        var phone: String?
     }
 
     private(set) var pair: Pair
@@ -110,12 +128,23 @@ struct Topic: Identifiable, Equatable {
     private(set) var hasOlder = false
     private(set) var memories: [Memory] = []
     private(set) var online = true
+    private(set) var plus = Plus(left: nil, until: nil)
+    /// 초대 링크로 들어온 코드
+    var invited: String?
+    /// 알림이나 위젯을 눌러 들어온 횟수. 바뀌면 채팅을 연다
+    var knocks = 0
 
     /// context 는 container 를 붙잡지 않는다. 함께 들고 있지 않으면 저장할 때 앱이 꺼진다
     @ObservationIgnored private let container: ModelContainer
     @ObservationIgnored private let context: ModelContext
     @ObservationIgnored private let relay: any Relay
     @ObservationIgnored private let defaults: UserDefaults?
+    @ObservationIgnored let door: (any Door)?
+    @ObservationIgnored let shop: (any Shop)?
+    /// 진짜 서버에 붙어 있는지. 그럴 때만 알림을 받고 위젯을 채운다
+    @ObservationIgnored let live: Bool
+    @ObservationIgnored private var glanced: Glance??
+    @ObservationIgnored private var checked = false, tied = false, developing = false
     @ObservationIgnored private var room = 90
     @ObservationIgnored private var round: Task<Void, Never>?
     @ObservationIgnored private var again = false
@@ -125,8 +154,8 @@ struct Topic: Identifiable, Equatable {
     static let models: [any PersistentModel.Type] = [Message.self, Memory.self, Outgoing.self, Print.self]
 
     /// defaults 가 없으면 프로필을 저장하지 않는다(미리보기, 테스트)
-    init(relay: any Relay, container: ModelContainer, defaults: UserDefaults? = nil) {
-        self.relay = relay; self.defaults = defaults; self.container = container
+    init(relay: any Relay, container: ModelContainer, defaults: UserDefaults? = nil, door: (any Door)? = nil, shop: (any Shop)? = nil, live: Bool = false) {
+        self.relay = relay; self.defaults = defaults; self.container = container; self.door = door; self.shop = shop; self.live = live
         context = container.mainContext
         context.autosaveEnabled = false
         pair = defaults?.data(forKey: "pair").flatMap { try? JSONDecoder().decode(Pair.self, from: $0) } ?? Pair()
@@ -136,6 +165,22 @@ struct Topic: Identifiable, Equatable {
     func edit(_ change: (inout Pair) -> Void) {
         change(&pair)
         defaults?.set(try? JSONEncoder().encode(pair), forKey: "pair")
+        glance()
+    }
+    /// 이어진 두 사람의 화면을 보여 줄 때인지
+    var home: Bool { pair.signed && pair.start != nil && !pair.me.name.isEmpty }
+
+    /// 위젯과 알림이 볼 요약을 바뀌었을 때만 적는다
+    private func glance() {
+        guard live else { return }
+        var g: Glance?
+        if home, let start = pair.start {
+            let today = Calendar.current.startOfDay(for: .now), last = messages.first { !$0.mine }
+            let plans = memories.compactMap { x in x.when.map { (x.name, $0) } }.filter { $0.1.at >= today }.sorted { $0.1.at < $1.1.at }.prefix(5)
+            g = Glance(partner: partner, me: pair.me.tint, you: pair.you.tint, start: start, last: last.map { .init(text: $0.text.map { String($0.prefix(200)) } ?? "사진을 보냈어요", at: $0.at) }, plans: plans.map { .init(name: $0.0, when: $0.1) })
+        }
+        guard glanced != .some(g) else { return }
+        glanced = .some(g); Glance.save(g); WidgetCenter.shared.reloadAllTimelines()
     }
 
     // MARK: 가입과 연결
@@ -145,6 +190,52 @@ struct Topic: Identifiable, Equatable {
     }
     func invite() async throws -> String { try await relay.invite() }
     func accept(_ code: String) async throws { try await relay.accept(code); await sync() }
+    func link(_ code: String) -> URL? { relay.link(code) }
+
+    /// 초대 링크, 위젯, 알림이 여는 주소
+    func visit(_ url: URL) {
+        switch url.host() {
+        case "join": if pair.start == nil, url.lastPathComponent.count == 6 { invited = url.lastPathComponent }
+        case "chat": knocks += 1
+        default: break
+        }
+    }
+
+    /// 로그인했다. 같은 사람이면 이 폰의 대화가 그대로 이어진다
+    func entered(_ user: UUID) async {
+        let phone = pair.phone
+        if let old = pair.user, old != user { await wipe(all: true) }
+        edit { $0.user = user; $0.phone = phone; $0.signed = true }
+        shop?.enter(user); if let phone { try? await relay.device(phone, on: true) }
+        checked = false; await sync()
+    }
+    /// 대화는 이 폰에 남는다
+    func logout() async {
+        if let p = pair.phone { try? await relay.device(p, on: false) }
+        await door?.leave(); shop?.leave(); edit { $0.signed = false }
+    }
+    /// 연결을 끊는다. 상대가 먼저 끊었으면 이 폰만 비운다
+    func unlink() async throws {
+        if pair.ended != true { try await relay.leave() }
+        await wipe(all: false)
+    }
+    func erase() async throws {
+        try await relay.erase(apple: door?.confirm())
+        await door?.leave(); shop?.leave(); await wipe(all: true)
+    }
+    /// all 이 아니면 로그인과 내 모습은 남긴다
+    private func wipe(all: Bool) async {
+        edit { p in let old = p; p = Pair(); if !all { p.signed = old.signed; p.me = old.me; p.user = old.user; p.ai = old.ai; p.phone = old.phone } }
+        messages = []; memories = []; hasOlder = false
+        try? await Task.sleep(for: .milliseconds(500)) // 대화를 보여 주던 화면이 다 사라진 뒤에 지운다
+        func clear<T: PersistentModel>(_: T.Type) { (try? context.fetch(FetchDescriptor<T>()))?.forEach { context.delete($0) } }
+        clear(Message.self); clear(Memory.self); clear(Outgoing.self); clear(Print.self)
+        try? context.save(); checked = false; reload()
+    }
+    func phone(_ token: String) {
+        edit { $0.phone = token }
+        Task { try? await relay.device(token, on: true) }
+    }
 
     // MARK: 대화
 
@@ -152,13 +243,11 @@ struct Topic: Identifiable, Equatable {
     var dayNumber: Int { pair.start.map { Dates.count(from: $0, to: .now) } ?? 1 }
 
     @discardableResult func send(text: String) -> Message { add(Message(mine: true, text: text), .text(text)) }
-    /// 사진은 아직 기기 안에만 남는다. 사진 서버가 생기면 봉투에 주소를 넣어 보낸다
-    @discardableResult func send(photo: Data, ratio: Double) -> Message { add(Message(mine: true, photo: photo, ratio: ratio, stage: .sent), nil) }
+    @discardableResult func send(photo: Data, ratio: Double) -> Message { add(Message(mine: true, photo: photo, ratio: ratio), .photo(ratio)) }
 
-    private func add(_ m: Message, _ body: Envelope.Body?) -> Message {
+    private func add(_ m: Message, _ body: Envelope.Body) -> Message {
         context.insert(m)
-        if let body { queue(m.id, body) }
-        commit()
+        queue(m.id, body); commit()
         return m
     }
 
@@ -186,7 +275,7 @@ struct Topic: Identifiable, Equatable {
 
     /// 그 기간에 오간 사진. 글이 없는 말이 사진이다
     func photos(from: Date, to: Date) -> [Message] {
-        (try? context.fetch(FetchDescriptor<Message>(predicate: #Predicate { $0.text == nil && $0.at >= from && $0.at < to }, sortBy: [SortDescriptor(\.at)]))) ?? []
+        (try? context.fetch(FetchDescriptor<Message>(predicate: #Predicate { $0.text == nil && !$0.missing && !$0.lost && $0.at >= from && $0.at < to }, sortBy: [SortDescriptor(\.at)]))) ?? []
     }
 
     // MARK: 계절 리포트가 읽는 것
@@ -198,7 +287,7 @@ struct Topic: Identifiable, Equatable {
     func count(in term: Term) -> (all: Int, photos: Int) {
         let from = term.from, to = term.to
         let all = try? context.fetchCount(FetchDescriptor<Message>(predicate: #Predicate { $0.at >= from && $0.at < to }))
-        let photos = try? context.fetchCount(FetchDescriptor<Message>(predicate: #Predicate { $0.text == nil && $0.at >= from && $0.at < to }))
+        let photos = try? context.fetchCount(FetchDescriptor<Message>(predicate: #Predicate { $0.text == nil && !$0.missing && !$0.lost && $0.at >= from && $0.at < to }))
         return (all ?? 0, photos ?? 0)
     }
     /// 직접 올린 사진, 나중에 올린 것부터
@@ -228,11 +317,29 @@ struct Topic: Identifiable, Equatable {
 
     func memory(of m: Message) -> Memory? { memories.first { $0.from == m.id } }
 
+    /// AI 를 쓸 수 있는데 아직 써도 되는지 묻지 않았다
+    var shouldAsk: Bool { relay.thinks && pair.ai == nil }
+    var thinks: Bool { relay.thinks }
+    /// 고른 말 하나를 AI 로 정리한다. 꺼 두었거나, 다 썼거나, 연결이 안 되면 nil 이고 그때는 기기 안의 규칙으로 정리한다
+    func think(_ m: Message) async -> Remember.Item? {
+        guard relay.thinks, pair.ai == true, let text = m.text else { return nil }
+        let safe = Mask.apply(text).text, at = m.at
+        do {
+            let (t, left) = try await relay.think(String(safe.prefix(1000)), at: at)
+            plus.left = left
+            return Remember.item(safe, at: at, thought: t)
+        } catch RelayError.usedUp { plus.left = 0 } catch {}
+        return nil
+    }
+    func count() async { if let p = try? await relay.plus() { plus = p } }
+    func bought(until: Date) { plus = Plus(left: nil, until: until) }
+
     /// 메시지 하나를 기억함에 넣는다. 약속이면 상대의 달력에도 들어간다
-    @discardableResult func remember(_ m: Message) -> Memory? {
+    @discardableResult func remember(_ m: Message, as thought: Remember.Item? = nil) -> Memory? {
         guard let text = m.text, memory(of: m) == nil else { return nil }
-        let item = Remember.item(Mask.apply(text).text, at: m.at)
+        let item = thought ?? Remember.item(Mask.apply(text).text, at: m.at)
         let x = Memory(mine: true, from: m.id, title: item.title, list: item.list, aboutMe: item.aboutListener != m.mine, when: item.when, place: item.place)
+        x.label = item.label
         context.insert(x)
         share(x)
         commit()
@@ -306,11 +413,11 @@ struct Topic: Identifiable, Equatable {
     // MARK: 배달
 
     private func queue(_ id: UUID, _ body: Envelope.Body) {
-        context.insert(Outgoing(id: id, body: try! JSONEncoder().encode(body)))
+        context.insert(Outgoing(id: id, body: try! JSONEncoder().encode(body), photo: body.kind == "photo"))
     }
     private func commit() {
         try? context.save(); reload()
-        Task { await sync() }
+        Task { await sync(); await develop() }
     }
     private func reload() {
         var recent = FetchDescriptor<Message>(sortBy: [SortDescriptor(\.at, order: .reverse)])
@@ -320,15 +427,20 @@ struct Topic: Identifiable, Equatable {
         messages = Array(found.prefix(room))
         remind()
     }
-    private func remind() { memories = (try? context.fetch(FetchDescriptor<Memory>(sortBy: [SortDescriptor(\.at)]))) ?? [] }
+    private func remind() { memories = (try? context.fetch(FetchDescriptor<Memory>(sortBy: [SortDescriptor(\.at)]))) ?? []; glance() }
     func message(_ id: UUID?) -> Message? {
         guard let id else { return nil }
         return try? context.fetch(FetchDescriptor<Message>(predicate: #Predicate { $0.id == id })).first
     }
 
-    /// 앱이 보이는 동안 계속 돈다
+    /// 앱이 보이는 동안 계속 돈다. 종이 이어져 있으면 울릴 때 받고, 끊겨 있으면 자주 물어본다
     func run(every seconds: Double) async {
-        while !Task.isCancelled { await sync(); try? await Task.sleep(for: .seconds(seconds)) }
+        checked = false
+        await withTaskGroup(of: Void.self) { g in
+            g.addTask { @MainActor in for await up in self.relay.bell() { self.tied = up; await self.sync(); Task { await self.develop() } } }
+            g.addTask { @MainActor in while !Task.isCancelled { await self.sync(); Task { await self.develop() }; try? await Task.sleep(for: .seconds(self.tied ? 25 : seconds)) } }
+        }
+        tied = false
     }
 
     /// 밀린 것을 보내고, 온 것을 받는다. 저장한 뒤에만 서버에서 지우므로 중간에 끊겨도 잃어버리지 않는다
@@ -339,14 +451,15 @@ struct Topic: Identifiable, Equatable {
         round = t; await t.value
     }
     private func pass() async {
-        guard pair.signed else { return }
+        guard pair.signed, pair.ended != true else { return }
         do {
-            if pair.start == nil {
-                guard let day = try await relay.linked() else { online = true; return }
-                edit { $0.start = day }
+            if !checked || pair.start == nil {
+                let day = try await relay.linked(); checked = true; online = true
+                guard let day else { if pair.start != nil { edit { $0.ended = true } }; return }
+                if pair.start == nil { edit { $0.start = day }; queue(UUID(), .hi) }
             }
-            if !editing && pair.sent != pair.me { queue(UUID(), .card(pair.me)); try context.save(); edit { $0.sent = $0.me } }
-            while let next = try context.fetch(oldestOutgoing).first {
+            if !editing && !pair.me.name.isEmpty && pair.sent != pair.me { queue(UUID(), .card(pair.me)); try context.save(); edit { $0.sent = $0.me } }
+            while let next = try context.fetch(oldest(photo: false)).first {
                 try await relay.send(next.id, JSONDecoder().decode(Envelope.Body.self, from: next.body))
                 if let m = message(next.id), m.stage < .sent { m.stage = .sent }
                 context.delete(next); try context.save()
@@ -356,19 +469,64 @@ struct Topic: Identifiable, Equatable {
             guard !mail.isEmpty else { return }
             withAnimation(.forus) { mail.forEach(open); reload() }
             try context.save()
-            let said = mail.filter { $0.body.kind == "text" }.map(\.id)
+            let said = mail.filter { ["text", "photo"].contains($0.body.kind) }.map(\.id)
             if !said.isEmpty { try await relay.send(UUID(), .got(said)) }
             try await relay.ack(mail.map(\.id))
+            again = true // 남은 봉투와, 받고 나서 답할 것이 있을 수 있다
+        } catch RelayError.signedOut { edit { $0.signed = false } // 다시 로그인하면 이어진다
+        } catch RelayError.notLinked { edit { $0.ended = true }
         } catch { online = false }
     }
-    private var oldestOutgoing: FetchDescriptor<Outgoing> {
-        var d = FetchDescriptor<Outgoing>(sortBy: [SortDescriptor(\.at)]); d.fetchLimit = 1; return d
+    private func oldest(photo: Bool) -> FetchDescriptor<Outgoing> {
+        var d = FetchDescriptor<Outgoing>(predicate: #Predicate { $0.photo == photo }, sortBy: [SortDescriptor(\.at)]); d.fetchLimit = 1; return d
+    }
+
+    /// 밀린 사진을 올리고, 온 사진을 받는다. 받으면 서버에서 바로 치운다
+    func develop() async {
+        guard !developing, home, pair.ended != true else { return }
+        developing = true; defer { developing = false }
+        do {
+            while let next = try context.fetch(oldest(photo: true)).first {
+                let id = next.id
+                if let data = message(id)?.photo {
+                    let body = try JSONDecoder().decode(Envelope.Body.self, from: next.body)
+                    try await relay.put(id, data); try await relay.send(id, body)
+                }
+                if let m = message(id), m.stage < .sent { m.stage = .sent }
+                if let done = try context.fetch(FetchDescriptor<Outgoing>(predicate: #Predicate { $0.id == id })).first { context.delete(done) }
+                try context.save()
+            }
+            for id in try context.fetch(FetchDescriptor<Message>(predicate: #Predicate { $0.missing }, sortBy: [SortDescriptor(\.at)])).map(\.id) {
+                var photo: Data?
+                do { photo = try await relay.fetch(id) } catch RelayError.notFound {} // 7일이 지나 치워졌다
+                guard let m = message(id) else { continue }
+                m.photo = photo; m.lost = photo == nil; m.missing = false; try context.save()
+                if photo != nil { try? await relay.drop(id) }
+            }
+        } catch {} // 연결되면 다시 한다
+    }
+
+    /// 앱이 뒤로 가도 보내던 것은 마저 보낸다
+    func finish() {
+        let ticket = Ticket()
+        ticket.id = UIApplication.shared.beginBackgroundTask { ticket.end() }
+        Task { await sync(); await develop(); ticket.end() }
+    }
+    @MainActor private final class Ticket {
+        var id = UIBackgroundTaskIdentifier.invalid
+        func end() { UIApplication.shared.endBackgroundTask(id); id = .invalid }
     }
 
     private func open(_ e: Envelope) {
         let b = e.body
         switch b.kind {
         case "text" where message(e.id) == nil: context.insert(Message(id: e.id, mine: false, at: e.at, text: b.text ?? "", stage: .got))
+        case "photo" where message(e.id) == nil:
+            let m = Message(id: e.id, mine: false, at: e.at, ratio: min(max(b.ratio ?? 1, 0.3), 4), stage: .got); m.missing = true; context.insert(m)
+        case "hi":
+            edit { $0.sent = nil }
+            if let day = pair.start, let at = pair.startChanged { queue(UUID(), .start(day, at)) }
+            memories.filter { ($0.day ?? .distantPast) >= Calendar.current.startOfDay(for: .now) }.forEach(share)
         case "react": message(b.refs?.first)?.yourEmoji = b.emoji
         case "got", "read":
             let stage: Message.Stage = b.kind == "got" ? .got : .read

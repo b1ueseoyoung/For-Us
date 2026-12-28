@@ -8,7 +8,9 @@ import UIKit
 actor DemoRelay: Relay {
     private var day: Date?
     private var box: [(due: Date, mail: Envelope)] = []
-    init(linked: Date? = nil) { day = linked }
+    nonisolated let thinks: Bool
+    private var left = 12
+    init(linked: Date? = nil, thinks: Bool = false) { day = linked; self.thinks = thinks }
 
     func invite() -> String { "482913" }
     func accept(_ code: String) throws {
@@ -19,8 +21,20 @@ actor DemoRelay: Relay {
     }
     func linked() -> Date? { day }
     func send(_ id: UUID, _ body: Envelope.Body) {
-        guard body.kind == "text" else { return }
+        guard ["text", "photo"].contains(body.kind) else { return }
         put(0.4, .got([id])); put(1.2, .read([id]))
+    }
+    func leave() { day = nil }
+    func erase(apple: String?) { day = nil }
+    nonisolated func link(_ code: String) -> URL? { URL(string: "https://example.com/join?c=\(code)") }
+    func plus() -> Plus { Plus(left: left, until: nil) }
+    /// 진짜 AI 대신 정해 둔 답을 준다
+    func think(_ text: String, at: Date) async throws -> (Thought, left: Int?) {
+        try await Task.sleep(for: .seconds(1.2))
+        if left == 0 { throw RelayError.usedUp }
+        left -= 1
+        let plan = Remember.detect(text, at: at) == .plan
+        return (Thought(kind: plan ? "plan" : "note", list: "기억할 것", title: plan ? "성수역에서 저녁 데이트" : "AI가 정리한 메모", about: "speaker", place: plan ? "성수역" : nil), left)
     }
     func pull() -> [Envelope] { box.filter { $0.due <= .now }.map(\.mail) }
     func ack(_ ids: [UUID]) { box.removeAll { ids.contains($0.mail.id) } }
@@ -29,15 +43,28 @@ actor DemoRelay: Relay {
     }
 }
 
+@MainActor private final class DemoDoor: Door {
+    func enter(_ way: Way) async throws -> UUID? { UUID(uuidString: "00000000-0000-0000-0000-000000000001") }
+    func leave() async {}
+    func confirm() async throws -> String? { nil }
+}
+@MainActor private final class DemoShop: Shop {
+    func enter(_ user: UUID) {}
+    func leave() {}
+    func offers() async throws -> [Offer] { [Offer(id: "month", name: "한 달", price: "₩3,900", note: nil), Offer(id: "year", name: "1년", price: "₩29,000", note: "한 달에 ₩2,416")] }
+    func buy(_ id: String) async throws -> Date? { Calendar.current.date(byAdding: id == "year" ? .year : .month, value: 1, to: .now) }
+    func restore() async throws -> Date? { nil }
+}
+
 @MainActor enum Demo {
     static func store(at step: String, past full: Bool = Launch.value("past") != nil) -> Store {
         let box = try! ModelContainer(for: Schema(Store.models), configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let start = Calendar.current.date(byAdding: .day, value: -284, to: .now)!
         if step == "chat" { talk(box.mainContext); if full { past(box.mainContext, since: start) } }
-        let s = Store(relay: DemoRelay(linked: step == "chat" ? start : nil), container: box)
+        let s = Store(relay: DemoRelay(linked: step == "chat" ? start : nil, thinks: Launch.flag("ai")), container: box, door: DemoDoor(), shop: DemoShop(), live: Launch.flag("glance"))
         if step != "hello" { s.edit { $0.signed = true } }
         if step == "code" || step == "chat" { s.introduce(name: "지우", tint: .apricot) }
-        if step == "chat" { s.edit { $0.start = start; $0.you = Card(name: "민호", tint: .lilac, line: "오늘은 칼퇴") } }
+        if step == "chat" { s.edit { $0.start = start; $0.you = Card(name: "민호", tint: .lilac, line: "오늘은 칼퇴"); $0.ended = Launch.flag("ended") ? true : nil } }
         return s
     }
 

@@ -10,11 +10,11 @@ struct JoinView: View {
 }
 
 struct WideButton: View {
-    var title: String, fill: Color = .field, text: Color = .ink, line = false
+    var title: String, fill: Color = .field, text: Color = .ink, line = false, icon: String? = nil
     var action: () -> Void
     var body: some View {
         Button(action: action) {
-            Text(title).type(16.5, .bold).foregroundStyle(text).frame(maxWidth: .infinity).frame(height: 56)
+            HStack(spacing: 8) { if let icon { Image(systemName: icon).font(.system(size: 18, weight: .semibold)).padding(.bottom, 2) }; Text(title).type(16.5, .bold) }.foregroundStyle(text).frame(maxWidth: .infinity).frame(height: 56)
                 .background(fill, in: RoundedRectangle(cornerRadius: 19))
                 .overlay { if line { RoundedRectangle(cornerRadius: 19).strokeBorder(Color.hairline, lineWidth: 1.5) } }
         }
@@ -31,6 +31,9 @@ private struct HelloView: View {
     @Environment(\.accessibilityReduceMotion) private var calm
     @State private var met = false
     @State private var closed = false
+    @State private var failed = false
+    @State private var busy = false
+    @State private var reading = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -38,17 +41,30 @@ private struct HelloView: View {
             Text("둘만의\n메신저").type(40, .heavy, -0.06)
             Text("얘기만 하세요.\n취향과 약속은 알아서 모아 둘게요.").type(16.5).foregroundStyle(Color.sub).lineSpacing(4).padding(.top, 12)
             Spacer(minLength: 0)
-            WideButton(title: "Apple로 계속하기", fill: .ink, text: .canvas, action: sign)
-            WideButton(title: "카카오로 계속하기", fill: Color(RGB(0xFEE500)), text: Color(RGB(0x191600)), action: sign).padding(.top, 8)
-            WideButton(title: "Google로 계속하기", fill: .raised, line: true, action: sign).padding(.top, 8)
+            Group {
+                WideButton(title: "Apple로 계속하기", fill: .ink, text: .canvas, icon: "apple.logo") { sign(.apple) }
+                WideButton(title: "카카오로 계속하기", fill: Color(RGB(0xFEE500)), text: Color(RGB(0x191600))) { sign(.kakao) }.padding(.top, 8)
+                WideButton(title: "Google로 계속하기", fill: .raised, line: true) { sign(.google) }.padding(.top, 8)
+            }
+            .disabled(busy).opacity(busy ? 0.5 : 1)
+            Button("개인정보 처리방침") { reading = true }.buttonStyle(.plain).type(13, .semibold).foregroundStyle(Color.sub).frame(maxWidth: .infinity).frame(height: 40).padding(.top, 4)
         }
         .padding(.horizontal, 24).padding(.top, 44).padding(.bottom, 12)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .background { rings.accessibilityHidden(true) }
         .alert("아직 로그인할 수 없는 빌드예요", isPresented: $closed) {}
+        .alert("로그인하지 못했어요. 잠시 뒤에 다시 해 주세요.", isPresented: $failed) {}
+        .sheet(isPresented: $reading) { NavigationStack { PrivacyView() } }
         .onAppear { withAnimation(calm ? nil : .timingCurve(0.2, 0.8, 0.2, 1, duration: 1.1)) { met = true } }
     }
-    private func sign() { if Launch.canSignIn { store.edit { $0.signed = true } } else { closed = true } }
+    private func sign(_ way: Way) {
+        guard let door = store.door else { closed = true; return }
+        busy = true
+        Task {
+            defer { busy = false }
+            do { if let user = try await door.enter(way) { await store.entered(user) } } catch { failed = true }
+        }
+    }
 
     /// 두 색이 양쪽에서 와서 만나면 우리 색이 된다
     private var rings: some View {
@@ -129,10 +145,15 @@ private struct CodeView: View {
                 }
             }
             .padding(.top, 24).accessibilityElement(children: .ignore).accessibilityLabel(mine.map { "내 초대 코드 \($0)" } ?? "코드를 만드는 중")
-            if !typing { Button(copied ? "복사했어요" : "코드 복사") { UIPasteboard.general.string = mine; copied = true }
-                .buttonStyle(.plain).type(14.5, .bold).foregroundStyle(Color.on)
-                .padding(.horizontal, 17).frame(height: 40).background(tone.mine, in: RoundedRectangle(cornerRadius: 14)).padding(.top, 14)
-                .disabled(mine == nil) }
+            if !typing {
+                HStack(spacing: 8) {
+                    if let mine, let link = store.link(mine) {
+                        ShareLink(item: link, message: Text("ForUS에서 둘만의 대화를 시작해요. 초대 코드는 \(mine)")) { Text("초대 링크 보내기").padding(.horizontal, 17).frame(height: 40).background(tone.mine, in: RoundedRectangle(cornerRadius: 14)) }
+                    }
+                    Button { UIPasteboard.general.string = mine; copied = true } label: { Text(copied ? "복사했어요" : "코드 복사").foregroundStyle(Color.ink).padding(.horizontal, 17).frame(height: 40).background(Color.field, in: RoundedRectangle(cornerRadius: 14)) }
+                }
+                .buttonStyle(Press()).type(14.5, .bold).foregroundStyle(Color.on).padding(.top, 14).disabled(mine == nil)
+            }
             Spacer(minLength: 12)
             Text("코드를 받았다면").type(16, .bold)
             cells.padding(.top, 14)
@@ -140,6 +161,10 @@ private struct CodeView: View {
         }
         .padding(.horizontal, 24).padding(.top, 20)
         .contentShape(Rectangle()).onTapGesture { typing = false }.animation(.out(0.2), value: typing)
+        .alert("받은 코드로 연결할까요?", isPresented: Binding { store.invited != nil } set: { if !$0 { store.invited = nil } }, presenting: store.invited) { code in
+            Button("연결하기") { typed = code }
+            Button("취소", role: .cancel) {}
+        } message: { Text("초대 코드 \($0)") }
         .task { while mine == nil && !Task.isCancelled { do { mine = try await store.invite() } catch { note = Self.say(error); try? await Task.sleep(for: .seconds(3)) } } }
     }
 
