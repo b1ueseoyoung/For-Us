@@ -1,0 +1,259 @@
+import ForUSCore
+import PhotosUI
+import SwiftUI
+
+struct ChatView: View {
+    @Environment(Store.self) private var store
+    @Environment(\.tone) private var tone
+    @Binding var draft: String
+    var spots: Spots, hidden: UUID?, shining: UUID?
+    var send: (String) -> Void, landed: (UUID, CGRect) -> Void, lift: (Message) -> Void, remember: (Message) -> Void
+    @State private var picked: PhotosPickerItem?
+    @State private var badPhoto = false
+
+    var body: some View {
+        VStack(spacing: 0) {
+            if store.messages.isEmpty { hello } else { list }
+            dock
+        }
+        .onChange(of: store.messages.first?.id, initial: true) { store.see() }
+        .onChange(of: picked) { if let picked { Task { await add(picked) } } }
+        .alert("이 파일은 사진으로 열 수 없어요", isPresented: $badPhoto) {}
+    }
+
+    private var hello: some View {
+        VStack(spacing: 6) {
+            Rings().frame(width: 168).padding(.bottom, 18)
+            Text("\(Remember.josa(store.partner, "과", "와")) 연결됐어요").type(22, .extrabold, -0.04)
+            Text("첫 메시지를 보내 보세요.").type(15.5).foregroundStyle(Color.sub)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    /// 목록을 거꾸로 뒤집어 둔다. 새 말은 언제나 0 자리에 들어오므로 스크롤을 따로 맞추지 않아도 된다
+    private var list: some View {
+        let all = store.messages, hint = hint(all), lastMine = all.first { $0.mine }?.id
+        return ScrollViewReader { scroll in
+            ScrollView {
+                LazyVStack(spacing: 0) {
+                    ForEach(Array(all.enumerated()), id: \.element.id) { i, m in
+                        let older = i + 1 < all.count ? all[i + 1] : nil, newer = i > 0 ? all[i - 1] : nil
+                        MessageRow(message: m, look: Look(m, older, newer), saved: store.memory(of: m) != nil, hint: m.id == hint ? Remember.detect(m.text ?? "", at: m.at) : nil,
+                                   receipt: m.id == lastMine, hidden: m.id == hidden, shining: m.id == shining, spots: spots, landed: landed, lift: lift, remember: remember)
+                            .scaleEffect(y: -1).transition(.identity)
+                            .onAppear { if i == all.count - 1 && store.hasOlder { store.older() } }
+                    }
+                }
+                .padding(.horizontal, 16).padding(.top, 10).padding(.bottom, 24)
+            }
+            .scaleEffect(y: -1).scrollIndicators(.hidden).scrollDismissesKeyboard(.interactively)
+            .onChange(of: all.first?.id) { if all.first?.mine == true, let id = all.first?.id { scroll.scrollTo(id, anchor: .top) } }
+        }
+        .clipped()
+    }
+    /// 제안은 가장 최근 것 하나만 보여 준다. 나머지는 꾹 눌러서 기억한다
+    private func hint(_ all: [Message]) -> UUID? {
+        all.prefix(12).first { m in
+            guard let text = m.text, store.memory(of: m) == nil, let k = Remember.detect(text, at: m.at) else { return false }
+            return !m.mine || k == .plan
+        }?.id
+    }
+
+    private var dock: some View {
+        HStack(spacing: 0) {
+            PhotosPicker(selection: $picked, matching: .images) { Image(systemName: "photo").font(.system(size: 19, weight: .medium)).frame(width: 40, height: 40) }
+                .buttonStyle(.plain).accessibilityLabel("사진 보내기")
+            // 줄이 길어지면 다섯 줄까지 자란다. 리턴은 보내기다
+            TextField("\(store.partner)에게", text: $draft, prompt: Text("\(store.partner)에게").foregroundStyle(Color.sub), axis: .vertical)
+                .type(16.5, .medium).lineLimit(1...5).submitLabel(.send).padding(.horizontal, 5).padding(.vertical, 8)
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("home")) } action: { spots.input = $0 }
+                .onChange(of: draft) {
+                    if draft.contains(where: \.isNewline) { draft = draft.split(whereSeparator: \.isNewline).joined(separator: " "); fire() }
+                    if draft.count > 4000 { draft = String(draft.prefix(4000)) } // 봉투 하나에 담기는 크기
+                }
+            if !blank {
+                Button("보내기", action: fire).buttonStyle(.plain).type(15, .bold).foregroundStyle(Color.on)
+                    .padding(.horizontal, 15).frame(height: 40).background(tone.mine, in: RoundedRectangle(cornerRadius: 14))
+            }
+        }
+        .padding(6).frame(minHeight: 52).background(Color.field, in: RoundedRectangle(cornerRadius: 19))
+        .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 8)
+    }
+    private var blank: Bool { draft.allSatisfy(\.isWhitespace) }
+    private func fire() {
+        guard !blank else { draft = ""; return }
+        let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+        draft = ""; send(text)
+    }
+
+    private func add(_ item: PhotosPickerItem) async {
+        picked = nil
+        guard let data = try? await item.loadTransferable(type: Data.self), let small = Shrink.photo(data) else { badPhoto = true; return }
+        Haptic.send(); withAnimation(.forus) { _ = store.send(photo: small.data, ratio: small.ratio) }
+    }
+}
+
+/// 긴 쪽 1280px 로 줄인다. iOS 는 WebP 로 저장하지 못해서 어디서나 열리는 JPEG 를 쓴다
+enum Shrink {
+    static func photo(_ data: Data) -> (data: Data, ratio: Double)? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let image = CGImageSourceCreateThumbnailAtIndex(source, 0, [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceCreateThumbnailWithTransform: true, kCGImageSourceThumbnailMaxPixelSize: 1280] as CFDictionary),
+              let out = UIImage(cgImage: image).jpegData(compressionQuality: 0.75) else { return nil }
+        return (out, Double(image.width) / Double(image.height)) // 다시 그린 그림이라 찍은 장소 같은 정보는 남지 않는다
+    }
+}
+
+/// 앞뒤 말에 따라 달라지는 모양
+struct Look: Equatable {
+    var newDay, first, last, far: Bool
+    init(_ m: Message, _ older: Message?, _ newer: Message?) {
+        let cal = Calendar.current, gap = older.map { m.at.timeIntervalSince($0.at) } ?? 0
+        newDay = older.map { !cal.isDate($0.at, inSameDayAs: m.at) } ?? true
+        first = newDay || older?.mine != m.mine || gap >= 300
+        far = !newDay && gap > 7200
+        last = newer.map { $0.mine != m.mine || !cal.isDate($0.at, equalTo: m.at, toGranularity: .minute) } ?? true
+    }
+}
+
+private struct MessageRow: View {
+    @Environment(Store.self) private var store
+    @Environment(\.tone) private var tone
+    var message: Message, look: Look, saved: Bool, hint: Remember.Kind?, receipt: Bool, hidden: Bool, shining: Bool, spots: Spots
+    var landed: (UUID, CGRect) -> Void, lift: (Message) -> Void, remember: (Message) -> Void
+    @State private var pressed = false
+
+    var body: some View {
+        let m = message, mine = m.mine, reacted = m.myEmoji != nil || m.yourEmoji != nil
+        VStack(alignment: mine ? .trailing : .leading, spacing: 0) {
+            if look.newDay { stamp }
+            HStack(alignment: .bottom, spacing: 7) {
+                if mine && m.photo == nil { side }
+                BubbleBody(message: m, first: look.first)
+                    .overlay { if shining { Shimmer(shape: BubbleShape(mine: mine, first: look.first), color: tone.ours) } }
+                    .overlay(alignment: mine ? .bottomTrailing : .bottomLeading) { if m.photo != nil { side.foregroundStyle(.white).shadow(color: .black.opacity(0.6), radius: 3, y: 1).padding(.horizontal, 14).padding(.bottom, 16) } }
+                    .scaleEffect(pressed ? 0.97 : 1)
+                    .opacity(hidden ? 0 : 1)
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("home")) } action: { spots.bubbles[m.id] = $0; if hidden { landed(m.id, $0) } }
+                    .onLongPressGesture(minimumDuration: 0.32, maximumDistance: 8) { lift(m) } onPressingChanged: { on in withAnimation(.out(on ? 0.32 : 0.15)) { pressed = on } }
+                    .accessibilityElement(children: .ignore).accessibilityLabel(spoken).accessibilityAddTraits(.isButton)
+                    .accessibilityAction { lift(m) }
+                    .overlay(alignment: mine ? .bottomLeading : .bottomTrailing) { if reacted { reactions.padding(.horizontal, 12).offset(y: 18).opacity(hidden ? 0 : 1) } }
+                if !mine && m.photo == nil { side }
+            }
+            .padding(.bottom, reacted ? 22 : 0)
+            if let hint {
+                Button { remember(m) } label: {
+                    HStack(spacing: 6) { Text("✦").foregroundStyle(tone.oursDeep); Text(hint == .plan ? "약속으로 기억하기" : "메모장에 적기") }
+                        .type(14.5, .semibold).padding(.leading, 12).padding(.trailing, 15).frame(height: 38)
+                        .overlay { Capsule().strokeBorder(tone.ours, lineWidth: 1.5) }.contentShape(Capsule())
+                }
+                .buttonStyle(Press()).padding(.top, 8).padding(.bottom, 4).transition(.opacity)
+            }
+            if receipt, let text = status {
+                HStack(spacing: 5) {
+                    if m.stage == .read { Avatar(name: store.partner, color: tone.yours, size: 18) }
+                    Text(text)
+                }
+                .type(12, .semibold).foregroundStyle(Color.sub).padding(.top, 7).padding(.horizontal, 1).opacity(hidden ? 0 : 1)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: mine ? .trailing : .leading)
+        .padding(.top, look.newDay ? 0 : look.far ? 26 : look.first ? 14 : 4)
+    }
+
+    private var status: String? {
+        switch message.stage {
+        case .read: "읽음"
+        case .got: "전달됨"
+        case .sent: nil
+        case .waiting: store.online ? nil : "연결되면 보낼게요"
+        }
+    }
+    private var stamp: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            let n = store.pair.start.map { Dates.count(from: $0, to: message.at) } ?? 0
+            if n > 0 { Text("\(n)일째").type(21, .heavy, -0.045).foregroundStyle(Color.ink) }
+            Text(Say.title(message.at)).type(13.5)
+        }
+        .monospacedDigit().foregroundStyle(Color.sub).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 34).padding(.bottom, 14)
+        .accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
+    }
+    @ViewBuilder private var side: some View {
+        if saved || look.last {
+            HStack(spacing: 3) {
+                if saved { Text("✦").font(.system(size: 13)).foregroundStyle(message.photo == nil ? tone.oursDeep : .white) }
+                if look.last { Text(Say.clock(message.at)).type(11.5).monospacedDigit() }
+            }
+            .foregroundStyle(message.photo == nil ? Color.sub : .white).fixedSize().padding(.bottom, 5).opacity(hidden ? 0 : 1).accessibilityHidden(true)
+        }
+    }
+    private var reactions: some View {
+        HStack(spacing: 0) {
+            ForEach([(message.myEmoji, tone.mine), (message.yourEmoji, tone.yours)].compactMap { e, c in e.map { (emoji: $0, color: c) } }, id: \.color) { Text($0.emoji).font(.system(size: 14.5)).padding(.horizontal, 8).frame(height: 27).background($0.color) }
+        }
+        .clipShape(Capsule()).padding(2.5).background(Color.canvas, in: Capsule()).accessibilityHidden(true)
+    }
+    private var spoken: String {
+        let m = message, who = m.mine ? "나" : store.partner
+        return [who, m.text ?? "사진", Say.clock(m.at), m.myEmoji.map { "내 반응 \($0)" }, m.yourEmoji.map { "\(store.partner) 반응 \($0)" }, saved ? "기억함에 있음" : nil].compactMap { $0 }.joined(separator: ", ")
+    }
+}
+
+/// 말하는 쪽 위 모서리만 뾰족하다
+struct BubbleShape: Shape {
+    var mine: Bool, first: Bool, radius: CGFloat = 20
+    func path(in r: CGRect) -> Path {
+        UnevenRoundedRectangle(topLeadingRadius: first && !mine ? 5 : radius, bottomLeadingRadius: radius, bottomTrailingRadius: radius, topTrailingRadius: first && mine ? 5 : radius).path(in: r)
+    }
+}
+struct BubbleText: View {
+    var text: String
+    var body: some View {
+        Text(text).type(16.5, .medium).lineSpacing(3).foregroundStyle(Color.on).padding(.horizontal, 15).padding(.top, 10).padding(.bottom, 11).fixedSize(horizontal: false, vertical: true)
+    }
+}
+struct BubbleBody: View {
+    @Environment(\.tone) private var tone
+    var message: Message, first: Bool
+    var body: some View {
+        if let data = message.photo {
+            PhotoView(id: message.id, data: data).frame(width: 300, height: min(380, 300 / message.ratio)).clipShape(RoundedRectangle(cornerRadius: 24))
+        } else {
+            Cap(width: 268) { BubbleText(text: message.text ?? "") }.background(tone.bubble(message.mine), in: BubbleShape(mine: message.mine, first: first))
+        }
+    }
+}
+private struct PhotoView: View {
+    var id: UUID, data: Data
+    @State private var image: UIImage?
+    private static let cache = NSCache<NSUUID, UIImage>()
+    var body: some View {
+        ZStack { Color.field; if let image { Image(uiImage: image).resizable().scaledToFill() } }
+            .task(id: id) {
+                if let hit = Self.cache.object(forKey: id as NSUUID) { image = hit; return }
+                let data = data, made = await Task.detached { UIImage(data: data)?.preparingForDisplay() }.value
+                if let made { Self.cache.setObject(made, forKey: id as NSUUID) }
+                image = made
+            }
+    }
+}
+/// 내용만큼만 차지하되 정한 너비를 넘지 않는다
+private struct Cap: Layout {
+    var width: CGFloat
+    func sizeThatFits(proposal p: ProposedViewSize, subviews s: Subviews, cache: inout ()) -> CGSize {
+        s.first?.sizeThatFits(ProposedViewSize(width: min(p.width ?? width, width), height: nil)) ?? .zero
+    }
+    func placeSubviews(in r: CGRect, proposal: ProposedViewSize, subviews s: Subviews, cache: inout ()) {
+        s.first?.place(at: r.origin, proposal: ProposedViewSize(r.size))
+    }
+}
+
+/// 말풍선 테두리를 따라 우리 색 빛이 0.3초 동안 지나간다
+private struct Shimmer: View {
+    var shape: BubbleShape, color: Color
+    @State private var at: CGFloat = -0.4
+    var body: some View {
+        shape.stroke(LinearGradient(colors: [color.opacity(0), color, color.opacity(0)], startPoint: UnitPoint(x: at, y: 0.35), endPoint: UnitPoint(x: at + 0.4, y: 0.65)), lineWidth: 3)
+            .padding(-2.5).onAppear { withAnimation(.linear(duration: 0.3).speed(Launch.speed)) { at = 1 } }
+    }
+}

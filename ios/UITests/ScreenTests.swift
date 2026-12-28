@@ -1,0 +1,66 @@
+import XCTest
+
+/// 앱을 손으로 쓰듯 움직이며 화면을 찍는다
+@MainActor final class ScreenTests: XCTestCase {
+    private var app: XCUIApplication!
+    override func setUp() async throws { continueAfterFailure = false }
+
+    private func open(_ step: String, _ more: String...) { app = XCUIApplication(); app.launchArguments = ["-demo", step] + more; app.launch() }
+    private func shot(_ name: String) {
+        let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot()); a.name = name; a.lifetime = .keepAlways; add(a)
+    }
+    private func pause(_ s: Double) { Thread.sleep(forTimeInterval: s) }
+    private func text(_ s: String) -> XCUIElement { app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", s)).firstMatch }
+    private func see(_ e: XCUIElement, _ line: UInt = #line) { XCTAssertTrue(e.waitForExistence(timeout: 6), "\(e) 가 보이지 않는다", line: line) }
+
+    func testJoin() {
+        open("hello"); see(app.buttons["Apple로 계속하기"]); pause(1.3); shot("1-hello")
+        app.buttons["Apple로 계속하기"].tap()
+        let name = app.textFields["이름"]; see(name); XCTAssertFalse(app.buttons["다음"].isEnabled)
+        name.tap(); name.typeText("지우"); app.buttons["하늘"].tap(); shot("2-name")
+        app.buttons["다음"].tap(); see(text("482913")); pause(0.5); shot("3-code")
+        let code = app.textFields["받은 코드 6자리"]; code.tap(); code.typeText("482913"); see(text("내 코드예요")); shot("4-code-own")
+        code.typeText("135790"); see(text("민호와 연결됐어요")); pause(0.6); shot("5-linked")
+    }
+
+    func testChat() {
+        open("chat"); see(app.textViews.firstMatch.exists ? app.textViews.firstMatch : app.textFields.firstMatch); pause(1); shot("6-chat")
+        let field = app.textViews.firstMatch.exists ? app.textViews.firstMatch : app.textFields.firstMatch
+        field.tap(); pause(0.6); field.typeText("그때 우동도 먹자"); shot("7-typing")
+        app.buttons["보내기"].tap(); see(text("그때 우동도 먹자")); pause(2.8); see(text("읽음")); shot("8-sent")
+        XCTAssertTrue(app.keyboards.firstMatch.exists, "보낸 뒤에도 키보드가 남아 있어야 한다")
+        let bubble = text("그때 우동도 먹자")
+        bubble.press(forDuration: 0.7); see(app.buttons["복사"]); pause(0.5); shot("9-press")
+        app.buttons["❤️ 반응"].tap(); see(text("내 반응 ❤️")); pause(0.5); shot("10-reacted")
+        app.buttons["약속으로 기억하기"].tap(); see(app.buttons["보기"]); shot("11-remembered")
+        app.buttons["보기"].tap(); see(text("성수역")); pause(0.5); shot("12-calendar")
+        text("메모장").tap(); see(text("산미 없는 커피")); pause(0.4); shot("13-notes")
+    }
+
+    func testScrollStartingOnBubble() {
+        open("chat"); let last = text("토요일 7시에 성수역에서 볼까?"); see(last); let y = last.frame.midY
+        app.swipeDown(); pause(0.8); shot("14-scrolled")
+        XCTAssertFalse(app.buttons["복사"].exists, "넘기는 동안 꾹 누르기가 열리면 안 된다")
+        XCTAssertTrue(!last.isHittable || last.frame.midY > y + 100, "말풍선 위에서 시작해도 넘어가야 한다")
+        app.swipeUp(); app.swipeUp(); pause(0.8); see(last)
+        last.press(forDuration: 0.7); see(app.buttons["기억하기"]); app.buttons["닫기"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.95)).tap(); pause(0.5)
+        XCTAssertFalse(app.buttons["복사"].exists)
+    }
+
+    func testDark() {
+        open("chat", "-dark"); see(text("좋아")); pause(1); shot("15-dark-chat")
+        text("토요일 7시에 성수역에서 볼까?").press(forDuration: 0.7); see(app.buttons["기억하기"]); pause(0.5); shot("16-dark-press")
+        app.buttons["기억하기"].tap(); see(app.buttons["보기"]); app.buttons["기억함"].tap(); pause(0.6); shot("17-dark-memory")
+    }
+
+    /// 다섯 배 느리게 돌려서 녹화한다. 모션을 한 장씩 보기 위한 것
+    func testMotion() {
+        open("chat", "-speed", "0.2")
+        let field = app.textViews.firstMatch.exists ? app.textViews.firstMatch : app.textFields.firstMatch; see(field)
+        field.tap(); field.typeText("벌써 기대돼"); pause(1)
+        app.buttons["보내기"].tap(); pause(4)
+        text("벌써 기대돼").press(forDuration: 2.2); pause(3)
+        app.buttons["닫기"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.12)).tap(); pause(2)
+        app.buttons["약속으로 기억하기"].tap(); pause(5)
+    }
+}

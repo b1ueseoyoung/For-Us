@@ -1,0 +1,8 @@
+.DS_Store
+.build/
+xcuserdata/
+ios/ForUS.xcodeproj/
+ios/App/Fonts/
+ios/App/Info.plist
+server/supabase/.temp/
+server/supabase/.branches/

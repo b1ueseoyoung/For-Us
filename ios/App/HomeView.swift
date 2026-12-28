@@ -1,0 +1,292 @@
+import ForUSCore
+import SwiftUI
+
+/// 이어진 뒤의 앱 전체. 전송, 꾹 누르기, 기억하기의 모션은 두 탭 위에 겹쳐서 그린다.
+struct HomeView: View {
+    enum Tab { case chat, memory }
+    enum Place { case calendar, notes }
+
+    @Environment(Store.self) private var store
+    @Environment(\.tone) private var tone
+    @Environment(\.accessibilityReduceMotion) private var calm
+    @State private var tab = Tab.chat
+    @State private var place = Place.calendar
+    @State private var draft = ""
+    @State private var news = false
+    @State private var spots = Spots()
+    @State private var flight: Flight?
+    @State private var focus: Focus?
+    @State private var dim = false
+    @State private var shining: UUID?
+    @State private var spark: Spark?
+    @State private var toast: Toast?
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .topLeading) {
+                VStack(spacing: 0) {
+                    HeadView(tab: tab, news: news, spots: spots) { go($0) }
+                    switch tab {
+                    case .chat: ChatView(draft: $draft, spots: spots, hidden: hidden, shining: shining, send: send, landed: landed, lift: lift, remember: remember)
+                    case .memory: MemoryView(place: $place)
+                    }
+                }
+                .blur(radius: dim ? 20 : 0)
+                .accessibilityHidden(focus != nil)
+                Color.canvas.opacity(dim ? 0.46 : 0).ignoresSafeArea().allowsHitTesting(false)
+                if let focus { FocusView(focus: focus, size: geo.size, saved: store.memory(of: focus.message), open: $dim) { act($0, focus.message) }.id(focus.message.id) }
+                if let f = flight, let to = f.to { FlightView(flight: f, to: to) { flight = nil }.id(f.id) }
+                if let spark { SparkView(spark: spark, color: tone.ours) }
+                if let toast { ToastView(toast: toast).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom).padding(.horizontal, 16).padding(.bottom, 76).id(toast.id) }
+            }
+        }
+        .coordinateSpace(.named("home"))
+    }
+    private var hidden: UUID? { focus?.message.id ?? flight?.id }
+
+    private func go(_ t: Tab) {
+        withAnimation(nil) { tab = t }
+        if t == .memory { news = false }
+    }
+    private func show(_ text: String, _ action: Toast.Action? = nil) {
+        let t = Toast(text: text, action: action)
+        withAnimation(.forus) { toast = t }
+        Task { try? await Task.sleep(for: .seconds(action == nil ? 2.6 : 4.5)); if toast?.id == t.id { withAnimation(.out(0.2)) { toast = nil } } }
+    }
+
+    // MARK: 전송 — 입력창의 글자가 그대로 말풍선이 되어 솟아오른다
+
+    private func send(_ text: String) {
+        Haptic.send()
+        withAnimation(calm ? nil : .forus) {
+            let m = store.send(text: text)
+            if !calm { flight = Flight(id: m.id, text: text, from: spots.input) }
+        }
+    }
+    private func landed(_ id: UUID, _ frame: CGRect) { if flight?.id == id && flight?.to == nil { flight?.to = frame } }
+
+    // MARK: 꾹 누르기
+
+    private func lift(_ m: Message) {
+        guard focus == nil, flight == nil, let frame = spots.bubbles[m.id] else { return }
+        Haptic.lift(); toast = nil
+        focus = Focus(message: m, frame: frame)
+    }
+    private func act(_ a: Focus.Action, _ m: Message) {
+        focus = nil
+        switch a {
+        case .none: break
+        case .react(let e): withAnimation(.forus) { store.react(m, e) }
+        case .copy: UIPasteboard.general.string = m.text; show("복사했어요")
+        case .remember: remember(m)
+        case .find(let x): find(x)
+        }
+    }
+
+    // MARK: 기억하기 — 테두리로 빛이 지나가고, 기억함 탭으로 날아간다
+
+    private func remember(_ m: Message) {
+        guard store.memory(of: m) == nil else { return }
+        Task {
+            if !calm {
+                shining = m.id
+                try? await Task.sleep(for: .seconds(0.3 / Launch.speed)); shining = nil
+                if let b = spots.bubbles[m.id] {
+                    let s = Spark(from: CGPoint(x: b.midX, y: b.midY), to: CGPoint(x: spots.memoryTab.maxX + 5, y: spots.memoryTab.minY + 11)); spark = s
+                    try? await Task.sleep(for: .seconds(0.34 / Launch.speed)); if spark?.id == s.id { spark = nil }
+                }
+            }
+            guard let x = withAnimation(.forus, { store.remember(m) }) else { return }
+            if tab == .chat { news = true }
+            let whose = x.aboutMe ? "내" : store.partner
+            show(x.day != nil ? "두 사람 달력에 넣었어요" : "\(whose) 메모 ‘\(x.list ?? "")’에 적었어요", .init(title: "보기") { find(x) })
+        }
+    }
+    private func find(_ x: Memory) { toast = nil; place = x.day != nil ? .calendar : .notes; go(.memory) }
+}
+
+/// 모션이 출발하고 도착할 자리. 화면을 다시 그리게 하지 않으려고 관찰하지 않는 상자에 둔다
+@MainActor final class Spots {
+    var bubbles: [UUID: CGRect] = [:]
+    var input = CGRect.zero
+    var memoryTab = CGRect.zero
+}
+struct Flight { var id: UUID, text: String, from: CGRect; var to: CGRect? }
+struct Spark { let id = UUID(); var from: CGPoint, to: CGPoint }
+struct Focus {
+    enum Action { case none, react(String), copy, remember, find(Memory) }
+    var message: Message, frame: CGRect
+}
+struct Toast { struct Action { var title: String, run: () -> Void }; let id = UUID(); var text: String; var action: Action? }
+
+private struct FlightView: View {
+    @Environment(\.tone) private var tone
+    var flight: Flight, to: CGRect, done: () -> Void
+    @State private var up = false
+    @State private var inked = false
+
+    var body: some View {
+        BubbleText(text: flight.text).frame(width: to.width, height: to.height)
+            .background(inked ? tone.mine : .field, in: BubbleShape(mine: true, first: true))
+            .offset(x: up ? to.minX : flight.from.minX, y: up ? to.minY : flight.from.midY - to.height / 2)
+            .allowsHitTesting(false).accessibilityHidden(true)
+            .onAppear {
+                withAnimation(.linear(duration: 0.07).speed(Launch.speed)) { inked = true }
+                withAnimation(.forus) { up = true } completion: { done() }
+            }
+    }
+}
+
+private struct SparkView: View {
+    var spark: Spark, color: Color
+    @State private var there = false
+    var body: some View {
+        Circle().fill(color).frame(width: 13, height: 13).scaleEffect(there ? 0.7 : 1).position(there ? spark.to : spark.from)
+            .allowsHitTesting(false).accessibilityHidden(true).onAppear { withAnimation(.forus) { there = true } }
+    }
+}
+
+private struct ToastView: View {
+    var toast: Toast
+    var body: some View {
+        HStack(spacing: 14) {
+            Text(toast.text).type(14.5, .semibold)
+            if let a = toast.action { Button(a.title, action: a.run).buttonStyle(.plain).type(14.5, .extrabold).fixedSize() }
+        }
+        .foregroundStyle(Color.canvas).padding(.horizontal, 18).padding(.vertical, 13)
+        .background(Color.ink, in: RoundedRectangle(cornerRadius: 18)).shadow(color: .black.opacity(0.16), radius: 17, y: 10)
+        .transition(.offset(y: 16).combined(with: .opacity))
+        .accessibilityElement(children: .combine).onAppear { AccessibilityNotification.Announcement(toast.text).post() }
+    }
+}
+
+/// 꾹 누른 말풍선만 떠오르고, 위에 반응, 아래에 할 일이 펼쳐진다
+private struct FocusView: View {
+    @Environment(\.tone) private var tone
+    var focus: Focus, size: CGSize, saved: Memory?
+    @Binding var open: Bool
+    var finish: (Focus.Action) -> Void
+    private static let emoji = ["❤️", "👍", "😂", "😮", "😢"]
+
+    var body: some View {
+        let m = focus.message, r = focus.frame, mine = m.mine
+        let menuHeight: CGFloat = m.text == nil ? 0 : 135, floor = size.height - 8
+        let y = max(76, min(r.minY, floor - menuHeight - 12 - r.height))
+        let left = { (w: CGFloat) in min(max(mine ? r.maxX - w : r.minX, 10), size.width - w - 10) }
+        ZStack(alignment: .topLeading) {
+            Color.clear.contentShape(Rectangle()).ignoresSafeArea().onTapGesture { close(.none) }.accessibilityLabel("닫기").accessibilityAddTraits(.isButton)
+            BubbleBody(message: m, first: true).frame(width: r.width, height: r.height)
+                .shadow(color: .black.opacity(open ? 0.28 : 0), radius: 18, y: 14)
+                .scaleEffect(open ? 1.03 : 0.97, anchor: mine ? .trailing : .leading).offset(x: r.minX, y: open ? y : r.minY)
+            HStack(spacing: 0) {
+                ForEach(Array(Self.emoji.enumerated()), id: \.offset) { i, e in
+                    Button { close(.react(e)) } label: {
+                        Text(e).font(.system(size: 26)).frame(width: 46, height: 46)
+                            .background(m.myEmoji == e ? tone.mine : .clear, in: RoundedRectangle(cornerRadius: 15))
+                    }
+                    .buttonStyle(Press()).offset(y: open ? 0 : 10 + CGFloat(i) * 5)
+                    .accessibilityLabel("\(e) 반응").accessibilityAddTraits(m.myEmoji == e ? .isSelected : [])
+                }
+            }
+            .padding(5).background(Color.raised, in: RoundedRectangle(cornerRadius: 20)).modifier(Pop(open: open, anchor: mine ? .bottomTrailing : .bottomLeading))
+            .offset(x: left(240), y: y - 70)
+            if m.text != nil {
+                VStack(alignment: .leading, spacing: 0) {
+                    if let saved { item(saved.day != nil ? "달력에서 보기" : "메모장에서 보기", "bookmark", .find(saved)) } else { item("기억하기", nil, .remember) }
+                    item("복사", "square.on.square", .copy)
+                    Text("\(Say.stamp(m.at)) \(Say.clock(m.at))").type(12.5).foregroundStyle(Color.sub).padding(.horizontal, 13).frame(height: 31)
+                }
+                .padding(6).frame(width: 224, alignment: .leading).background(Color.raised, in: RoundedRectangle(cornerRadius: 20))
+                .modifier(Pop(open: open, anchor: mine ? .topTrailing : .topLeading))
+                .offset(x: left(224), y: min(y + r.height + 12, floor - menuHeight))
+            }
+        }
+        .frame(width: size.width, height: size.height, alignment: .topLeading)
+        .onAppear { withAnimation(.forus) { open = true } }
+        .accessibilityAddTraits(.isModal).accessibilityAction(.escape) { close(.none) }
+    }
+    private func item(_ title: String, _ icon: String?, _ a: Focus.Action) -> some View {
+        Button { close(a) } label: {
+            HStack(spacing: 12) {
+                if let icon { Image(systemName: icon).font(.system(size: 17, weight: .medium)).frame(width: 21) } else { Text("✦").font(.system(size: 19)).foregroundStyle(tone.oursDeep).frame(width: 21) }
+                Text(title).type(16.5, icon == nil ? .extrabold : .semibold)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 13).frame(height: 46).contentShape(Rectangle())
+        }
+        .buttonStyle(Press())
+    }
+    private func close(_ a: Focus.Action) {
+        guard open else { return }
+        withAnimation(.out(0.18)) { open = false } completion: { finish(a) }
+    }
+    private struct Pop: ViewModifier {
+        var open: Bool, anchor: UnitPoint
+        func body(content: Content) -> some View { content.shadow(color: .black.opacity(0.16), radius: 17, y: 10).scaleEffect(open ? 1 : 0.5, anchor: anchor).opacity(open ? 1 : 0) }
+    }
+}
+
+/// 위쪽: 탭 한 줄과 두 사람의 띠. 두 색이 겹친 자리가 우리 색이다
+private struct HeadView: View {
+    @Environment(Store.self) private var store
+    @Environment(\.tone) private var tone
+    var tab: HomeView.Tab, news: Bool, spots: Spots, go: (HomeView.Tab) -> Void
+
+    var body: some View {
+        VStack(spacing: 10) {
+            HStack(spacing: 16) {
+                button("채팅", .chat)
+                button("기억함", .memory)
+                    .overlay(alignment: .topTrailing) { if news { Circle().fill(tone.ours).frame(width: 8, height: 8).offset(x: 9, y: 7).accessibilityLabel("새 소식 있음") } }
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("home")) } action: { spots.memoryTab = $0 }
+                Spacer()
+                Avatar(name: store.pair.me.name, color: tone.mine, size: 34).padding(3).overlay { Circle().strokeBorder(tone.mine, lineWidth: 2) }
+            }
+            .frame(height: 40).padding(.horizontal, 2)
+            band
+        }
+        .padding(.horizontal, 16).padding(.top, 4).padding(.bottom, 12)
+        .background(alignment: .bottom) { LinearGradient(colors: [.canvas, .canvas.opacity(0)], startPoint: .top, endPoint: .bottom).frame(height: 16).offset(y: 16) }
+        .zIndex(1)
+    }
+    private func button(_ title: String, _ t: HomeView.Tab) -> some View {
+        Button { go(t) } label: { Text(title).type(24, tab == t ? .heavy : .bold, -0.05).foregroundStyle(tab == t ? Color.ink : .sub.opacity(0.72)).frame(height: 40) }
+            .buttonStyle(.plain).accessibilityAddTraits(tab == t ? .isSelected : [])
+    }
+
+    private var band: some View {
+        HStack(spacing: -26) {
+            HStack(spacing: 9) {
+                Avatar(name: store.partner, color: .white.opacity(0.6), size: 44)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(store.partner).type(16.5, .extrabold, -0.035)
+                    if !store.pair.you.line.isEmpty { Text(store.pair.you.line).type(13, .medium) }
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.leading, 7).padding(.trailing, 32).frame(width: 200, height: 58).background(tone.yours, in: Capsule())
+            VStack(alignment: .leading, spacing: 1) {
+                Text("\(store.dayNumber)일째").type(16.5, .extrabold, -0.035).monospacedDigit()
+                Text(next).type(13, .medium).monospacedDigit()
+            }
+            .padding(.leading, 40).padding(.trailing, 16).frame(maxWidth: .infinity, alignment: .leading).frame(height: 58).background(tone.mine, in: Capsule())
+        }
+        .lineLimit(1).foregroundStyle(Color.on)
+        .overlay(alignment: .leading) { // 두 띠의 둥근 끝이 겹친 자리
+            Path(ellipseIn: CGRect(x: 142, y: 0, width: 58, height: 58)).intersection(Path(ellipseIn: CGRect(x: 174, y: 0, width: 58, height: 58))).fill(tone.ours).allowsHitTesting(false)
+        }
+        .frame(height: 58)
+    }
+    private var next: String {
+        let today = Calendar.current.startOfDay(for: .now)
+        if let p = store.memories.filter({ ($0.day ?? .distantPast) >= today }).min(by: { $0.day! < $1.day! }), let d = p.day { return "\(Say.left(d) < 7 ? Say.weekday(d) : Say.short(d)) \(p.name)" }
+        guard let m = Dates.milestones(start: store.pair.start ?? .now, now: .now, births: store.births).first else { return "" }
+        return m.left == 0 ? "오늘 \(m.label)" : "\(m.label)까지 \(m.left)일"
+    }
+}
+
+extension Store {
+    var births: [Dates.Birthday] {
+        [pair.me.birth.map { .init(label: "내 생일", date: $0) }, pair.you.birth.map { .init(label: "\(partner) 생일", date: $0) }].compactMap { $0 }
+    }
+}

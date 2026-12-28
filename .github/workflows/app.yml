@@ -1,0 +1,65 @@
+name: app
+on:
+  push: { branches: [app] }
+permissions: { contents: write }
+env: { GH_TOKEN: "${{ github.token }}" }
+concurrency: { group: "app-${{ github.ref }}", cancel-in-progress: true }
+
+jobs:
+  # 진짜 Supabase 를 띄워서 서버 규칙과 앱의 통신 코드를 함께 검사한다
+  server:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: supabase/setup-cli@v3
+        with: { version: latest }
+      - run: mkdir -p "$RUNNER_TEMP/out"
+      - name: 서버 켜기
+        working-directory: server
+        run: set -o pipefail; supabase start -x studio,imgproxy,storage-api,edge-runtime,logflare,vector,mailpit,realtime,postgres-meta,supavisor 2>&1 | tail -40 | tee "$RUNNER_TEMP/out/start.log"
+      - name: 서버 규칙 검사
+        working-directory: server
+        run: set -o pipefail; supabase test db 2>&1 | tee "$RUNNER_TEMP/out/db.log"
+      - name: 앱의 규칙과 통신 검사
+        if: always()
+        run: |
+          set -o pipefail
+          eval "$(cd server && supabase status -o env 2>/dev/null | grep -E '^(API_URL|ANON_KEY)=')"
+          cd ios/Core && FORUS_URL="$API_URL" FORUS_KEY="$ANON_KEY" swift test 2>&1 | tee "$RUNNER_TEMP/out/core.log"
+      - name: 결과 남기기
+        if: always()
+        run: sh ios/ci/publish.sh server "$RUNNER_TEMP/out"
+
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 40
+    env: { DEVICE: "platform=iOS Simulator,name=iPhone 17,OS=26.5" }
+    steps:
+      - uses: actions/checkout@v7
+      - run: mkdir -p "$RUNNER_TEMP/out/shots" "$RUNNER_TEMP/out/motion" && brew install --quiet xcodegen && sh ios/setup.sh
+      - name: 빌드
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing -project ForUS.xcodeproj -scheme ForUS -destination "$DEVICE" -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error:|warning:|\*\* " | sort -u | tee "$RUNNER_TEMP/out/build.log"
+      - name: 검사와 화면 찍기
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building -project ForUS.xcodeproj -scheme ForUS -destination "$DEVICE" -derivedDataPath "$RUNNER_TEMP/dd" -resultBundlePath "$RUNNER_TEMP/test.xcresult" -parallel-testing-enabled NO -skip-testing:ForUSUITests/ScreenTests/testMotion 2>&1 | grep -E "error:|Test Case|Executed|\*\* " | tee "$RUNNER_TEMP/out/test.log"
+      - name: 모션 녹화
+        if: always()
+        working-directory: ios
+        run: |
+          UDID=$(xcrun simctl list devices booted -j | python3 -c "import json,sys;print([d['udid'] for v in json.load(sys.stdin)['devices'].values() for d in v][0])")
+          xcrun simctl io "$UDID" recordVideo --codec h264 --force "$RUNNER_TEMP/motion.mp4" & REC=$!
+          xcodebuild test-without-building -project ForUS.xcodeproj -scheme ForUS -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" -parallel-testing-enabled NO -only-testing:ForUSUITests/ScreenTests/testMotion 2>&1 | grep -E "error:|Test Case|\*\* " | tee "$RUNNER_TEMP/out/motion.log"
+          kill -INT $REC; wait $REC || true
+          swift ci/frames.swift "$RUNNER_TEMP/motion.mp4" "$RUNNER_TEMP/out/motion" 0.1 | tee -a "$RUNNER_TEMP/out/motion.log"
+      - name: 결과 남기기
+        if: always()
+        run: |
+          xcrun xcresulttool export attachments --path "$RUNNER_TEMP/test.xcresult" --output-path "$RUNNER_TEMP/raw" >/dev/null 2>&1 || true
+          python3 ios/ci/shots.py "$RUNNER_TEMP/raw" "$RUNNER_TEMP/out/shots" || true
+          sh ios/ci/publish.sh ios "$RUNNER_TEMP/out"

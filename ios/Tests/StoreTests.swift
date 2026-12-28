@@ -1,0 +1,104 @@
+import ForUSCore
+import SwiftData
+import XCTest
+@testable import ForUS
+
+/// 두 기기를 가짜 우체국 하나로 이어서, 시제품의 두 휴대폰처럼 검사한다
+@MainActor final class StoreTests: XCTestCase {
+    private var post: Post!
+    private var a: Store!, b: Store!
+
+    override func setUp() async throws {
+        post = Post()
+        a = try make(0, "지우", .apricot); b = try make(1, "민호", .lilac)
+        try await b.accept(await a.invite()); await settle()
+    }
+    private func make(_ i: Int, _ name: String, _ tint: Tint) throws -> Store {
+        let box = try ModelContainer(for: Schema(Store.models), configurations: ModelConfiguration(UUID().uuidString, isStoredInMemoryOnly: true))
+        let s = Store(relay: Post.Window(post: post, me: i), container: box)
+        s.edit { $0.signed = true }; s.introduce(name: name, tint: tint)
+        return s
+    }
+    private func settle() async { for _ in 0..<3 { await a.sync(); await b.sync() } }
+
+    func testLinkSharesNameAndColor() async {
+        XCTAssertEqual(a.pair.you.name, "민호"); XCTAssertEqual(b.pair.you.name, "지우")
+        XCTAssertEqual(a.pair.you.tint, .lilac); XCTAssertEqual(b.pair.you.tint, .apricot)
+        XCTAssertNotNil(a.pair.start); XCTAssertEqual(a.pair.start, b.pair.start)
+    }
+
+    func testMessageIsDeliveredThenRead() async {
+        let m = a.send(text: "안녕"); await settle()
+        XCTAssertEqual(b.messages.map(\.text), ["안녕"]); XCTAssertFalse(b.messages[0].mine); XCTAssertEqual(m.stage, .got)
+        b.see(); await settle(); XCTAssertEqual(m.stage, .read)
+        b.react(b.messages[0], "❤️"); await settle(); XCTAssertEqual(m.yourEmoji, "❤️")
+        b.react(b.messages[0], "❤️"); await settle(); XCTAssertNil(m.yourEmoji)
+        let left = await post.count; XCTAssertEqual(left, 0, "배달한 봉투는 서버에 남지 않는다")
+    }
+
+    func testNothingIsLostOrDoubledWhenTheLineDrops() async {
+        await post.cut(true)
+        for i in 1...3 { a.send(text: "\(i)") }
+        await settle()
+        XCTAssertFalse(a.online); XCTAssertEqual(b.messages.count, 0); XCTAssertEqual(a.messages.map(\.stage), [.waiting, .waiting, .waiting])
+        await post.cut(false); await settle()
+        XCTAssertEqual(b.messages.reversed().map(\.text), ["1", "2", "3"])
+        // 받은 뒤 지우기 전에 끊겨서 같은 봉투가 다시 와도 한 번만 들어간다
+        await post.loseAck(true); a.send(text: "4"); await settle()
+        await post.loseAck(false); await settle()
+        XCTAssertEqual(b.messages.reversed().map(\.text), ["1", "2", "3", "4"]); XCTAssertEqual(a.messages.first?.stage, .got)
+    }
+
+    func testPlansAreSharedAndNotesAreNot() async {
+        let m = a.send(text: "토요일 7시에 성수역에서 볼까?"), n = a.send(text: "나 복숭아 알레르기 있잖아"); await settle()
+        let plan = a.remember(m)!; XCTAssertNil(a.remember(m), "같은 말은 한 번만 기억한다")
+        let note = b.remember(b.messages.first { $0.id == n.id }!)!; await settle()
+        XCTAssertEqual(plan.name, "성수역"); XCTAssertEqual(b.memories.first { $0.day != nil }?.id, plan.id); XCTAssertNotNil(b.memory(of: b.messages.first { $0.id == m.id }!))
+        XCTAssertEqual(note.list, "못 먹는 거"); XCTAssertEqual(note.title, "복숭아 (알레르기)"); XCTAssertFalse(note.aboutMe, "민호 폰에서는 상대(지우)의 메모")
+        XCTAssertEqual(a.memories.count, 1)
+        b.forget(b.memories.first { $0.day != nil }!); await settle(); XCTAssertEqual(a.memories.count, 0)
+    }
+
+    func testPrivateNumbersAreHiddenInMemory() async {
+        let x = a.remember(a.send(text: "내일 3시에 010-1234-5678 로 전화"))!
+        XCTAssertFalse(x.title.contains("1234")); XCTAssertTrue(x.title.contains("가림"))
+    }
+
+    func testOnlyRecentMessagesAreLoaded() async {
+        for i in 0..<100 { a.send(text: "\(i)") }
+        XCTAssertEqual(a.messages.count, 90); XCTAssertTrue(a.hasOlder); XCTAssertEqual(a.messages[0].text, "99")
+        a.older(); XCTAssertEqual(a.messages.count, 100); XCTAssertFalse(a.hasOlder)
+    }
+
+    func testPhotoIsShrunk() throws {
+        let f = UIGraphicsImageRendererFormat(); f.scale = 1
+        let big = UIGraphicsImageRenderer(size: CGSize(width: 3000, height: 2000), format: f).pngData { UIColor.orange.setFill(); $0.fill(CGRect(x: 0, y: 0, width: 3000, height: 2000)) }
+        let small = try XCTUnwrap(Shrink.photo(big)), image = try XCTUnwrap(UIImage(data: small.data))
+        XCTAssertEqual(image.size.width * image.scale, 1280); XCTAssertEqual(small.ratio, 1.5, accuracy: 0.01)
+        XCTAssertNil(Shrink.photo(Data("글".utf8)))
+    }
+}
+
+/// 서버와 같은 규칙으로 움직이는 우체국. 줄을 끊거나 지웠다는 답을 잃어버릴 수 있다
+actor Post {
+    private var day: Date?, box: [(to: Int, mail: Envelope)] = [], down = false, deaf = false
+    var count: Int { box.count }
+    func cut(_ on: Bool) { down = on }
+    func loseAck(_ on: Bool) { deaf = on }
+    private func line() throws { if down { throw RelayError.offline } }
+
+    struct Window: Relay {
+        let post: Post, me: Int
+        func invite() async throws -> String { "123456" }
+        func accept(_ code: String) async throws { try await post.link() }
+        func linked() async throws -> Date? { try await post.when() }
+        func send(_ id: UUID, _ body: Envelope.Body) async throws { try await post.put(1 - me, id, body) }
+        func pull() async throws -> [Envelope] { try await post.take(me) }
+        func ack(_ ids: [UUID]) async throws { try await post.drop(me, ids) }
+    }
+    private func link() throws { try line(); day = .now }
+    private func when() throws -> Date? { try line(); return day }
+    private func put(_ to: Int, _ id: UUID, _ body: Envelope.Body) throws { try line(); if !box.contains(where: { $0.mail.id == id }) { box.append((to, Envelope(id: id, at: .now, body: body))) } }
+    private func take(_ me: Int) throws -> [Envelope] { try line(); return box.filter { $0.to == me }.map(\.mail) }
+    private func drop(_ me: Int, _ ids: [UUID]) throws { if deaf { throw RelayError.offline }; try line(); box.removeAll { $0.to == me && ids.contains($0.mail.id) } }
+}
