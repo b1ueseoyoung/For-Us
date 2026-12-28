@@ -42,7 +42,8 @@ import XCTest
     func testPhoto() {
         open("chat"); see(field); app.buttons["사진 보내기"].tap()
         let pick = app.images.matching(identifier: "PXGGridLayout-Info").firstMatch
-        XCTAssertTrue(pick.waitForExistence(timeout: 20)); pause(1); shot("18-picker"); pick.tap()
+        XCTAssertTrue(pick.waitForExistence(timeout: 20)); pause(1); shot("18-picker")
+        pick.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() // 다른 앱이 그리는 화면이라 자리로 누른다
         see(field); pause(2.5); shot("19-photo-sent")
         let sent = app.buttons.matching(NSPredicate(format: "label BEGINSWITH '나, 사진'")).allElementsBoundByIndex.map(\.frame.midY).max() ?? 0
         XCTAssertGreaterThan(sent, app.frame.midY, "고른 사진이 맨 아래에 보여야 한다")
