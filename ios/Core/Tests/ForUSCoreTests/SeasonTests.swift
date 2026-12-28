@@ -52,4 +52,21 @@ final class SeasonTests: XCTestCase {
         let shot = Talk(mine: true, at: at(2026, 4, 9, 13)), r = recap([shot, Talk(mine: false, at: at(2026, 4, 9, 14), text: "성수 사람 많다", emoji: ["❤️"])], from, to, plans: plans, .spring)
         XCTAssertEqual(r.walks.map(\.label), ["1번째", "2번째", "3번째", "성수"]); XCTAssertEqual(r.loved?.emoji, "❤️"); XCTAssertEqual(r.daily.count, 92)
     }
+
+    /// 많이 떠드는 커플이 모두 같은 별명을 받지 않게, 횟수가 아니라 유난히 많이 한 것을 본다
+    func testNicknameIsWhatStandsOut() {
+        func name(_ season: Season, _ parts: [(String, Int)], times k: Double = 1) -> String {
+            let from = at(2026, season == .winter ? 1 : season.rawValue * 3, 1)
+            let said = parts.flatMap { Array(repeating: $0.0, count: Int(Double($0.1) * k)) }
+            let talks = said.enumerated().map { i, t in Talk(mine: i % 2 == 0, at: from.addingTimeInterval(Double(i % 90) * 86400 + 12 * 3600 + Double(i / 90) * 60), text: t) }
+            return recap(talks, from, from.addingTimeInterval(90 * 86400), season).persona.name
+        }
+        for k in [0.2, 1, 5] {
+            XCTAssertEqual(name(.winter, [("응", 940), ("영화 보는 중", 45), ("잘 자", 15)], times: k), "정주행 메이트", "챙기는 말이 열 번을 넘어도 유난하지 않으면 핫팩이 아니다. 대화량 \(k)배")
+            XCTAssertEqual(name(.winter, [("응", 840), ("영화 보는 중", 45), ("잘 자", 115)], times: k), "인간 핫팩 한 쌍", "대화량 \(k)배")
+        }
+        XCTAssertEqual(name(.autumn, [("응", 840), ("밥 맛있다", 100), ("여행 가고 싶다", 60)]), "벌써 떠난 둘", "먹는 얘기가 제일 많아도 유난한 것은 여행이다")
+        XCTAssertEqual(name(.autumn, [("응", 640), ("밥 맛있다", 300), ("여행 가고 싶다", 60)]), "천고마비 클럽")
+        XCTAssertEqual(name(.summer, [("응", 400), ("ㅋㅋㅋ", 600)]), "웃음 버튼 한 쌍"); XCTAssertEqual(name(.autumn, [("응", 700), ("ㅋㅋㅋ", 250), ("한 판 더", 30)]), "한 판만 더 클럽")
+    }
 }

@@ -64,7 +64,7 @@ public struct Recap: Sendable {
         public init(at: Date, label: String) { self.at = at; self.label = label }
     }
     public struct Quote: Equatable, Sendable { public var text: String, mine: Bool, at: Date, length: Int, emoji: String? }
-    public struct Persona: Equatable, Sendable { public var name: String, line: String, petals: Int }
+    public struct Persona: Equatable, Sendable { public var name: String, line: String }
 
     public private(set) var count = 0, by = Both(0, 0), topics: [Topic] = []
     /// 반응이 많은 사진부터
@@ -81,7 +81,7 @@ public struct Recap: Sendable {
     public private(set) var daily: [Day] = [], weeks: [Day] = []
     public private(set) var hot: Day?
     public private(set) var hello: Quote?, long: Quote?, loved: Quote?
-    public private(set) var persona = Persona(name: "", line: "", petals: 3)
+    public private(set) var persona = Persona(name: "", line: "")
 
     public init(_ all: [Talk], plans: [Walk], term: Term, calendar cal: Calendar = .current) {
         let talks = all.filter { $0.at >= term.from && $0.at <= term.to }.sorted { $0.at < $1.at }
@@ -118,14 +118,14 @@ public struct Recap: Sendable {
         // 날마다, 때마다
         let span = max(cal.dateComponents([.day], from: day(term.from), to: day(term.to.addingTimeInterval(-1))).day!, 0) + 1
         daily = (0..<span).map { Day(at: cal.date(byAdding: .day, value: $0, to: day(term.from))!, n: Both(0, 0)) }
-        var said = Both<Talk?>(nil, nil), laughed = Both(0, 0), gaps = Both<[Double]>([], []), dawn = Set<Date>()
+        var said = Both<Talk?>(nil, nil), laughed = Both(0, 0), gaps = Both<[Double]>([], []), dawn = Set<Date>(), early = 0
         var last: Talk?
         func late(_ d: Date) -> Int { let c = cal.dateComponents([.hour, .minute], from: d); return (c.hour! + 19) % 24 * 60 + c.minute! } // 새벽 5시부터 센 분
         for t in talks {
             let h = cal.component(.hour, from: t.at), text = t.text?.precomposedStringWithCanonicalMapping ?? ""
             by[t.mine] += 1; hours[h][t.mine] += 1
             if let i = cal.dateComponents([.day], from: day(term.from), to: day(t.at)).day, daily.indices.contains(i) { daily[i].n[t.mine] += 1 }
-            if last.map({ day($0.at.addingTimeInterval(-5 * 3600)) != day(t.at.addingTimeInterval(-5 * 3600)) }) ?? true { opener[t.mine] += 1 } // 하루는 새벽 5시에 바뀐다
+            if last.map({ day($0.at.addingTimeInterval(-5 * 3600)) != day(t.at.addingTimeInterval(-5 * 3600)) }) ?? true { opener[t.mine] += 1; if (5..<9).contains(h) { early += 1 } } // 하루는 새벽 5시에 바뀐다
             if let last, last.mine != t.mine, t.at.timeIntervalSince(last.at) < 6 * 3600 { gaps[t.mine].append(t.at.timeIntervalSince(last.at)) }
             chars[t.mine] += Self.letters(text)
             let kind = Self.caring.hits(text).map { $0[0]! }
@@ -148,35 +148,34 @@ public struct Recap: Sendable {
         long = quote(texts.max { ($0.text.count, $1.talk.at) < ($1.text.count, $0.talk.at) })
         loved = quote(texts.filter { !$0.talk.emoji.isEmpty }.max { ($0.talk.emoji.count, $0.talk.at) < ($1.talk.emoji.count, $1.talk.at) })
 
-        // 둘의 별명: 계절마다 그 계절에 센 것으로 짓고, 맞는 것이 없으면 제일 많이 한 얘기로 정한다
-        let giggling = texts.filter { Self.giggles.test($0.text) }.count
-        if giggling > 0 && giggling * 5 >= texts.count * 2 { persona = Persona(name: "웃음 버튼 한 쌍", line: "말끝마다 ㅋ가 붙는 사이", petals: 16)
-        } else if let top = ranked.first {
-            let evening = texts.filter { top.kind.rx.test($0.text) && (cal.component(.hour, from: $0.talk.at) + 5) % 24 < 10 }.count // 저녁 7시부터 새벽 5시
-            persona = top.kind.label == Self.food && evening * 2 > top.n ? Persona(name: "야식 원정대", line: "밤이 되면 입맛이 통하는 사이", petals: 8) : top.kind.persona
-        } else { persona = Persona(name: "조용한 단짝", line: "말은 적어도 매일 찾는 사이", petals: 3) }
-        if let (name, line) = nickname(term.season) { persona.name = name; persona.line = line }
+        // 둘의 별명: 보통 커플이 할 만큼보다 제일 유난히 많이 한 것으로 고른다.
+        // 말은 주고받은 말의 수에, 산책과 밤은 날수에 견주므로 대화가 많다고 유리하지 않다.
+        // 여기 적힌 보통 커플의 비율은 어림한 값이라, 쓰는 사람이 생기면 다시 맞춰야 한다
+        let lines = texts.count, now = term.season
+        func extra(_ n: Int, _ usual: Double, of all: Int) -> Double { Double(n) / (Double(all) * usual + 3) } // 3 은 한두 번 한 것이 뽑히지 않게 한다
+        func quick(_ xs: [Double]) -> Double { extra(xs.filter { $0 <= 60 }.count, 0.35, of: xs.count) }
+        var best = 0.0, name = "조용한 단짝", line = "말은 적어도 매일 찾는 사이"
+        func run(_ n: String, _ l: String, _ score: Double, _ home: Season? = nil, only: Bool = false) {
+            if only && home != now { return }
+            let s = home == now ? score * 1.4 : score // 그 계절다운 별명을 조금 앞세운다
+            if s > best { best = s; name = n; line = l }
+        }
+        for (k, n) in ranked where k.label != Self.food || now != .autumn { run(k.persona.name, k.persona.line, extra(n, k.usual, of: lines), k.label == Self.longing ? .winter : nil) }
+        if let food = ranked.first(where: { $0.kind.label == Self.food }) {
+            let supper = texts.filter { food.kind.rx.test($0.text) && (cal.component(.hour, from: $0.talk.at) + 5) % 24 < 10 }.count // 저녁 7시부터 새벽 5시
+            run("천고마비 클럽", "하늘은 높고 우리는 배부른 사이", extra(food.n, food.kind.usual, of: lines), .autumn, only: true)
+            run("야식 원정대", "밤이 되면 입맛이 통하는 사이", extra(supper, food.kind.usual / 2, of: lines))
+        }
+        run("웃음 버튼 한 쌍", "말끝마다 ㅋ가 붙는 사이", extra(texts.filter { Self.giggles.test($0.text) }.count, 0.25, of: lines), .summer)
+        run("봄볕 산책단", "날이 풀리면 신발부터 신는 사이", extra(walks.count, 0.1, of: span), .spring, only: true)
+        run("아침 인사 당번", "눈뜨면 서로부터 찾는 사이", extra(early, 0.35, of: span), .spring, only: true)
+        run("열대야 수다파", "자정이 지나야 진짜 얘기가 나오는 사이", extra(nights, 0.2, of: span), .summer, only: true)
+        run("번개 답장 듀오", "읽자마자 답이 오는 사이", min(quick(gaps.mine), quick(gaps.yours)), .summer, only: true)
+        run("가을 편지 동호회", "할 말이 있으면 길게 쓰는 사이", extra(texts.filter { Self.letters($0.text) > 49 }.count, 0.006, of: lines), .autumn, only: true)
+        run("인간 핫팩 한 쌍", "서로를 챙기느라 바쁜 사이", extra(care.sum, 0.02, of: lines), .winter, only: true)
+        persona = Persona(name: name, line: line)
     }
 
-    private func nickname(_ season: Season) -> (String, String)? {
-        let top = topics.first?.label
-        switch season {
-        case .spring:
-            if walks.count > 2 { return ("봄볕 산책단", "날이 풀리면 신발부터 신는 사이") }
-            if max(opener.mine, opener.yours) > 9 { return ("아침 인사 당번", "눈뜨면 서로부터 찾는 사이") }
-        case .summer:
-            if nights > 9 { return ("열대야 수다파", "자정이 지나야 진짜 얘기가 나오는 사이") }
-            if let a = reply.mine, let b = reply.yours, max(a, b) < 4 { return ("번개 답장 듀오", "읽자마자 답이 오는 사이") }
-            if giggle.count > 99 { return ("웃음 버튼 한 쌍", "말끝마다 ㅋ가 붙는 사이") }
-        case .autumn:
-            if top == Self.food { return ("천고마비 클럽", "하늘은 높고 우리는 배부른 사이") }
-            if let long, long.length > 79 { return ("가을 편지 동호회", "할 말이 있으면 길게 쓰는 사이") }
-        case .winter:
-            if care.sum > 9 { return ("인간 핫팩 한 쌍", "서로를 챙기느라 바쁜 사이") }
-            if top == "보고 싶다는 말" { return ("자석 한 쌍", "떨어져 있으면 티가 나는 사이") }
-        }
-        return nil
-    }
     /// 제일 많이 이야기한 때. "밤 10시"
     public var peak: String? {
         let h = peakHour, part = h < 5 ? "새벽" : h < 9 ? "아침" : h < 12 ? "오전" : h < 17 ? "낮" : h < 21 ? "저녁" : "밤"
@@ -184,22 +183,23 @@ public struct Recap: Sendable {
     }
     private static func letters(_ s: String) -> Int { s.filter { !$0.isWhitespace }.count }
 
-    private struct Kind: Sendable { var label: String, rx: Rx, persona: Persona }
-    private static func kind(_ label: String, _ rx: String, _ name: String, _ line: String, _ petals: Int) -> Kind { Kind(label: label, rx: Rx(rx), persona: Persona(name: name, line: line, petals: petals)) }
-    private static let food = "먹는 얘기"
+    /// usual 은 보통 커플의 말 가운데 이 얘기의 비율로 어림한 값
+    private struct Kind: Sendable { var label: String, rx: Rx, persona: Persona, usual: Double }
+    private static func kind(_ label: String, _ rx: String, _ name: String, _ line: String, _ usual: Double) -> Kind { Kind(label: label, rx: Rx(rx), persona: Persona(name: name, line: line), usual: usual) }
+    private static let food = "먹는 얘기", longing = "보고 싶다는 말"
     // 리포트는 남에게 보일 수 있으므로 건강 얘기처럼 민감한 주제는 일부러 넣지 않았다
     private static let kinds = [
-        kind(food, "밥|먹|맛집|배고|배불|커피|카페|우동|라면|치킨|피자|고기|김밥|떡볶이|초밥|짜장면|짬뽕|마라탕|파스타|붕어빵|디저트|점심은|저녁은|국물|안주|맥주", "맛집 탐사대", "다음에 뭐 먹을지가 제일 중요한 사이", 8),
-        kind("만날 약속", #"만나|만날|볼까|보자|갈까|가자|데이트|출발|도착|\d시에"#, "번개 모임 회장단", "볼까? 하면 벌써 신발 신는 사이", 6),
-        kind("일 얘기", "회의|회사|출근|퇴근|야근|팀장|업무|과제|시험|학교|수업", "퇴근 응원단", "서로의 퇴근을 제일 기다리는 사이", 5),
-        kind("보고 싶다는 말", #"(?<![가-힣])보고\s?싶|사랑해|좋아해|안아 ?[줘주]"#, "자석 한 쌍", "떨어져 있으면 티가 나는 사이", 2),
-        kind("드라마·영화 얘기", "드라마|영화|넷플릭스|시즌|유튜브", "정주행 메이트", "다음 화는 꼭 같이 보는 사이", 12),
-        kind("여행 얘기", "여행|비행기|숙소|호텔|제주|바다|기차", "벌써 떠난 둘", "마음은 이미 공항에 있는 사이", 7),
-        kind("잠 얘기", "잠이|잠들|졸려|졸리|낮잠|늦잠|일어났|푹 자|잘 자", "새벽 보초병", "잘 자라고 하고 30분 더 얘기하는 사이", 9),
-        kind("게임 얘기", "게임|한 판|롤 ", "한 판만 더 클럽", "마지막 판이 늘 마지막이 아닌 사이", 4),
-        kind("운동 얘기", "운동|헬스|러닝|산책|필라테스", "운동 메이트", "한다면 어쨌든 하는 사이", 10),
-        kind("쇼핑 얘기", "쇼핑|택배|샀어|살까|세일", "장바구니 공동체", "살까 말까를 같이 고민하는 사이", 5),
-        kind("음악 얘기", "노래|음악|콘서트|플레이리스트", "이어폰 한 쪽씩", "노래 한 곡이면 하루가 통하는 사이", 14),
+        kind(food, "밥|먹|맛집|배고|배불|커피|카페|우동|라면|치킨|피자|고기|김밥|떡볶이|초밥|짜장면|짬뽕|마라탕|파스타|붕어빵|디저트|점심은|저녁은|국물|안주|맥주", "맛집 탐사대", "다음에 뭐 먹을지가 제일 중요한 사이", 0.06),
+        kind("만날 약속", #"만나|만날|볼까|보자|갈까|가자|데이트|출발|도착|\d시에"#, "번개 모임 회장단", "볼까? 하면 벌써 신발 신는 사이", 0.04),
+        kind("일 얘기", "회의|회사|출근|퇴근|야근|팀장|업무|과제|시험|학교|수업", "퇴근 응원단", "서로의 퇴근을 제일 기다리는 사이", 0.03),
+        kind(longing, #"(?<![가-힣])보고\s?싶|사랑해|좋아해|안아 ?[줘주]"#, "자석 한 쌍", "떨어져 있으면 티가 나는 사이", 0.03),
+        kind("드라마·영화 얘기", "드라마|영화|넷플릭스|시즌|유튜브", "정주행 메이트", "다음 화는 꼭 같이 보는 사이", 0.01),
+        kind("여행 얘기", "여행|비행기|숙소|호텔|제주|바다|기차", "벌써 떠난 둘", "마음은 이미 공항에 있는 사이", 0.008),
+        kind("잠 얘기", "잠이|잠들|졸려|졸리|낮잠|늦잠|일어났|푹 자|잘 자", "새벽 보초병", "잘 자라고 하고 30분 더 얘기하는 사이", 0.03),
+        kind("게임 얘기", "게임|한 판|롤 ", "한 판만 더 클럽", "마지막 판이 늘 마지막이 아닌 사이", 0.005),
+        kind("운동 얘기", "운동|헬스|러닝|산책|필라테스", "운동 메이트", "한다면 어쨌든 하는 사이", 0.007),
+        kind("쇼핑 얘기", "쇼핑|택배|샀어|살까|세일", "장바구니 공동체", "살까 말까를 같이 고민하는 사이", 0.008),
+        kind("음악 얘기", "노래|음악|콘서트|플레이리스트", "이어폰 한 쪽씩", "노래 한 곡이면 하루가 통하는 사이", 0.004),
     ]
     private static let plain = Rx(#"^(?:먹|밥|배고|배불|만나|만날|볼까|보자|갈까|가자|출발|도착|점심은|저녁은|\d시에|잠이|잠들|일어났|푹 자|잘 자|샀어|살까|한 판|롤 )$"#)
     private static let miss = Rx(#"^보고\s?싶$"#), laugh = Rx("[ㅋㅎ]{2,}"), giggles = Rx("ㅋㅋ|ㅎㅎ")
