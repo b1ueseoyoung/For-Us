@@ -16,7 +16,6 @@ struct StudioView: View {
     @State private var large = false
     @State private var picked: PhotosPickerItem?
     @State private var notice: String?
-    @State private var sending: ReportView.Sending?
 
     private var range: Term { today ? Term.today(.now) : term }
 
@@ -38,7 +37,6 @@ struct StudioView: View {
         }
         .onChange(of: picked) { if let picked { Task { await add(picked) } } }
         .alert(notice ?? "", isPresented: Binding(get: { notice != nil }, set: { if !$0 { notice = nil } })) {}
-        .sheet(item: $sending) { ShareSheet(image: $0.image).presentationDetents([.medium, .large]).ignoresSafeArea() }
     }
 
     private var bar: some View {
@@ -89,7 +87,7 @@ struct StudioView: View {
         TextField("리포트에 넣을 한 줄", text: $line, prompt: Text("한 줄 남기기 (선택)").foregroundStyle(.white.opacity(0.6))).accessibilityLabel("리포트에 넣을 한 줄")
             .type(16).submitLabel(.done).tint(.white).padding(.horizontal, 20).frame(height: 50).background(.white.opacity(0.13), in: Capsule())
             .onChange(of: line) { if line.count > 40 { line = String(line.prefix(40)) } }
-        WideButton(title: "이미지로 공유", fill: .white, text: .on) { sending = image.map { .init(image: $0) } }.disabled(image == nil)
+        WideButton(title: "이미지로 공유", fill: .white, text: .on) { if let image { Share.open(image) } }.disabled(image == nil)
     }
     private func chip(_ name: String, _ on: Bool, _ tap: @escaping () -> Void) -> some View {
         Button(action: tap) { Text(name).type(14, .semibold).foregroundStyle(on ? Color.on : Color.white.opacity(0.78)).padding(.horizontal, 14).frame(height: 36).background(on ? Color.white : Color.white.opacity(0.13), in: Capsule()) }

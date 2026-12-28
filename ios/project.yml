@@ -30,6 +30,7 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
+        NSPhotoLibraryAddUsageDescription: 리포트 그림을 사진 앱에 저장할 때 써요.
         UIAppFonts: [SUITE-Medium.otf, SUITE-SemiBold.otf, SUITE-Bold.otf, SUITE-ExtraBold.otf, SUITE-Heavy.otf]
   ForUSTests:
     type: bundle.unit-test

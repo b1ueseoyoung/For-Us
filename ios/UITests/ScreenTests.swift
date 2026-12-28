@@ -166,8 +166,12 @@ import XCTest
         see(app.buttons["티켓"]); pause(1.5); shot("48-studio"); app.buttons["티켓"].tap(); pause(1.2); shot("48-studio-ticket")
         app.buttons["폴라로이드"].tap(); app.buttons["반응 받은 말"].tap(); pause(1.2); shot("48-studio-polaroid")
         app.buttons["2번째 사진을 맨 앞에 쓰기"].tap(); pause(1); app.buttons["이미지로 공유"].tap()
-        let sheet = app.descendants(matching: .any).matching(NSPredicate(format: "identifier == 'ActivityListView' OR label IN {'Copy', 'Save Image', '복사', '이미지 저장'}")).firstMatch
-        let came = sheet.waitForExistence(timeout: 40); pause(2); shot("48-report-share"); XCTAssertTrue(came, "공유 창이 뜨지 않는다")
+        func act(_ names: [String]) -> XCUIElement { app.descendants(matching: .any).matching(NSPredicate(format: "label IN %@", names as NSArray)).firstMatch }
+        let copy = act(["Copy", "복사"]), save = act(["Save Image", "이미지 저장"]), came = copy.waitForExistence(timeout: 40); pause(2); shot("48-report-share")
+        let seen = app.debugDescription.split(separator: "\n").filter { $0.contains("ctivity") || $0.contains("Copy") || $0.contains("Save") }.joined(separator: " | ")
+        XCTAssertTrue(came && copy.isHittable, "공유 창이 보이지 않는다: \(seen.prefix(1500))")
+        if !(save.exists && save.isHittable) { app.swipeUp(); pause(1.5) }
+        if save.exists { save.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); pause(3); shot("48-report-save"); XCTAssertNotEqual(app.state, .notRunning, "그림을 저장하면 앱이 꺼진다") }
         app.terminate(); app.launch(); see(field); app.buttons["기억함"].tap(); see(card); card.tap(); see(next); app.buttons["닫기"].tap(); see(card)
         app.buttons["가을 리포트 배너 지우기"].tap(); see(app.buttons["되돌리기"]); XCTAssertTrue(card.waitForNonExistence(timeout: 3)); app.buttons["되돌리기"].firstMatch.tap(); see(card)
         app.buttons["내 프로필"].tap(); button("지난 리포트").tap(); see(button("9월부터 11월까지")); pause(1.6); shot("49-past-reports")

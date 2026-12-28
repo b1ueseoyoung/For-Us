@@ -200,9 +200,7 @@ struct ReportView: View {
     @State private var reel = Reel()
     @State private var report: Report?
     @State private var downAt: Date?
-    @State private var sending: Sending?
     @State private var studio = false
-    struct Sending: Identifiable { let id = UUID(); var image: UIImage }
 
     var body: some View {
         GeometryReader { geo in
@@ -226,7 +224,6 @@ struct ReportView: View {
             .fullScreenCover(isPresented: $studio, onDismiss: { Task { let r = await made(geo.size); report = r; reel.swap(Slide.all(r.recap, r.stage)); reel.held = false } }) { StudioView(term: term) }
         }
         .ignoresSafeArea().background(Color.on.ignoresSafeArea())
-        .sheet(item: $sending, onDismiss: { reel.held = false }) { ShareSheet(image: $0.image).presentationDetents([.medium, .large]).ignoresSafeArea() }
         .onChange(of: reel.i) { if let s = reel.slide { AccessibilityNotification.Announcement(s.question ?? s.say).post() } }
     }
 
@@ -288,13 +285,19 @@ struct ReportView: View {
     }
     private func choose() { reel.held = true; studio = true }
     private func send(_ s: Slide) {
-        reel.held = true
-        if let image = report?.picture(s.id, partner: store.pair.you.name) { sending = Sending(image: image) } else { reel.held = false }
+        guard let image = report?.picture(s.id, partner: store.pair.you.name) else { return }
+        reel.held = true; Share.open(image) { reel.held = false }
     }
 }
 
-struct ShareSheet: UIViewControllerRepresentable {
-    var image: UIImage
-    func makeUIViewController(context: Context) -> UIActivityViewController { UIActivityViewController(activityItems: [image], applicationActivities: nil) }
-    func updateUIViewController(_ page: UIActivityViewController, context: Context) {}
+/// 아이폰의 공유 창. SwiftUI 시트 안에 넣으면 창이 보이지 않아 맨 위 화면에서 직접 띄운다
+@MainActor enum Share {
+    static func open(_ image: UIImage, closed: @escaping () -> Void = {}) {
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        guard var top = scenes.compactMap(\.keyWindow).first?.rootViewController else { return closed() }
+        while let next = top.presentedViewController, !next.isBeingDismissed { top = next }
+        let page = UIActivityViewController(activityItems: [image], applicationActivities: nil)
+        page.completionWithItemsHandler = { _, _, _, _ in closed() }
+        top.present(page, animated: true)
+    }
 }
