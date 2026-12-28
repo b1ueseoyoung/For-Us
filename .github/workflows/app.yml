@@ -35,8 +35,10 @@ jobs:
 
   # 검사와 화면 찍기(screens) 를 먼저 올리고, 다섯 배 느리게 돌린 모션 녹화(motion) 를 이어서 올린다
   ios:
-    runs-on: macos-26
-    timeout-minutes: 30
+    # 맥이 모자라 배정받지 못할 때가 많아서 두 종류에 함께 신청한다. 하나만 돌아도 된다
+    strategy: { fail-fast: false, matrix: { os: [macos-26, macos-26-intel] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
       - name: 준비
