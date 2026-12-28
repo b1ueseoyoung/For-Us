@@ -183,7 +183,7 @@ import XCTest
         app.buttons["폴라로이드"].tap(); app.buttons["반응 받은 말"].tap(); pause(1.2); shot("48-studio-polaroid")
         app.buttons["2번째 사진을 맨 앞에 쓰기"].tap(); pause(1); app.buttons["이미지로 공유"].tap()
         func act(_ names: [String]) -> XCUIElement { app.descendants(matching: .any).matching(NSPredicate(format: "label IN %@", names as NSArray)).firstMatch }
-        let copy = act(["Copy", "복사"]), save = act(["Save Image", "이미지 저장"]), came = copy.waitForExistence(timeout: 40); pause(2); shot("48-report-share")
+        let copy = act(["Copy", "복사"]), save = act(["Save Image", "이미지 저장"]), from = Date.now, came = copy.waitForExistence(timeout: 90), took = Int(Date.now.timeIntervalSince(from)); pause(2); shot("48-report-share-\(took)s") // 창 안은 아이폰이 채운다. 몇 초 걸렸는지 이름에 남긴다
         let seen = app.debugDescription.split(separator: "\n").filter { $0.contains("ctivity") || $0.contains("Copy") || $0.contains("Save") }.joined(separator: " | ")
         XCTAssertTrue(came && copy.isHittable, "공유 창이 보이지 않는다: \(seen.prefix(1500))")
         if !(save.exists && save.isHittable) { app.swipeUp(); pause(1.5) }

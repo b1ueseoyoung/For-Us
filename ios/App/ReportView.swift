@@ -81,6 +81,7 @@ extension Store {
 struct SeasonCard: View {
     @Environment(Store.self) private var store
     @Environment(\.accessibilityReduceMotion) private var calm
+    @Environment(\.covered) private var covered
     var term: Term
     var news = false, still = false
     var open: () -> Void
@@ -109,7 +110,7 @@ struct SeasonCard: View {
     }
     @ViewBuilder private var picture: some View {
         if let stage {
-            TimelineView(.animation(minimumInterval: 1 / 30, paused: calm || still)) { time in
+            TimelineView(.animation(minimumInterval: 1 / 30, paused: calm || still || covered)) { time in
                 let t = calm || still ? 2e4 : time.date.timeIntervalSince(born) * 1000 * Launch.speed
                 Canvas { g, size in
                     var g = g, s = stage; let k = size.width / Paint.W
@@ -233,7 +234,7 @@ struct ReportView: View {
         return r
     }
     private func film(_ size: CGSize) -> some View {
-        TimelineView(.animation(paused: calm || report == nil)) { time in
+        TimelineView(.animation(paused: calm || report == nil || reel.held)) { time in // 멈췄거나 공유 화면에 가려진 동안에는 그리지 않는다
             let i = reel.i, t = reel.t, wipe = reel.wipe, way = reel.way, before = reel.before, slides = reel.slides, memos = reel.memos
             Canvas { g, _ in
                 guard let stage = report?.stage, slides.indices.contains(i) else { return }
@@ -290,7 +291,7 @@ struct ReportView: View {
     }
 }
 
-/// 아이폰의 공유 창. SwiftUI 시트 안에 넣으면 창이 보이지 않아 맨 위 화면에서 직접 띄운다
+/// 아이폰의 공유 창. 창 안은 아이폰이 따로 채우므로 다른 시트 안에 넣지 않고 맨 위 화면에서 직접 띄운다
 @MainActor enum Share {
     static func open(_ image: UIImage, closed: @escaping () -> Void = {}) {
         let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }

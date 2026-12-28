@@ -31,6 +31,8 @@ struct Tone: Equatable {
 
 extension EnvironmentValues {
     @Entry var tone = Tone(me: .apricot, you: .lilac, dark: false)
+    /// 리포트에 가려져 있는 동안 뒤의 움직임을 멈춘다
+    @Entry var covered = false
 }
 
 enum Suite: String { case medium = "Medium", semibold = "SemiBold", bold = "Bold", extrabold = "ExtraBold", heavy = "Heavy" }

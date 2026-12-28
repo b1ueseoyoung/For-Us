@@ -34,7 +34,7 @@ struct HomeView: View {
                 screen(p).overlay(alignment: .bottom) { if let toast { ToastView(toast: toast).padding(.horizontal, 16).padding(.bottom, 24).id(toast.id) } }
             }
         }
-        .tint(Color.ink)
+        .tint(Color.ink).environment(\.covered, report != nil)
         .sheet(item: $shown, onDismiss: { let run = after; after = nil; run?() }) { x in DetailView(x: x) { a in after = { act(a) }; shown = nil } }
         .sheet(item: $event) { CalendarSheet(plan: $0).ignoresSafeArea() }
         .fullScreenCover(item: $report) { ReportView(term: $0) }
