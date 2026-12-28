@@ -9,6 +9,7 @@ struct ChatView: View {
     var spots: Spots, hidden: UUID?, flying: UUID?, shining: UUID?
     var send: (String) -> Void, landed: (UUID, CGRect) -> Void, lift: (Message) -> Void, remember: (Message) -> Void
     @State private var picked: PhotosPickerItem?
+    @State private var loading = false
     @State private var badPhoto = false
 
     var body: some View {
@@ -61,8 +62,10 @@ struct ChatView: View {
 
     private var dock: some View {
         HStack(spacing: 0) {
-            PhotosPicker(selection: $picked, matching: .images) { Image(systemName: "photo").font(.system(size: 19, weight: .medium)).frame(width: 40, height: 40) }
-                .buttonStyle(.plain).accessibilityLabel("사진 보내기")
+            PhotosPicker(selection: $picked, matching: .images) {
+                Group { if loading { ProgressView() } else { Image(systemName: "photo").font(.system(size: 19, weight: .medium)) } }.frame(width: 40, height: 40)
+            }
+            .buttonStyle(.plain).disabled(loading).accessibilityLabel(loading ? "사진 불러오는 중" : "사진 보내기")
             // 줄이 길어지면 다섯 줄까지 자란다. 리턴은 보내기다
             TextField("\(store.partner)에게", text: $draft, prompt: Text("\(store.partner)에게").foregroundStyle(Color.sub), axis: .vertical)
                 .type(16.5, .medium).lineLimit(1...5).accessibilityIdentifier("field").submitLabel(.send).padding(.horizontal, 5).padding(.vertical, 8)
@@ -87,8 +90,10 @@ struct ChatView: View {
     }
 
     private func add(_ item: PhotosPickerItem) async {
-        picked = nil
-        guard let data = try? await item.loadTransferable(type: Data.self), let small = Shrink.photo(data) else { badPhoto = true; return }
+        // 원본이 iCloud 에만 있으면 몇 초씩 걸린다. 그동안 사진 단추가 돌고, 줄이는 일은 화면을 막지 않는 곳에서 한다
+        loading = true
+        defer { loading = false; picked = nil }
+        guard let data = try? await item.loadTransferable(type: Data.self), let small = await Task.detached(operation: { Shrink.photo(data) }).value else { badPhoto = true; return }
         Haptic.send(); withAnimation(.forus) { _ = store.send(photo: small.data, ratio: small.ratio) }
     }
 }

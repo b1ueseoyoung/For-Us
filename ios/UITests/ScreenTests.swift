@@ -50,9 +50,18 @@ import XCTest
             _ = photos.firstMatch.waitForNonExistence(timeout: 8)
         }
         XCTAssertFalse(photos.firstMatch.exists, "사진을 고르면 닫혀야 한다")
-        see(field); pause(2.5); shot("19-photo-sent")
-        let sent = app.buttons.matching(NSPredicate(format: "label BEGINSWITH '나, 사진'")).allElementsBoundByIndex.map(\.frame.midY).max() ?? 0
-        XCTAssertGreaterThan(sent, app.frame.midY, "고른 사진이 맨 아래에 보여야 한다")
+        see(field)
+        // 시뮬레이터는 사진을 읽는 데 오래 걸릴 때가 있다. 걸린 시간을 남겨서 느린 것과 사라진 것을 가른다
+        let start = Date.now, mine = app.buttons.matching(NSPredicate(format: "label BEGINSWITH '나, 사진'"))
+        var arrived = false, spun = false
+        while !arrived && Date.now.timeIntervalSince(start) < 60 && !app.alerts.firstMatch.exists {
+            if !spun && app.buttons["사진 불러오는 중"].exists { spun = true; shot("19-photo-loading") }
+            arrived = (mine.allElementsBoundByIndex.map(\.frame.midY).max() ?? 0) > app.frame.midY
+            if !arrived { pause(0.5) }
+        }
+        let seconds = Int(Date.now.timeIntervalSince(start)); pause(0.8); shot("19-photo-sent-\(seconds)s")
+        XCTAssertFalse(app.alerts.firstMatch.exists, "\(seconds)초 만에 사진을 열 수 없다는 알림이 떴다")
+        XCTAssertTrue(arrived, "\(seconds)초를 기다려도 고른 사진이 맨 아래에 없다. 불러오는 표시: \(spun)")
     }
 
     func testScrollStartingOnBubble() {
