@@ -70,6 +70,21 @@ import XCTest
         a.older(); XCTAssertEqual(a.messages.count, 100); XCTAssertFalse(a.hasOlder)
     }
 
+    func testEverythingSurvivesRestart() async throws {
+        let url = URL.temporaryDirectory.appending(path: "\(UUID()).store"), defaults = UserDefaults(suiteName: UUID().uuidString)!
+        func open() throws -> Store { Store(relay: Post.Window(post: post, me: 0), container: try ModelContainer(for: Schema(Store.models), configurations: ModelConfiguration(url: url)), defaults: defaults) }
+        await post.cut(true)
+        do {
+            let s = try open(), pair = a.pair; s.edit { $0 = pair }
+            s.remember(s.send(text: "나 고수 못 먹어")); s.send(photo: Data([1, 2, 3]), ratio: 1.5); await s.sync()
+        }
+        await post.cut(false)
+        let s = try open()
+        XCTAssertEqual(s.pair, a.pair); XCTAssertEqual(s.messages.map(\.text), [nil, "나 고수 못 먹어"]); XCTAssertEqual(s.messages[0].photo, Data([1, 2, 3])); XCTAssertEqual(s.memories.map(\.title), ["고수"])
+        XCTAssertEqual(s.photos(from: .now.addingTimeInterval(-60), to: .now.addingTimeInterval(60)).count, 1)
+        await s.sync(); await b.sync(); XCTAssertEqual(b.messages.map(\.text), ["나 고수 못 먹어"], "꺼지기 전에 못 보낸 말도 다시 켜면 간다")
+    }
+
     func testPhotoIsShrunk() throws {
         let f = UIGraphicsImageRendererFormat(); f.scale = 1
         let big = UIGraphicsImageRenderer(size: CGSize(width: 3000, height: 2000), format: f).pngData { UIColor.orange.setFill(); $0.fill(CGRect(x: 0, y: 0, width: 3000, height: 2000)) }

@@ -96,10 +96,12 @@ struct ChatView: View {
 /// 긴 쪽 1280px 로 줄인다. iOS 는 WebP 로 저장하지 못해서 어디서나 열리는 JPEG 를 쓴다
 enum Shrink {
     static func photo(_ data: Data) -> (data: Data, ratio: Double)? {
-        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
-              let image = CGImageSourceCreateThumbnailAtIndex(source, 0, [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceCreateThumbnailWithTransform: true, kCGImageSourceThumbnailMaxPixelSize: 1280] as CFDictionary),
-              let out = UIImage(cgImage: image).jpegData(compressionQuality: 0.75) else { return nil }
+        guard let image = image(data, 1280), let out = UIImage(cgImage: image).jpegData(compressionQuality: 0.75) else { return nil }
         return (out, Double(image.width) / Double(image.height)) // 다시 그린 그림이라 찍은 장소 같은 정보는 남지 않는다
+    }
+    static func image(_ data: Data, _ side: Int) -> CGImage? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
+        return CGImageSourceCreateThumbnailAtIndex(source, 0, [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceCreateThumbnailWithTransform: true, kCGImageSourceShouldCacheImmediately: true, kCGImageSourceThumbnailMaxPixelSize: side] as CFDictionary)
     }
 }
 
@@ -137,10 +139,10 @@ private struct MessageRow: View {
                     .onLongPressGesture(minimumDuration: 0.32, maximumDistance: 8) { lift(m) } onPressingChanged: { on in withAnimation(.out(on ? 0.32 : 0.15)) { pressed = on } }
                     .accessibilityElement(children: .ignore).accessibilityLabel(spoken).accessibilityAddTraits(.isButton)
                     .accessibilityAction { lift(m) }
-                    .overlay(alignment: mine ? .bottomLeading : .bottomTrailing) { if reacted { reactions.padding(.horizontal, 12).offset(y: 18).opacity(hidden ? 0 : 1) } }
+                    .overlay(alignment: mine ? .bottomLeading : .bottomTrailing) { if reacted { reactions.padding(.horizontal, 12).offset(y: 22).opacity(hidden ? 0 : 1) } }
                 if !mine && m.photo == nil { side }
             }
-            .padding(.bottom, reacted ? 22 : 0)
+            .padding(.bottom, reacted ? 26 : 0)
             if let hint {
                 Button { remember(m) } label: {
                     HStack(spacing: 6) { Text("✦").foregroundStyle(tone.oursDeep).accessibilityHidden(true); Text(hint == .plan ? "약속으로 기억하기" : "메모장에 적기") }
@@ -223,16 +225,17 @@ struct BubbleBody: View {
         }
     }
 }
-private struct PhotoView: View {
-    var id: UUID, data: Data
+struct PhotoView: View {
+    var id: UUID, data: Data, side = 1280
     @State private var image: UIImage?
-    private static let cache = NSCache<NSUUID, UIImage>()
+    private static let cache = NSCache<NSString, UIImage>()
     var body: some View {
         ZStack { Color.field; if let image { Image(uiImage: image).resizable().scaledToFill() } }
             .task(id: id) {
-                if let hit = Self.cache.object(forKey: id as NSUUID) { image = hit; return }
-                let data = data, made = await Task.detached { UIImage(data: data)?.preparingForDisplay() }.value
-                if let made { Self.cache.setObject(made, forKey: id as NSUUID) }
+                let key = "\(id) \(side)" as NSString
+                if let hit = Self.cache.object(forKey: key) { image = hit; return }
+                let data = data, side = side, made = await Task.detached { Shrink.image(data, side).map { UIImage(cgImage: $0) } }.value
+                if let made { Self.cache.setObject(made, forKey: key) }
                 image = made
             }
     }

@@ -35,7 +35,17 @@ import XCTest
         app.buttons["❤️ 반응"].tap(); see(text("내 반응 ❤️")); pause(0.5); shot("10-reacted")
         app.buttons["약속으로 기억하기"].tap(); see(app.buttons["보기"]); shot("11-remembered")
         app.buttons["보기"].tap(); see(text("성수역")); pause(0.5); shot("12-calendar")
+        if Calendar.current.component(.day, from: .now) > 1 { text("사진 1장").tap(); pause(0.5); shot("12-calendar-photo") } // 예시 사진은 어제 것이다
         text("메모장").tap(); see(text("산미 없는 커피")); pause(0.4); shot("13-notes")
+    }
+
+    func testPhoto() {
+        open("chat"); see(field); app.buttons["사진 보내기"].tap()
+        let pick = app.images.matching(identifier: "PXGGridLayout-Info").firstMatch
+        XCTAssertTrue(pick.waitForExistence(timeout: 20)); pause(1); shot("18-picker"); pick.tap()
+        see(field); pause(2.5); shot("19-photo-sent")
+        let sent = app.buttons.matching(NSPredicate(format: "label BEGINSWITH '나, 사진'")).allElementsBoundByIndex.map(\.frame.midY).max() ?? 0
+        XCTAssertGreaterThan(sent, app.frame.midY, "고른 사진이 맨 아래에 보여야 한다")
     }
 
     func testScrollStartingOnBubble() {

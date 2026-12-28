@@ -133,12 +133,17 @@ import SwiftUI
 
     func older() { room += 90; reload() }
 
+    /// 그 기간에 오간 사진. 글이 없는 말이 사진이다
+    func photos(from: Date, to: Date) -> [Message] {
+        (try? context.fetch(FetchDescriptor<Message>(predicate: #Predicate { $0.text == nil && $0.at >= from && $0.at < to }, sortBy: [SortDescriptor(\.at)]))) ?? []
+    }
+
     // MARK: 기억하기
 
     func memory(of m: Message) -> Memory? { memories.first { $0.from == m.id } }
 
     /// 메시지 하나를 기억함에 넣는다. 약속이면 상대의 달력에도 들어간다
-    func remember(_ m: Message) -> Memory? {
+    @discardableResult func remember(_ m: Message) -> Memory? {
         guard let text = m.text, memory(of: m) == nil else { return nil }
         let item = Remember.item(Mask.apply(text).text, at: m.at)
         let x = Memory(mine: true, from: m.id, title: item.title, list: item.list, aboutMe: item.aboutListener != m.mine, when: item.when, place: item.place)

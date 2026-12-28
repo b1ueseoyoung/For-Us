@@ -59,8 +59,8 @@ actor DemoRelay: Relay {
         func ago(_ min: Double) -> Date { now.addingTimeInterval(-min * 60) }
         _ = say(true, ago(95), "점심에 후식으로 복숭아 나왔는데 못 먹었어"); _ = say(true, ago(94), "나 복숭아 알레르기 있잖아"); _ = say(false, ago(90), "아 맞다 기억할게")
         _ = say(false, ago(22), "토요일 7시에 성수역에서 볼까?"); _ = say(true, ago(20), "좋아")
-        for (list, about, title) in [("좋아하는 거", false, "산미 없는 커피"), ("좋아하는 거", false, "참치김밥"), ("좋아하는 거", false, "밤에 드라이브"), ("못 먹는 거", false, "고수"), ("갖고 싶은 거", true, "필름 카메라")] {
-            c.insert(Memory(mine: true, at: ago(1000), from: nil, title: title, list: list, aboutMe: about))
+        for (i, (list, about, title)) in [("좋아하는 거", false, "산미 없는 커피"), ("좋아하는 거", false, "참치김밥"), ("좋아하는 거", false, "밤에 드라이브"), ("못 먹는 거", false, "고수"), ("갖고 싶은 거", true, "필름 카메라")].enumerated() {
+            c.insert(Memory(mine: true, at: ago(1000 - Double(i)), from: nil, title: title, list: list, aboutMe: about))
         }
         try! c.save()
     }

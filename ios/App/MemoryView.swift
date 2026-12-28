@@ -47,6 +47,7 @@ private struct MonthView: View {
 
     var body: some View {
         let grid = Dates.month(of: month, start: store.pair.start, births: store.births)
+        let shots = Dictionary(grouping: store.photos(from: grid.days[0].date, to: cal.date(byAdding: .month, value: 1, to: grid.days[0].date)!)) { cal.startOfDay(for: $0.at) }
         let columns = Array(repeating: GridItem(.flexible(), spacing: 3), count: 7)
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 0) {
@@ -58,10 +59,10 @@ private struct MonthView: View {
             LazyVGrid(columns: columns, spacing: 3) {
                 ForEach(Array("일월화수목금토"), id: \.self) { Text(String($0)).type(12.5, .semibold).foregroundStyle(Color.sub).frame(height: 26) }.accessibilityHidden(true)
                 ForEach(0..<grid.blanks, id: \.self) { _ in Color.clear.frame(height: 62) }
-                ForEach(grid.days) { cell($0) }
+                ForEach(grid.days) { cell($0, shots[$0.date] ?? []) }
             }
             .id(title)
-            if let d = grid.days.first(where: { $0.date == day }) { detail(d) }
+            if let d = grid.days.first(where: { $0.date == day }) { detail(d, shots[d.date] ?? []) }
             let coming = plans.filter { $0.day! >= cal.startOfDay(for: .now) && !cal.isDate($0.day!, inSameDayAs: day) }
             if !coming.isEmpty { Text("다가오는 약속").type(20, .extrabold, -0.045).padding(.top, 30).padding(.bottom, 10); group(coming) }
             if plans.isEmpty {
@@ -82,23 +83,28 @@ private struct MonthView: View {
         } label: { Image(systemName: icon).font(.system(size: 18, weight: .semibold)).frame(width: 42, height: 44) }
             .buttonStyle(.plain).accessibilityLabel(name)
     }
-    private func cell(_ d: Dates.Day) -> some View {
-        let plan = plans.first { cal.isDate($0.day!, inSameDayAs: d.date) }, today = cal.isDateInToday(d.date), label = plan?.name ?? d.marks.first
+    private func cell(_ d: Dates.Day, _ shots: [Message]) -> some View {
+        let plain = shots.isEmpty, plan = plans.first { cal.isDate($0.day!, inSameDayAs: d.date) }, today = cal.isDateInToday(d.date), label = plan?.name ?? d.marks.first
+        // 바탕이 사진이면 흰 글자, 약속이면 어두운 글자, 아니면 화면의 글자색. 오늘은 그 색으로 동그라미를 채우고 숫자를 뒤집는다
+        let paint: Color = !plain ? .white : plan != nil ? .on : .ink, flipped: Color = !plain ? .on : plan != nil ? .white : .canvas
         return Button { day = d.date } label: {
             VStack(spacing: 0) {
-                Text("\(d.number)").type(16, .semibold).monospacedDigit().foregroundStyle(today ? Color.canvas : plan == nil ? .ink : .on)
-                    .frame(minWidth: 27, minHeight: 27).background { if today { Circle().fill(plan == nil ? Color.ink : .on) } }
-                if let label { Text(label).type(11.5, .bold, -0.055).lineLimit(2).multilineTextAlignment(.center).minimumScaleFactor(0.8).foregroundStyle(plan == nil ? tone.oursDeep : .on).padding(.horizontal, 2) }
+                Text("\(d.number)").type(16, .semibold).monospacedDigit().foregroundStyle(today ? flipped : paint)
+                    .frame(minWidth: 27, minHeight: 27).background { if today { Circle().fill(paint) } }
+                if let label { Text(label).type(11.5, .bold, -0.055).lineLimit(2).multilineTextAlignment(.center).minimumScaleFactor(0.8).foregroundStyle(plan == nil && plain ? tone.oursDeep : paint).padding(.horizontal, 2) }
                 Spacer(minLength: 0)
             }
             .padding(.top, 5).frame(maxWidth: .infinity).frame(height: 62)
-            .background(plan == nil ? .clear : tone.ours, in: RoundedRectangle(cornerRadius: 15))
+            .background {
+                if let shot = shots.first, let data = shot.photo { PhotoView(id: shot.id, data: data, side: 420).overlay(Color.black.opacity(0.42)).frame(height: 62) } else if plan != nil { tone.ours }
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 15))
             .overlay { if d.date == day { RoundedRectangle(cornerRadius: 15).strokeBorder(Color.ink, lineWidth: 2.5) } }
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain).accessibilityLabel(([Say.day(d.date), plan?.name] + d.marks).compactMap { $0 }.joined(separator: ", ")).accessibilityAddTraits(d.date == day ? .isSelected : [])
+        .buttonStyle(.plain).accessibilityLabel(([Say.day(d.date), plan?.name, plain ? nil : "사진 \(shots.count)장"] + d.marks).compactMap { $0 }.joined(separator: ", ")).accessibilityAddTraits(d.date == day ? .isSelected : [])
     }
-    @ViewBuilder private func detail(_ d: Dates.Day) -> some View {
+    @ViewBuilder private func detail(_ d: Dates.Day, _ shots: [Message]) -> some View {
         let marks = d.marks.filter { $0 != "\(d.together)일" }
         VStack(alignment: .leading, spacing: 2) {
             Text(Say.day(d.date)).type(20, .extrabold, -0.045)
@@ -107,6 +113,12 @@ private struct MonthView: View {
         .padding(.top, 20).padding(.horizontal, 2)
         let here = plans.filter { cal.isDate($0.day!, inSameDayAs: d.date) }
         if !here.isEmpty { group(here).padding(.top, 10) }
+        if !shots.isEmpty {
+            ScrollView(.horizontal) {
+                HStack(spacing: 8) { ForEach(shots) { s in if let data = s.photo { PhotoView(id: s.id, data: data, side: 420).frame(width: 132, height: 132).clipShape(RoundedRectangle(cornerRadius: 20)) } } }.padding(.horizontal, 16)
+            }
+            .scrollIndicators(.hidden).padding(.horizontal, -16).padding(.top, 10).accessibilityLabel("그날 사진 \(shots.count)장")
+        }
     }
     private func group(_ xs: [Memory]) -> some View {
         VStack(spacing: 0) {
