@@ -1,0 +1,60 @@
+Test Case '-[ForUSTests.StoreTests testBothPhonesAgreeWhenTheyChangeTheSamePlanAtOnce]' started.
+Test Case '-[ForUSTests.StoreTests testBothPhonesAgreeWhenTheyChangeTheSamePlanAtOnce]' passed (0.348 seconds).
+Test Case '-[ForUSTests.StoreTests testDeletedPlanComesBackOnBothPhones]' started.
+Test Case '-[ForUSTests.StoreTests testDeletedPlanComesBackOnBothPhones]' passed (0.246 seconds).
+Test Case '-[ForUSTests.StoreTests testEditedPlanChangesOnBothPhones]' started.
+Test Case '-[ForUSTests.StoreTests testEditedPlanChangesOnBothPhones]' passed (0.082 seconds).
+Test Case '-[ForUSTests.StoreTests testEverythingSurvivesRestart]' started.
+Test Case '-[ForUSTests.StoreTests testEverythingSurvivesRestart]' passed (0.268 seconds).
+Test Case '-[ForUSTests.StoreTests testFirstDayIsShared]' started.
+Test Case '-[ForUSTests.StoreTests testFirstDayIsShared]' passed (0.049 seconds).
+Test Case '-[ForUSTests.StoreTests testLinkSharesNameAndColor]' started.
+Test Case '-[ForUSTests.StoreTests testLinkSharesNameAndColor]' passed (0.042 seconds).
+Test Case '-[ForUSTests.StoreTests testMessageIsDeliveredThenRead]' started.
+Test Case '-[ForUSTests.StoreTests testMessageIsDeliveredThenRead]' passed (0.098 seconds).
+Test Case '-[ForUSTests.StoreTests testNothingIsLostOrDoubledWhenTheLineDrops]' started.
+Test Case '-[ForUSTests.StoreTests testNothingIsLostOrDoubledWhenTheLineDrops]' passed (0.216 seconds).
+Test Case '-[ForUSTests.StoreTests testOldMessageCanBeFoundAgain]' started.
+Test Case '-[ForUSTests.StoreTests testOldMessageCanBeFoundAgain]' passed (1.473 seconds).
+Test Case '-[ForUSTests.StoreTests testOnlyRecentMessagesAreLoaded]' started.
+Test Case '-[ForUSTests.StoreTests testOnlyRecentMessagesAreLoaded]' passed (1.103 seconds).
+Test Case '-[ForUSTests.StoreTests testPadIsSavedAsWritten]' started.
+Test Case '-[ForUSTests.StoreTests testPadIsSavedAsWritten]' passed (0.247 seconds).
+Test Case '-[ForUSTests.StoreTests testPhotoIsShrunk]' started.
+2026-12-28 07:09:36.448720+0000 ForUS[12132:44302] [ForUS] CGImageSourceCreateThumbnailAtIndex:5278: *** ERROR: CGImageSourceCreateThumbnailAtIndex[0] - 'n/a ' - failed to create thumbnail [-50] {alw:1, abs: -1 tra:1 max:1280}
+Test Case '-[ForUSTests.StoreTests testPhotoIsShrunk]' passed (0.531 seconds).
+Test Case '-[ForUSTests.StoreTests testPlansAreSharedAndNotesAreNot]' started.
+Test Case '-[ForUSTests.StoreTests testPlansAreSharedAndNotesAreNot]' passed (0.636 seconds).
+Test Case '-[ForUSTests.StoreTests testPlanWrittenByHandIsShared]' started.
+Test Case '-[ForUSTests.StoreTests testPlanWrittenByHandIsShared]' passed (0.367 seconds).
+Test Case '-[ForUSTests.StoreTests testPrivateNumbersAreHiddenInMemory]' started.
+Test Case '-[ForUSTests.StoreTests testPrivateNumbersAreHiddenInMemory]' passed (0.197 seconds).
+Test Case '-[ForUSTests.StoreTests testProfileReachesPartnerOnceEditingEnds]' started.
+Test Case '-[ForUSTests.StoreTests testProfileReachesPartnerOnceEditingEnds]' passed (0.142 seconds).
+Test Case '-[ForUSUITests.ScreenTests testChat]' started.
+Test Case '-[ForUSUITests.ScreenTests testChat]' passed (109.798 seconds).
+Test Case '-[ForUSUITests.ScreenTests testDark]' started.
+Test Case '-[ForUSUITests.ScreenTests testDark]' passed (39.376 seconds).
+Test Case '-[ForUSUITests.ScreenTests testDarkPages]' started.
+/Users/runner/work/For-Us/For-Us/ios/UITests/ScreenTests.swift:149: error: -[ForUSUITests.ScreenTests testDarkPages] : XCTAssertTrue failed - "이름" TextField 가 보이지 않는다
+Test Case '-[ForUSUITests.ScreenTests testDarkPages]' failed (29.656 seconds).
+Test Case '-[ForUSUITests.ScreenTests testJoin]' started.
+Test Case '-[ForUSUITests.ScreenTests testJoin]' passed (60.762 seconds).
+Test Case '-[ForUSUITests.ScreenTests testKeyboardStays]' started.
+Test Case '-[ForUSUITests.ScreenTests testKeyboardStays]' passed (175.455 seconds).
+Test Case '-[ForUSUITests.ScreenTests testMemo]' started.
+Test Case '-[ForUSUITests.ScreenTests testMemo]' passed (83.246 seconds).
+Test Case '-[ForUSUITests.ScreenTests testPhoto]' started.
+Test Case '-[ForUSUITests.ScreenTests testPhoto]' passed (73.610 seconds).
+Test Case '-[ForUSUITests.ScreenTests testPlan]' started.
+/Users/runner/work/For-Us/For-Us/ios/UITests/ScreenTests.swift:135: error: -[ForUSUITests.ScreenTests testPlan] : XCTAssertTrue failed - "약속 이름" TextField 가 보이지 않는다
+Test Case '-[ForUSUITests.ScreenTests testPlan]' failed (31.009 seconds).
+Test Case '-[ForUSUITests.ScreenTests testProfile]' started.
+/Users/runner/work/For-Us/For-Us/ios/UITests/ScreenTests.swift:107: error: -[ForUSUITests.ScreenTests testProfile] : XCTAssertTrue failed - "한마디" TextField 가 보이지 않는다
+Test Case '-[ForUSUITests.ScreenTests testProfile]' failed (21.877 seconds).
+Test Case '-[ForUSUITests.ScreenTests testScrollStartingOnBubble]' started.
+Test Case '-[ForUSUITests.ScreenTests testScrollStartingOnBubble]' passed (33.680 seconds).
+Test Case '-[ForUSUITests.ScreenTests testWritePlan]' started.
+/Users/runner/work/For-Us/For-Us/ios/UITests/ScreenTests.swift:143: error: -[ForUSUITests.ScreenTests testWritePlan] : XCTAssertTrue failed - "약속 이름" TextField 가 보이지 않는다
+Test Case '-[ForUSUITests.ScreenTests testWritePlan]' failed (25.647 seconds).
+** TEST EXECUTE FAILED **
