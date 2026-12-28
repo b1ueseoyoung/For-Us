@@ -67,6 +67,7 @@ final class SeasonTests: XCTestCase {
         }
         XCTAssertEqual(name(.autumn, [("응", 840), ("밥 맛있다", 100), ("여행 가고 싶다", 60)]), "벌써 떠난 둘", "먹는 얘기가 제일 많아도 유난한 것은 여행이다")
         XCTAssertEqual(name(.autumn, [("응", 640), ("밥 맛있다", 300), ("여행 가고 싶다", 60)]), "천고마비 클럽")
+        XCTAssertEqual(name(.spring, [("응", 960), ("산책 갈까?", 40)]), "봄볕 산책단", "산책은 운동 메이트로 세지 않는다"); XCTAssertEqual(name(.spring, [("응", 960), ("헬스 끝", 40)]), "운동 메이트")
         XCTAssertEqual(name(.summer, [("응", 400), ("ㅋㅋㅋ", 600)]), "웃음 버튼 한 쌍"); XCTAssertEqual(name(.autumn, [("응", 700), ("ㅋㅋㅋ", 250), ("한 판 더", 30)]), "한 판만 더 클럽")
     }
 }

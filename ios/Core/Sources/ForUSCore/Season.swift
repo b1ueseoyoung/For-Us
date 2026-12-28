@@ -160,14 +160,15 @@ public struct Recap: Sendable {
             let s = home == now ? score * 1.4 : score // 그 계절다운 별명을 조금 앞세운다
             if s > best { best = s; name = n; line = l }
         }
-        for (k, n) in ranked where k.label != Self.food || now != .autumn { run(k.persona.name, k.persona.line, extra(n, k.usual, of: lines), k.label == Self.longing ? .winter : nil) }
+        let strolls = texts.filter { $0.text.contains("산책") }.count // 산책을 자주 하는 것은 운동 메이트가 아니라 산책단이다
+        for (k, n) in ranked where k.label != Self.food || now != .autumn { run(k.persona.name, k.persona.line, extra(k.label == Self.sport ? max(0, n - strolls) : n, k.usual, of: lines), k.label == Self.longing ? .winter : nil) }
         if let food = ranked.first(where: { $0.kind.label == Self.food }) {
             let supper = texts.filter { food.kind.rx.test($0.text) && (cal.component(.hour, from: $0.talk.at) + 5) % 24 < 10 }.count // 저녁 7시부터 새벽 5시
             run("천고마비 클럽", "하늘은 높고 우리는 배부른 사이", extra(food.n, food.kind.usual, of: lines), .autumn, only: true)
             run("야식 원정대", "밤이 되면 입맛이 통하는 사이", extra(supper, food.kind.usual / 2, of: lines))
         }
         run("웃음 버튼 한 쌍", "말끝마다 ㅋ가 붙는 사이", extra(texts.filter { Self.giggles.test($0.text) }.count, 0.25, of: lines), .summer)
-        run("봄볕 산책단", "날이 풀리면 신발부터 신는 사이", extra(walks.count, 0.1, of: span), .spring, only: true)
+        run("봄볕 산책단", "날이 풀리면 신발부터 신는 사이", max(extra(walks.count, 0.1, of: span), extra(strolls, 0.008, of: lines)), .spring, only: true)
         run("아침 인사 당번", "눈뜨면 서로부터 찾는 사이", extra(early, 0.35, of: span), .spring, only: true)
         run("열대야 수다파", "자정이 지나야 진짜 얘기가 나오는 사이", extra(nights, 0.2, of: span), .summer, only: true)
         run("번개 답장 듀오", "읽자마자 답이 오는 사이", min(quick(gaps.mine), quick(gaps.yours)), .summer, only: true)
@@ -186,7 +187,7 @@ public struct Recap: Sendable {
     /// usual 은 보통 커플의 말 가운데 이 얘기의 비율로 어림한 값
     private struct Kind: Sendable { var label: String, rx: Rx, persona: Persona, usual: Double }
     private static func kind(_ label: String, _ rx: String, _ name: String, _ line: String, _ usual: Double) -> Kind { Kind(label: label, rx: Rx(rx), persona: Persona(name: name, line: line), usual: usual) }
-    private static let food = "먹는 얘기", longing = "보고 싶다는 말"
+    private static let food = "먹는 얘기", longing = "보고 싶다는 말", sport = "운동 얘기"
     // 리포트는 남에게 보일 수 있으므로 건강 얘기처럼 민감한 주제는 일부러 넣지 않았다
     private static let kinds = [
         kind(food, "밥|먹|맛집|배고|배불|커피|카페|우동|라면|치킨|피자|고기|김밥|떡볶이|초밥|짜장면|짬뽕|마라탕|파스타|붕어빵|디저트|점심은|저녁은|국물|안주|맥주", "맛집 탐사대", "다음에 뭐 먹을지가 제일 중요한 사이", 0.06),
@@ -197,7 +198,7 @@ public struct Recap: Sendable {
         kind("여행 얘기", "여행|비행기|숙소|호텔|제주|바다|기차", "벌써 떠난 둘", "마음은 이미 공항에 있는 사이", 0.008),
         kind("잠 얘기", "잠이|잠들|졸려|졸리|낮잠|늦잠|일어났|푹 자|잘 자", "새벽 보초병", "잘 자라고 하고 30분 더 얘기하는 사이", 0.03),
         kind("게임 얘기", "게임|한 판|롤 ", "한 판만 더 클럽", "마지막 판이 늘 마지막이 아닌 사이", 0.005),
-        kind("운동 얘기", "운동|헬스|러닝|산책|필라테스", "운동 메이트", "한다면 어쨌든 하는 사이", 0.007),
+        kind(sport, "운동|헬스|러닝|산책|필라테스", "운동 메이트", "한다면 어쨌든 하는 사이", 0.005),
         kind("쇼핑 얘기", "쇼핑|택배|샀어|살까|세일", "장바구니 공동체", "살까 말까를 같이 고민하는 사이", 0.008),
         kind("음악 얘기", "노래|음악|콘서트|플레이리스트", "이어폰 한 쪽씩", "노래 한 곡이면 하루가 통하는 사이", 0.004),
     ]
