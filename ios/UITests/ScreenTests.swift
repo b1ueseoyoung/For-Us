@@ -67,7 +67,7 @@ import XCTest
     func testPhoto() {
         open("chat"); see(field); app.buttons["사진 보내기"].tap()
         let photos = app.images.matching(identifier: "PXGGridLayout-Info")
-        XCTAssertTrue(photos.firstMatch.waitForExistence(timeout: 20)); pause(3); shot("18-picker")
+        let came = photos.firstMatch.waitForExistence(timeout: 90); pause(3); shot("18-picker"); XCTAssertTrue(came, "사진 고르는 창이 채워지지 않는다") // 창 안은 아이폰이 채운다
         // iOS 가 따로 그리는 화면이라 자리로 누른다. 처음 누른 것이 닿지 않을 때가 있어서 닫힐 때까지 다시 누른다
         for i in 0..<4 where photos.firstMatch.exists {
             let f = photos.element(boundBy: i).frame
