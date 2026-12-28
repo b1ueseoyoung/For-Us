@@ -138,6 +138,13 @@ import XCTest
         app.buttons["기억함"].tap(); button("성수역 산책", "오후").tap(); see(app.buttons["캘린더에 추가"]); pause(0.5); app.buttons["캘린더에 추가"].tap(); pause(4); shot("37-calendar-add")
     }
 
+    func testWritePlan() {
+        open("chat"); see(field); app.buttons["기억함"].tap(); see(app.buttons["약속 적기"]); app.buttons["약속 적기"].tap()
+        let name = app.textFields["약속 이름"]; see(name); XCTAssertFalse(app.buttons["적기"].isEnabled); pause(0.5); shot("40-plan-new")
+        name.tap(); name.typeText("영화 보기\n"); app.switches["시간 정하기"].firstMatch.tap(); see(app.staticTexts["몇 시"]); pause(0.5); shot("41-plan-new-time")
+        app.buttons["적기"].tap(); see(app.buttons["캘린더에 추가"]); see(button("영화 보기", "오후 12:00")); pause(0.5); shot("42-plan-added")
+    }
+
     func testDarkPages() {
         open("chat", "-dark"); see(field); app.buttons["내 프로필"].tap(); see(app.textFields["이름"]); pause(0.6); shot("38-dark-me"); back()
         app.buttons["기억함"].tap(); button("메모장").tap(); button("민호 메모", "고치기").tap(); see(app.textViews.firstMatch); pause(0.6); shot("39-dark-memo")

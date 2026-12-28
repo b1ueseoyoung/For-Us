@@ -6,7 +6,7 @@ struct MemoryView: View {
     @Environment(Store.self) private var store
     @Environment(\.tone) private var tone
     @Binding var place: HomeView.Place
-    var open: (Page) -> Void, detail: (UUID) -> Void
+    var open: (Page) -> Void, detail: (UUID) -> Void, added: (UUID) -> Void
 
     var body: some View {
         ScrollView {
@@ -17,7 +17,7 @@ struct MemoryView: View {
                 }
                 .padding(.top, 6).padding(.bottom, 22)
                 switch place {
-                case .calendar: MonthView(show: detail)
+                case .calendar: MonthView(show: detail, added: added)
                 case .notes: VStack(spacing: 16) { ForEach([false, true], id: \.self) { me in PadView(aboutMe: me) { open(.memo(aboutMe: me)) } } }
                 }
             }
@@ -44,8 +44,9 @@ private struct MonthView: View {
     @Environment(\.tone) private var tone
     @State private var month = Date.now
     @State private var day = Calendar.current.startOfDay(for: .now)
+    @State private var adding = false
     private let cal = Calendar.current
-    var show: (UUID) -> Void
+    var show: (UUID) -> Void, added: (UUID) -> Void
 
     var body: some View {
         let grid = Dates.month(of: month, start: store.pair.start, births: store.births)
@@ -68,9 +69,15 @@ private struct MonthView: View {
             let coming = plans.filter { $0.day! >= cal.startOfDay(for: .now) && !cal.isDate($0.day!, inSameDayAs: day) }
             if !coming.isEmpty { Text("다가오는 약속").type(20, .extrabold, -0.045).padding(.top, 30).padding(.bottom, 10); group(coming) }
             if plans.isEmpty {
-                Text("채팅에서 “토요일 7시에 볼까?” 같은 말을 꾹 누르고 ‘기억하기’를 누르면 달력에 들어와요.").type(15).lineSpacing(5).foregroundStyle(Color.sub)
+                Text("채팅에서 “토요일 7시에 볼까?” 같은 말을 꾹 누르고 ‘기억하기’를 누르면 달력에 들어와요. 날짜를 고르고 ‘약속 적기’로 바로 적어도 돼요.").type(15).lineSpacing(5).foregroundStyle(Color.sub)
                     .multilineTextAlignment(.center).frame(maxWidth: .infinity).padding(.horizontal, 14).padding(.vertical, 40)
             }
+        }
+        .sheet(isPresented: $adding) {
+            PlanForm(title: "약속 적기", note: "\(store.partner) 달력에도 함께 보여요.", ok: "적기", when: When(at: day, hasTime: false)) { name, when, place in
+                let x = store.plan(name, when: when, place: place)
+                month = when.at; day = cal.startOfDay(for: when.at); adding = false; added(x.id)
+            } cancel: { adding = false }.sheetStyle()
         }
     }
     private var plans: [Memory] { store.memories.filter { $0.day != nil }.sorted { $0.day! < $1.day! } }
@@ -108,10 +115,12 @@ private struct MonthView: View {
     }
     @ViewBuilder private func detail(_ d: Dates.Day, _ shots: [Message]) -> some View {
         let marks = d.marks.filter { $0 != "\(d.together)일" }
-        VStack(alignment: .leading, spacing: 2) {
+        HStack(alignment: .top) { VStack(alignment: .leading, spacing: 2) {
             Text(Say.day(d.date)).type(20, .extrabold, -0.045)
             Text(([cal.isDateInToday(d.date) ? "오늘" : nil, d.together > 0 ? "\(d.together)일째" : nil] + marks).compactMap { $0 }.joined(separator: ", ")).type(14, .semibold).foregroundStyle(Color.sub).monospacedDigit()
         }
+        Spacer(minLength: 12)
+        Button { adding = true } label: { Text("약속 적기").type(14.5, .bold).padding(.horizontal, 14).frame(height: 36).background(Color.field, in: Capsule()).padding(.vertical, 4).contentShape(Rectangle()) }.buttonStyle(Press()) }
         .padding(.top, 20).padding(.horizontal, 2)
         let here = plans.filter { cal.isDate($0.day!, inSameDayAs: d.date) }
         if !here.isEmpty { group(here).padding(.top, 10) }

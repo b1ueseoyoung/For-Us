@@ -17,13 +17,18 @@ struct DetailView: View {
     @State var x: Shown
     var act: (Act) -> Void
     @State private var editing = false
-    @State private var name = ""
-    @State private var place = ""
-    @State private var day = Date.now
-    @State private var timed = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) { if editing { form } else { card } }.sheetStyle()
+        VStack(alignment: .leading, spacing: 0) {
+            if editing, let when = x.when {
+                PlanForm(title: "약속 고치기", note: "\(store.partner) 달력도 함께 바뀌어요.", ok: "저장", was: x.name, name: x.name, place: x.place ?? "", when: when) { name, when, place in
+                    store.change(x.id, name: name, when: when, place: place)
+                    if let now = store.memory(x.id) { x = Shown(now) }
+                    editing = false
+                } cancel: { editing = false }
+            } else { card }
+        }
+        .sheetStyle()
     }
 
     @ViewBuilder private var card: some View {
@@ -51,7 +56,7 @@ struct DetailView: View {
         Panel {
             if let said { row("bubble.left", "대화에서 보기") { act(.jump(said.id)) }; Rule() }
             if let when = x.when {
-                row("pencil", "고치기") { name = x.name; place = x.place ?? ""; day = when.at; timed = when.hasTime; editing = true }; Rule()
+                row("pencil", "고치기") { editing = true }; Rule()
                 if Say.left(when.at) >= 0 { row("calendar.badge.plus", "캘린더에 추가") { act(.calendar(x)) }; Rule() }
             }
             row("trash", x.when == nil ? "지우기" : "두 사람 달력에서 지우기") { act(.forget(x.id)) }
@@ -71,34 +76,53 @@ struct DetailView: View {
         .buttonStyle(.plain)
     }
 
-    @ViewBuilder private var form: some View {
-        let korean = Locale(identifier: "ko_KR")
-        Text("약속 고치기").type(23, .extrabold, -0.05).padding(.horizontal, 4).padding(.bottom, 14)
-        Panel {
-            Row(title: "이름") { RowField(title: "약속 이름", hint: x.name, most: 30, text: $name) }
-            Rule()
-            Row(title: "장소") { RowField(title: "장소", hint: "적어 두기", most: 30, text: $place) }
-            Rule()
-            Row(title: "날짜") { DatePicker("날짜", selection: $day, displayedComponents: .date).labelsHidden().environment(\.locale, korean) }
-            Rule()
-            Row(title: "시간 정하기") { Toggle("시간 정하기", isOn: $timed).labelsHidden().tint(tone.oursDeep) }
-            if timed { Rule(); Row(title: "몇 시") { DatePicker("시간", selection: $day, displayedComponents: .hourAndMinute).labelsHidden().environment(\.locale, korean) } }
-        }
-        .onChange(of: timed) { if timed && day == Calendar.current.startOfDay(for: day) { day.addTimeInterval(12 * 3600) } } // 시간이 없던 약속은 정오부터 고른다
-        Text("\(store.partner) 달력도 함께 바뀌어요.").type(14).foregroundStyle(Color.sub).padding(.horizontal, 4).padding(.top, 12).padding(.bottom, 18)
-        WideButton(title: "저장", fill: .ink, text: .canvas) {
-            let s = name.trimmingCharacters(in: .whitespacesAndNewlines), p = place.trimmingCharacters(in: .whitespacesAndNewlines)
-            store.change(x.id, name: s.isEmpty ? x.name : s, when: When(at: timed ? day : Calendar.current.startOfDay(for: day), hasTime: timed), place: p.isEmpty ? nil : p)
-            if let now = store.memory(x.id) { x = Shown(now) }
-            editing = false
-        }
-        WideButton(title: "취소") { editing = false }.padding(.top, 8)
-    }
     private var photos: [Message] {
         guard let at = x.when?.at else { return [] }
         let start = Calendar.current.startOfDay(for: at)
         return Array(store.photos(from: start, to: Calendar.current.date(byAdding: .day, value: 1, to: start)!).prefix(3))
     }
+}
+
+/// 약속을 적거나 고치는 양식
+struct PlanForm: View {
+    @Environment(\.tone) private var tone
+    /// was 는 고치기 전의 이름이다. 이름을 비워 두면 그대로 쓰고, 새 약속이면 이름을 적어야 넣을 수 있다
+    var title: String, note: String, ok: String, was: String?
+    @State private var name: String
+    @State private var place: String
+    @State private var day: Date
+    @State private var timed: Bool
+    var save: (String, When, String?) -> Void, cancel: () -> Void
+
+    init(title: String, note: String, ok: String, was: String? = nil, name: String = "", place: String = "", when: When, save: @escaping (String, When, String?) -> Void, cancel: @escaping () -> Void) {
+        self.title = title; self.note = note; self.ok = ok; self.was = was; self.save = save; self.cancel = cancel
+        _name = State(initialValue: name); _place = State(initialValue: place); _day = State(initialValue: when.at); _timed = State(initialValue: when.hasTime)
+    }
+
+    var body: some View {
+        let korean = Locale(identifier: "ko_KR"), named = clean(name) ?? was
+        VStack(alignment: .leading, spacing: 0) {
+            Text(title).type(23, .extrabold, -0.05).padding(.horizontal, 4).padding(.bottom, 14)
+            Panel {
+                Row(title: "이름") { RowField(title: "약속 이름", hint: was ?? "영화 보기", most: 30, text: $name) }
+                Rule()
+                Row(title: "장소") { RowField(title: "장소", hint: "적어 두기", most: 30, text: $place) }
+                Rule()
+                Row(title: "날짜") { DatePicker("날짜", selection: $day, displayedComponents: .date).labelsHidden().environment(\.locale, korean) }
+                Rule()
+                Row(title: "시간 정하기") { Toggle("시간 정하기", isOn: $timed).labelsHidden().tint(tone.oursDeep) }
+                if timed { Rule(); Row(title: "몇 시") { DatePicker("시간", selection: $day, displayedComponents: .hourAndMinute).labelsHidden().environment(\.locale, korean) } }
+            }
+            .onChange(of: timed) { if timed && day == Calendar.current.startOfDay(for: day) { day.addTimeInterval(12 * 3600) } } // 시간이 없던 약속은 정오부터 고른다
+            Text(note).type(14).foregroundStyle(Color.sub).padding(.horizontal, 4).padding(.top, 12).padding(.bottom, 18)
+            WideButton(title: ok, fill: .ink, text: .canvas) {
+                if let named { save(named, When(at: timed ? day : Calendar.current.startOfDay(for: day), hasTime: timed), clean(place)) }
+            }
+            .disabled(named == nil).opacity(named == nil ? 0.35 : 1)
+            WideButton(title: "취소", action: cancel).padding(.top, 8)
+        }
+    }
+    private func clean(_ s: String) -> String? { let t = s.trimmingCharacters(in: .whitespacesAndNewlines); return t.isEmpty ? nil : t }
 }
 
 /// 아이폰의 캘린더에 넣는 화면. 시스템이 그리므로 캘린더를 볼 권한은 묻지 않는다

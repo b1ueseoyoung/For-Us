@@ -77,6 +77,9 @@ public enum Remember {
 
     private static let place = Rx(#"(성수|연남|한남|망원|을지로|여의도|서울숲|석촌호수|덕수궁|경복궁|강릉|부산|제주|속초|경주|여수|홍대|이태원|[가-힣]{1,5}역(?=\s|에|앞|$))"#)
 
+    /// 말에 나온 곳 이름
+    static func spot(_ text: String) -> String? { place.first(text)?[1] }
+
     public struct Item: Equatable, Sendable {
         public var kind: Kind
         /// 메모장의 제목. 약속이면 없다
@@ -88,7 +91,7 @@ public enum Remember {
     }
     public static func item(_ text: String, at base: Date, calendar: Calendar = .current) -> Item {
         func short(_ s: String) -> String { s.count > 60 ? s.prefix(59) + "…" : s }
-        let kind = detect(text, at: base, calendar: calendar) ?? .taste, spot = place.first(text)?[1]
+        let kind = detect(text, at: base, calendar: calendar) ?? .taste, spot = spot(text)
         if kind == .plan {
             return Item(kind: .plan, list: nil, title: short(text), aboutListener: false, when: Dates.read(text, from: base, calendar: calendar), place: spot)
         }

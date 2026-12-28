@@ -69,6 +69,11 @@ import XCTest
         XCTAssertEqual(plans.a?.mine, true, "고쳐도 누가 넣었는지는 그대로"); XCTAssertEqual(plans.b?.mine, false); XCTAssertEqual(a.memories.count, 1)
     }
 
+    func testPlanWrittenByHandIsShared() async {
+        let x = b.plan("영화 보기", when: when(2), place: nil); await settle()
+        XCTAssertEqual(plans.a?.id, x.id); XCTAssertEqual(plans.a?.name, "영화 보기"); XCTAssertEqual(plans.a?.when, x.when); XCTAssertEqual(plans.a?.mine, false); XCTAssertNil(plans.a?.from)
+    }
+
     func testDeletedPlanComesBackOnBothPhones() async {
         await plan(); let undo = b.forget(plans.b!); XCTAssertNil(plans.b)
         undo(); await settle() // 지운 것과 되돌린 것이 한꺼번에 도착한다

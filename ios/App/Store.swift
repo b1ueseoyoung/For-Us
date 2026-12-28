@@ -60,8 +60,9 @@ import SwiftUI
 
 /// 메모장의 제목 하나와 그 아래 줄들. 화면은 저장된 것 대신 이 값을 들고 고친다
 struct Topic: Identifiable, Equatable {
-    struct Line: Identifiable, Equatable { var id = UUID(), text = "", from: UUID? }
-    var id = UUID(), name: String, lines: [Line]
+    struct Line: Identifiable, Equatable { var id = UUID(); var text = ""; var from: UUID? }
+    var id = UUID()
+    var name: String, lines: [Line]
 }
 
 /// 아직 서버에 넘기지 못한 봉투. 앱이 꺼지거나 연결이 끊겨도 남는다
@@ -185,6 +186,12 @@ struct Topic: Identifiable, Equatable {
         context.insert(x)
         share(x)
         commit()
+        return x
+    }
+    /// 대화 없이 달력에 바로 적는다
+    @discardableResult func plan(_ name: String, when: When, place: String?) -> Memory {
+        let x = insert(Memory(mine: true, from: nil, title: name, when: when, place: place)); x.label = name
+        share(x); commit()
         return x
     }
     /// 지우고, 되돌리는 방법을 돌려준다

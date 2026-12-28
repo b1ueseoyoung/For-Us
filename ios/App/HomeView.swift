@@ -46,6 +46,10 @@ struct HomeView: View {
         }
     }
     private func detail(_ id: UUID) { toast = nil; shown = store.memory(id).map(Shown.init) }
+    private func added(_ id: UUID) {
+        guard let x = store.memory(id).map(Shown.init), let at = x.when?.at else { return }
+        show("두 사람 달력에 넣었어요", Say.left(at) < 0 ? nil : .init(title: "캘린더에 추가") { toast = nil; event = x })
+    }
     private func act(_ a: DetailView.Act) {
         switch a {
         case .jump(let id):
@@ -66,7 +70,7 @@ struct HomeView: View {
                     HeadView(tab: tab, news: news, spots: spots, open: { toast = nil; path.append($0) }) { go($0) }
                     switch tab {
                     case .chat: ChatView(draft: $draft, jump: $jump, covered: !path.isEmpty, spots: spots, hidden: hidden, flying: flight?.id, shining: shining, send: send, landed: landed, lift: lift, remember: remember)
-                    case .memory: MemoryView(place: $place, open: { toast = nil; path.append($0) }, detail: detail)
+                    case .memory: MemoryView(place: $place, open: { toast = nil; path.append($0) }, detail: detail, added: added)
                     }
                 }
                 .blur(radius: dim ? 20 : 0)
