@@ -152,17 +152,13 @@ extension Slide {
             e.rise(g, e.best, X - 4, e.bottom - 76, g.fit(e.best, IN, 150), .white, on(t, at, 900)); e.rise(g, e.bestNote, X, e.bottom, 46, .white, on(t, at + 250, 700), .semibold)
         }
     }
-    /// 아주 작게 줄였다가 늘려서 흐리게 만들고 김을 얹는다
+    /// 흐리게 만들고 김을 얹는다
     private static func fogged(_ im: UIImage, _ H: Double) -> UIImage {
         let f = UIGraphicsImageRendererFormat(); f.scale = 1; f.opaque = true
-        func draw(_ size: CGSize, _ i: UIImage, _ mist: Bool) -> UIImage {
-            UIGraphicsImageRenderer(size: size, format: f).image { r in
-                let k = max(size.width / i.size.width, size.height / i.size.height), w = i.size.width * k, h = i.size.height * k
-                r.cgContext.interpolationQuality = .high; i.draw(in: box((size.width - w) / 2, (size.height - h) / 2, w, h))
-                if mist { UIColor(red: 0.89, green: 0.91, blue: 0.94, alpha: 0.44).setFill(); r.fill(CGRect(origin: .zero, size: size), blendMode: .normal) }
-            }
+        let far = im.soft(H / W), all = CGRect(origin: .zero, size: far.size)
+        return UIGraphicsImageRenderer(size: far.size, format: f).image { r in
+            far.draw(in: all); UIColor(red: 0.89, green: 0.91, blue: 0.94, alpha: 0.44).setFill(); r.fill(all, blendMode: .normal)
         }
-        return draw(CGSize(width: 270, height: (270 * H / W).rounded()), draw(CGSize(width: 36, height: 78), im, false), true)
     }
 
     private static func nickname(_ d: Recap, _ e: Stage) -> Slide {

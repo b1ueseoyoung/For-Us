@@ -1,3 +1,4 @@
+import CoreImage
 import ForUSCore
 import SwiftUI
 
@@ -203,15 +204,13 @@ enum Texture {
 }
 
 extension UIImage {
-    /// 아주 작게 줄였다가 늘려서 흐리게 만든다
+    private static let lens = CIContext()
+    /// 화면 비율에 맞춰 잘라 흐리게 만든다
     func soft(_ tall: Double) -> UIImage {
         let f = UIGraphicsImageRendererFormat(); f.scale = 1; f.opaque = true
-        func draw(_ w: Double, _ i: UIImage) -> UIImage {
-            let h = (w * tall).rounded(), k = max(w / Double(i.size.width), h / Double(i.size.height)), iw = Double(i.size.width) * k, ih = Double(i.size.height) * k
-            return UIGraphicsImageRenderer(size: CGSize(width: w, height: h), format: f).image { r in
-                r.cgContext.interpolationQuality = .high; i.draw(in: box((w - iw) / 2, (h - ih) / 2, iw, ih))
-            }
-        }
-        return draw(270, draw(90, draw(36, self)))
+        let w = 270.0, h = (w * tall).rounded(), k = max(w / Double(size.width), h / Double(size.height)), iw = Double(size.width) * k, ih = Double(size.height) * k
+        let small = UIGraphicsImageRenderer(size: CGSize(width: w, height: h), format: f).image { _ in draw(in: box((w - iw) / 2, (h - ih) / 2, iw, ih)) }
+        guard let sharp = CIImage(image: small), let out = Self.lens.createCGImage(sharp.clampedToExtent().applyingGaussianBlur(sigma: 11), from: sharp.extent) else { return small }
+        return UIImage(cgImage: out)
     }
 }

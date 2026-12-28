@@ -135,7 +135,10 @@ import XCTest
         app.buttons["고치기"].tap(); let name = app.textFields["약속 이름"]; see(name); pause(0.5); shot("35-plan-edit")
         name.coordinate(withNormalizedOffset: CGVector(dx: 0.98, dy: 0.5)).tap(); name.typeText(" 산책\n"); app.buttons["저장"].tap(); see(app.buttons["대화에서 보기"]); see(text("성수역 산책")); pause(0.4)
         app.buttons["대화에서 보기"].tap(); see(field); pause(1.2); shot("36-jumped"); XCTAssertTrue(text("토요일 7시에 성수역에서 볼까?").isHittable)
-        app.buttons["기억함"].tap(); button("성수역 산책", "오후").tap(); see(app.buttons["캘린더에 추가"]); pause(0.5); app.buttons["캘린더에 추가"].tap(); pause(4); shot("37-calendar-add")
+        app.buttons["기억함"].tap(); button("성수역 산책", "오후").tap(); see(app.buttons["캘린더에 추가"]); pause(0.5); app.buttons["캘린더에 추가"].tap()
+        // 시스템이 따로 띄우는 화면이라 늦게 나온다
+        let there = app.descendants(matching: .any).matching(NSPredicate(format: "value CONTAINS %@ OR label CONTAINS %@", "성수역 산책", "New Event")).firstMatch.waitForExistence(timeout: 30)
+        pause(1); shot("37-calendar-add"); XCTAssertTrue(there, "캘린더 화면이 비어 있다")
     }
 
     func testWritePlan() {
