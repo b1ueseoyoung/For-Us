@@ -40,7 +40,7 @@ jobs:
     strategy: { fail-fast: false, matrix: { os: [macos-26, macos-26-intel], part: [1, 2] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
-    env: { SECOND: "testReport testKeyboardStays testMemo testDark testDarkPages testWritePlan" }
+    env: { SECOND: "testReport testKeyboardStays testMemo testDark testDarkPages testWritePlan testPressRightAfterLaunch" }
     steps:
       - uses: actions/checkout@v7
       - name: 준비

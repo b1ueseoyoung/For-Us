@@ -105,6 +105,16 @@ import XCTest
         app.buttons["기억하기"].tap(); see(app.buttons["보기"]); app.buttons["기억함"].tap(); pause(0.6); shot("17-dark-memory")
     }
 
+    /// 앱을 켜자마자 꾹 눌러도 메뉴가 열려야 한다. 네 번 새로 켜서 본다
+    func testPressRightAfterLaunch() {
+        let came = (1...4).map { n in
+            open("chat"); let bubble = text("토요일 7시에 성수역에서 볼까?"); see(bubble); bubble.press(forDuration: 0.7)
+            let ok = app.buttons["복사"].waitForExistence(timeout: 5); if !ok { shot("98-launch-missed-\(n)") }
+            app.terminate(); return ok
+        }
+        XCTAssertEqual(came, [true, true, true, true], "켜자마자 누른 것을 놓친다")
+    }
+
     private func button(_ parts: String...) -> XCUIElement { app.buttons.matching(NSCompoundPredicate(andPredicateWithSubpredicates: parts.map { NSPredicate(format: "label CONTAINS %@", $0) })).firstMatch }
     private func back() { app.navigationBars.buttons.firstMatch.tap(); pause(0.7) }
 
