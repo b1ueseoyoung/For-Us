@@ -41,17 +41,21 @@ import XCTest
 
     private var focused: Bool { field.value(forKey: "hasKeyboardFocus") as? Bool ?? false }
 
-    /// 보낸 뒤 키보드가 가끔 내려간 적이 있다. 여러 번 보내 보고, 내려가면 입력창이 선택을 잃었는지도 남긴다
+    /// 보낸 뒤 키보드가 가끔 내려간 적이 있다. 여러 번 보내 보고, 어긋나면 입력창이 선택을 잃었는지와 든 글자도 남긴다
     func testKeyboardStays() {
-        var drops: [String] = []
+        var odd: [String] = []
         for round in 1...4 {
             open("chat"); see(field); field.tap(); pause(0.6)
             for n in 1...3 {
-                field.typeText("\(n)번째"); app.buttons["보내기"].tap(); pause(2.5)
-                if !app.keyboards.firstMatch.exists { drops.append("\(round)-\(n) 선택 \(focused)"); shot("20-keyboard-\(round)-\(n)"); field.tap(); pause(0.6) }
+                field.typeText("\(n)번째")
+                let button = app.buttons["보내기"], came = button.waitForExistence(timeout: 10)
+                if came { button.tap(); pause(2.5) }
+                if came && app.keyboards.firstMatch.exists { continue }
+                odd.append("\(round)-\(n) \(came ? "키보드 내려감" : "단추 없음"), 선택 \(focused), 든 글자 '\(field.value as? String ?? "")'")
+                shot("20-odd-\(round)-\(n)"); field.tap(); pause(0.6)
             }
         }
-        XCTAssertTrue(drops.isEmpty, "12번 중 \(drops.count)번 키보드가 내려갔다: \(drops)")
+        XCTAssertTrue(odd.isEmpty, "12번 중 \(odd.count)번 어긋났다: \(odd)")
     }
 
     func testPhoto() {
