@@ -27,7 +27,7 @@ struct HomeView: View {
                 VStack(spacing: 0) {
                     HeadView(tab: tab, news: news, spots: spots) { go($0) }
                     switch tab {
-                    case .chat: ChatView(draft: $draft, spots: spots, hidden: hidden, shining: shining, send: send, landed: landed, lift: lift, remember: remember)
+                    case .chat: ChatView(draft: $draft, spots: spots, hidden: hidden, flying: flight?.id, shining: shining, send: send, landed: landed, lift: lift, remember: remember)
                     case .memory: MemoryView(place: $place)
                     }
                 }
@@ -208,7 +208,7 @@ private struct FocusView: View {
     private func item(_ title: String, _ icon: String?, _ a: Focus.Action) -> some View {
         Button { close(a) } label: {
             HStack(spacing: 12) {
-                if let icon { Image(systemName: icon).font(.system(size: 17, weight: .medium)).frame(width: 21) } else { Text("✦").font(.system(size: 19)).foregroundStyle(tone.oursDeep).frame(width: 21) }
+                if let icon { Image(systemName: icon).font(.system(size: 17, weight: .medium)).frame(width: 21) } else { Text("✦").font(.system(size: 19)).foregroundStyle(tone.oursDeep).frame(width: 21).accessibilityHidden(true) }
                 Text(title).type(16.5, icon == nil ? .extrabold : .semibold)
                 Spacer(minLength: 0)
             }

@@ -6,7 +6,7 @@ struct ChatView: View {
     @Environment(Store.self) private var store
     @Environment(\.tone) private var tone
     @Binding var draft: String
-    var spots: Spots, hidden: UUID?, shining: UUID?
+    var spots: Spots, hidden: UUID?, flying: UUID?, shining: UUID?
     var send: (String) -> Void, landed: (UUID, CGRect) -> Void, lift: (Message) -> Void, remember: (Message) -> Void
     @State private var picked: PhotosPickerItem?
     @State private var badPhoto = false
@@ -39,7 +39,7 @@ struct ChatView: View {
                     ForEach(Array(all.enumerated()), id: \.element.id) { i, m in
                         let older = i + 1 < all.count ? all[i + 1] : nil, newer = i > 0 ? all[i - 1] : nil
                         MessageRow(message: m, look: Look(m, older, newer), saved: store.memory(of: m) != nil, hint: m.id == hint ? Remember.detect(m.text ?? "", at: m.at) : nil,
-                                   receipt: m.id == lastMine, hidden: m.id == hidden, shining: m.id == shining, spots: spots, landed: landed, lift: lift, remember: remember)
+                                   receipt: m.id == lastMine, hidden: m.id == hidden, flying: m.id == flying, shining: m.id == shining, spots: spots, landed: landed, lift: lift, remember: remember)
                             .scaleEffect(y: -1).transition(.identity)
                             .onAppear { if i == all.count - 1 && store.hasOlder { store.older() } }
                     }
@@ -118,7 +118,7 @@ struct Look: Equatable {
 private struct MessageRow: View {
     @Environment(Store.self) private var store
     @Environment(\.tone) private var tone
-    var message: Message, look: Look, saved: Bool, hint: Remember.Kind?, receipt: Bool, hidden: Bool, shining: Bool, spots: Spots
+    var message: Message, look: Look, saved: Bool, hint: Remember.Kind?, receipt: Bool, hidden: Bool, flying: Bool, shining: Bool, spots: Spots
     var landed: (UUID, CGRect) -> Void, lift: (Message) -> Void, remember: (Message) -> Void
     @State private var pressed = false
 
@@ -143,7 +143,7 @@ private struct MessageRow: View {
             .padding(.bottom, reacted ? 22 : 0)
             if let hint {
                 Button { remember(m) } label: {
-                    HStack(spacing: 6) { Text("✦").foregroundStyle(tone.oursDeep); Text(hint == .plan ? "약속으로 기억하기" : "메모장에 적기") }
+                    HStack(spacing: 6) { Text("✦").foregroundStyle(tone.oursDeep).accessibilityHidden(true); Text(hint == .plan ? "약속으로 기억하기" : "메모장에 적기") }
                         .type(14.5, .semibold).padding(.leading, 12).padding(.trailing, 15).frame(height: 38)
                         .overlay { Capsule().strokeBorder(tone.ours, lineWidth: 1.5) }.contentShape(Capsule())
                 }
@@ -154,7 +154,7 @@ private struct MessageRow: View {
                     if m.stage == .read { Avatar(name: store.partner, color: tone.yours, size: 18) }
                     Text(text)
                 }
-                .type(12, .semibold).foregroundStyle(Color.sub).padding(.top, 7).padding(.horizontal, 1).opacity(hidden ? 0 : 1)
+                .type(12, .semibold).foregroundStyle(Color.sub).padding(.top, 7).padding(.horizontal, 1).opacity(flying ? 0 : 1)
             }
         }
         .frame(maxWidth: .infinity, alignment: mine ? .trailing : .leading)
@@ -184,7 +184,7 @@ private struct MessageRow: View {
                 if saved { Text("✦").font(.system(size: 13)).foregroundStyle(message.photo == nil ? tone.oursDeep : .white) }
                 if look.last { Text(Say.clock(message.at)).type(11.5).monospacedDigit() }
             }
-            .foregroundStyle(message.photo == nil ? Color.sub : .white).fixedSize().padding(.bottom, 5).opacity(hidden ? 0 : 1).accessibilityHidden(true)
+            .foregroundStyle(message.photo == nil ? Color.sub : .white).fixedSize().padding(.bottom, 5).opacity(flying ? 0 : 1).accessibilityHidden(true)
         }
     }
     private var reactions: some View {
