@@ -46,6 +46,7 @@ struct RowField: View {
     @Binding var text: String
     var body: some View {
         TextField(title, text: $text, prompt: Text(hint).foregroundStyle(Color.sub)).multilineTextAlignment(.trailing).submitLabel(.done).autocorrectionDisabled().frame(minHeight: 40)
+            .accessibilityLabel(title) // 안내 글이 따로 있으면 제목을 읽어 주지 않는다
             .onChange(of: text) { if text.count > most { text = String(text.prefix(most)) } }
     }
 }
