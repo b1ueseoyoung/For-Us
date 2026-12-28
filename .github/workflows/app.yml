@@ -15,9 +15,9 @@ jobs:
       - uses: supabase/setup-cli@v3
         with: { version: latest }
       - run: mkdir -p "$RUNNER_TEMP/out"
-      - name: 서버 켜기
+      - name: 서버 켜기 # 켜질 때 나오는 열쇠는 기록에 남기지 않는다
         working-directory: server
-        run: set -o pipefail; supabase start -x studio,imgproxy,storage-api,edge-runtime,logflare,vector,mailpit,realtime,postgres-meta,supavisor 2>&1 | tail -40 | tee "$RUNNER_TEMP/out/start.log"
+        run: set -o pipefail; supabase start -x studio,imgproxy,storage-api,edge-runtime,logflare,vector,mailpit,realtime,postgres-meta,supavisor 2>&1 | grep -viE "secret|key|token|eyJ" | tail -30 | tee "$RUNNER_TEMP/out/start.log"
       - name: 서버 규칙 검사
         working-directory: server
         run: set -o pipefail; supabase test db 2>&1 | tee "$RUNNER_TEMP/out/db.log"
@@ -29,37 +29,51 @@ jobs:
           cd ios/Core && FORUS_URL="$API_URL" FORUS_KEY="$ANON_KEY" swift test 2>&1 | tee "$RUNNER_TEMP/out/core.log"
       - name: 결과 남기기
         if: always()
-        run: sh ios/ci/publish.sh server "$RUNNER_TEMP/out"
+        run: |
+          grep -hE "error:|not ok" "$RUNNER_TEMP"/out/*.log | sort -u | head -8 | sed 's/^/::error::/' || true
+          sh ios/ci/publish.sh server "$RUNNER_TEMP/out"
 
+  # screens: 검사와 화면 찍기, motion: 다섯 배 느리게 돌린 모션 녹화
   ios:
     runs-on: macos-26
-    timeout-minutes: 40
-    env: { DEVICE: "platform=iOS Simulator,name=iPhone 17,OS=26.5" }
+    timeout-minutes: 30
+    strategy: { fail-fast: false, matrix: { part: [screens, motion] } }
     steps:
       - uses: actions/checkout@v7
-      - run: mkdir -p "$RUNNER_TEMP/out/shots" "$RUNNER_TEMP/out/motion" && brew install --quiet xcodegen && sh ios/setup.sh
+      - name: 준비
+        run: |
+          mkdir -p "$RUNNER_TEMP/out/shots"
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;print([d['udid'] for k,v in json.load(sys.stdin)['devices'].items() if k.endswith('iOS-26-5') for d in v if d['name']=='iPhone 17'][0])")
+          echo "UDID=$UDID" >> "$GITHUB_ENV"; xcrun simctl boot "$UDID"
+          brew install --quiet xcodegen && sh ios/setup.sh
       - name: 빌드
         working-directory: ios
         run: |
           set -o pipefail
-          xcodebuild build-for-testing -project ForUS.xcodeproj -scheme ForUS -destination "$DEVICE" -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error:|warning:|\*\* " | sort -u | tee "$RUNNER_TEMP/out/build.log"
+          xcodebuild build-for-testing -project ForUS.xcodeproj -scheme ForUS -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error:|warning:|\*\* " | grep -v appintents | sort -u | tee "$RUNNER_TEMP/out/build.log"
+          xcrun simctl bootstatus "$UDID" >/dev/null
       - name: 검사와 화면 찍기
+        if: matrix.part == 'screens'
         working-directory: ios
         run: |
           set -o pipefail
-          xcodebuild test-without-building -project ForUS.xcodeproj -scheme ForUS -destination "$DEVICE" -derivedDataPath "$RUNNER_TEMP/dd" -resultBundlePath "$RUNNER_TEMP/test.xcresult" -parallel-testing-enabled NO -skip-testing:ForUSUITests/ScreenTests/testMotion 2>&1 | grep -E "error:|Test Case|Executed|\*\* " | tee "$RUNNER_TEMP/out/test.log"
+          xcodebuild test-without-building -project ForUS.xcodeproj -scheme ForUS -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" -resultBundlePath "$RUNNER_TEMP/test.xcresult" -parallel-testing-enabled NO -skip-testing:ForUSUITests/ScreenTests/testMotion 2>&1 | grep -E "error:|Test Case|\*\* " | tee "$RUNNER_TEMP/out/test.log"
       - name: 모션 녹화
-        if: always()
+        if: matrix.part == 'motion'
         working-directory: ios
         run: |
-          UDID=$(xcrun simctl list devices booted -j | python3 -c "import json,sys;print([d['udid'] for v in json.load(sys.stdin)['devices'].values() for d in v][0])")
           xcrun simctl io "$UDID" recordVideo --codec h264 --force "$RUNNER_TEMP/motion.mp4" & REC=$!
-          xcodebuild test-without-building -project ForUS.xcodeproj -scheme ForUS -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" -parallel-testing-enabled NO -only-testing:ForUSUITests/ScreenTests/testMotion 2>&1 | grep -E "error:|Test Case|\*\* " | tee "$RUNNER_TEMP/out/motion.log"
+          xcodebuild test-without-building -project ForUS.xcodeproj -scheme ForUS -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" -parallel-testing-enabled NO -only-testing:ForUSUITests/ScreenTests/testMotion 2>&1 | grep -E "error:|Test Case|\*\* " | tee "$RUNNER_TEMP/out/test.log"
           kill -INT $REC; wait $REC || true
-          swift ci/frames.swift "$RUNNER_TEMP/motion.mp4" "$RUNNER_TEMP/out/motion" 0.1 | tee -a "$RUNNER_TEMP/out/motion.log"
+          swift ci/frames.swift "$RUNNER_TEMP/motion.mp4" "$RUNNER_TEMP/out/shots" 0.1 | tee -a "$RUNNER_TEMP/out/test.log"
+          ! grep -q "error:" "$RUNNER_TEMP/out/test.log"
       - name: 결과 남기기
         if: always()
         run: |
-          xcrun xcresulttool export attachments --path "$RUNNER_TEMP/test.xcresult" --output-path "$RUNNER_TEMP/raw" >/dev/null 2>&1 || true
-          python3 ios/ci/shots.py "$RUNNER_TEMP/raw" "$RUNNER_TEMP/out/shots" || true
-          sh ios/ci/publish.sh ios "$RUNNER_TEMP/out"
+          for f in ~/Library/Logs/DiagnosticReports/ForUS*.ips; do [ -f "$f" ] && python3 ios/ci/crash.py < "$f" >> "$RUNNER_TEMP/out/crash.log" || true; done
+          grep -hE "error:" "$RUNNER_TEMP"/out/*.log | sort -u | head -8 | sed 's/^/::error::/' || true
+          if [ -d "$RUNNER_TEMP/test.xcresult" ]; then
+            xcrun xcresulttool export attachments --path "$RUNNER_TEMP/test.xcresult" --output-path "$RUNNER_TEMP/raw" >/dev/null 2>&1 || true
+            python3 ios/ci/shots.py "$RUNNER_TEMP/raw" "$RUNNER_TEMP/out/shots" || true
+          fi
+          sh ios/ci/publish.sh ${{ matrix.part }} "$RUNNER_TEMP/out"

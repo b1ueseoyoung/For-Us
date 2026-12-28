@@ -13,6 +13,8 @@ import XCTest
     private func text(_ s: String) -> XCUIElement { app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", s)).firstMatch }
     private func see(_ e: XCUIElement, _ line: UInt = #line) { XCTAssertTrue(e.waitForExistence(timeout: 6), "\(e) 가 보이지 않는다", line: line) }
 
+    private var field: XCUIElement { app.descendants(matching: .any)["field"].firstMatch }
+
     func testJoin() {
         open("hello"); see(app.buttons["Apple로 계속하기"]); pause(1.3); shot("1-hello")
         app.buttons["Apple로 계속하기"].tap()
@@ -24,8 +26,7 @@ import XCTest
     }
 
     func testChat() {
-        open("chat"); see(app.textViews.firstMatch.exists ? app.textViews.firstMatch : app.textFields.firstMatch); pause(1); shot("6-chat")
-        let field = app.textViews.firstMatch.exists ? app.textViews.firstMatch : app.textFields.firstMatch
+        open("chat"); see(field); pause(1); shot("6-chat")
         field.tap(); pause(0.6); field.typeText("그때 우동도 먹자"); shot("7-typing")
         app.buttons["보내기"].tap(); see(text("그때 우동도 먹자")); pause(2.8); see(text("읽음")); shot("8-sent")
         XCTAssertTrue(app.keyboards.firstMatch.exists, "보낸 뒤에도 키보드가 남아 있어야 한다")
@@ -56,8 +57,7 @@ import XCTest
     /// 다섯 배 느리게 돌려서 녹화한다. 모션을 한 장씩 보기 위한 것
     func testMotion() {
         open("chat", "-speed", "0.2")
-        let field = app.textViews.firstMatch.exists ? app.textViews.firstMatch : app.textFields.firstMatch; see(field)
-        field.tap(); field.typeText("벌써 기대돼"); pause(1)
+        see(field); field.tap(); field.typeText("벌써 기대돼"); pause(1)
         app.buttons["보내기"].tap(); pause(4)
         text("벌써 기대돼").press(forDuration: 2.2); pause(3)
         app.buttons["닫기"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.12)).tap(); pause(2)

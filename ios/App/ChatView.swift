@@ -65,7 +65,7 @@ struct ChatView: View {
                 .buttonStyle(.plain).accessibilityLabel("사진 보내기")
             // 줄이 길어지면 다섯 줄까지 자란다. 리턴은 보내기다
             TextField("\(store.partner)에게", text: $draft, prompt: Text("\(store.partner)에게").foregroundStyle(Color.sub), axis: .vertical)
-                .type(16.5, .medium).lineLimit(1...5).submitLabel(.send).padding(.horizontal, 5).padding(.vertical, 8)
+                .type(16.5, .medium).lineLimit(1...5).accessibilityIdentifier("field").submitLabel(.send).padding(.horizontal, 5).padding(.vertical, 8)
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("home")) } action: { spots.input = $0 }
                 .onChange(of: draft) {
                     if draft.contains(where: \.isNewline) { draft = draft.split(whereSeparator: \.isNewline).joined(separator: " "); fire() }

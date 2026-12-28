@@ -69,6 +69,8 @@ import SwiftUI
     private(set) var memories: [Memory] = []
     private(set) var online = true
 
+    /// context 는 container 를 붙잡지 않는다. 함께 들고 있지 않으면 저장할 때 앱이 꺼진다
+    @ObservationIgnored private let container: ModelContainer
     @ObservationIgnored private let context: ModelContext
     @ObservationIgnored private let relay: any Relay
     @ObservationIgnored private let defaults: UserDefaults?
@@ -80,7 +82,7 @@ import SwiftUI
 
     /// defaults 가 없으면 프로필을 저장하지 않는다(미리보기, 테스트)
     init(relay: any Relay, container: ModelContainer, defaults: UserDefaults? = nil) {
-        self.relay = relay; self.defaults = defaults
+        self.relay = relay; self.defaults = defaults; self.container = container
         context = container.mainContext
         context.autosaveEnabled = false
         pair = defaults?.data(forKey: "pair").flatMap { try? JSONDecoder().decode(Pair.self, from: $0) } ?? Pair()
