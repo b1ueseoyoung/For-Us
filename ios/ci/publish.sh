@@ -1,6 +1,6 @@
 #!/bin/sh
 # 결과(기록, 화면)를 refs/ci/<이름> 에 올린다. 브랜치가 아니라서 목록에 보이지 않고, 늘 마지막 것 하나만 남는다.
-# 받기: git fetch origin refs/ci/screens && git archive FETCH_HEAD | tar -x -C 폴더
+# 받기: git fetch origin refs/ci/screens-1 && git archive FETCH_HEAD | tar -x -C 폴더
 set -eu
 cd "$2"
 git init -q . && git add -A

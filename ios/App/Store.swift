@@ -68,8 +68,10 @@ struct Topic: Identifiable, Equatable {
 /// 대화에 없이 계절 리포트에만 직접 올린 사진. 이 폰에만 있다
 @Model final class Print {
     @Attribute(.unique) var id: UUID
-    /// 어느 리포트의 것인지 정하는 때와, 올린 때
-    var at: Date, added: Date
+    /// 어느 리포트의 것인지 정하는 때
+    var at: Date
+    /// 올린 때
+    var added: Date
     @Attribute(.externalStorage) var photo: Data
     init(at: Date, photo: Data) { id = UUID(); self.at = at; added = .now; self.photo = photo }
 }

@@ -24,6 +24,8 @@ open ios/ForUS.xcodeproj
 | `-demo hello` | 가입 (기본) |
 | `-demo name` / `-demo code` | 이름과 색 / 초대 코드 |
 | `-demo chat` | 예시 대화가 있는 채팅 |
+| `-past 1` | 지난 한 해의 예시 대화까지 넣기 (계절 리포트가 생긴다) |
+| `-season autumn` | 그 계절의 리포트 배너 띄우기 |
 | `-dark` / `-speed 0.2` | 어두운 화면 / 모션 다섯 배 느리게 |
 
 ## 서버 켜기
@@ -37,9 +39,9 @@ supabase test db
 ## 빌드와 검사
 
 `app` 브랜치에 올리면 GitHub 이 서버 검사, 앱 검사, 화면 촬영을 돌립니다. 커밋 제목에 `[모션]` 을 넣으면 모션 녹화도 합니다.
-결과는 브랜치가 아닌 `refs/ci/server`, `refs/ci/screens`, `refs/ci/motion` 에 마지막 것만 남습니다.
+앱 검사는 두 묶음으로 나눠 함께 돌립니다. 결과는 브랜치가 아닌 `refs/ci/server`, `refs/ci/screens-1`, `refs/ci/screens-2`, `refs/ci/motion` 에 마지막 것만 남습니다.
 
 ```sh
-git fetch origin refs/ci/screens
+git fetch origin refs/ci/screens-1
 mkdir -p out && git archive FETCH_HEAD | tar -x -C out
 ```
