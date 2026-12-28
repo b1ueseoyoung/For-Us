@@ -117,7 +117,7 @@ struct Topic: Identifiable, Equatable {
     @ObservationIgnored private let relay: any Relay
     @ObservationIgnored private let defaults: UserDefaults?
     @ObservationIgnored private var room = 90
-    @ObservationIgnored private var busy = false
+    @ObservationIgnored private var round: Task<Void, Never>?
     @ObservationIgnored private var again = false
     /// 프로필을 고치는 동안에는 쓰다 만 이름을 보내지 않는다
     @ObservationIgnored var editing = false
@@ -332,10 +332,11 @@ struct Topic: Identifiable, Equatable {
     }
 
     /// 밀린 것을 보내고, 온 것을 받는다. 저장한 뒤에만 서버에서 지우므로 중간에 끊겨도 잃어버리지 않는다
+    /// 이미 돌고 있으면 한 번 더 돌게 하고 끝날 때까지 기다린다
     func sync() async {
-        if busy { again = true; return }
-        busy = true; defer { busy = false }
-        repeat { again = false; await pass() } while again
+        if let round { again = true; await round.value; return }
+        let t = Task { repeat { again = false; await pass() } while again; round = nil }
+        round = t; await t.value
     }
     private func pass() async {
         guard pair.signed else { return }
