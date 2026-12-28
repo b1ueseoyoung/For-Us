@@ -1,0 +1,45 @@
+# ForUS
+
+둘만의 메신저. 얘기만 하면 취향과 약속이 알아서 모입니다.
+
+| 폴더 | 내용 |
+|---|---|
+| `prototype/` | 디자인과 모션을 정한 웹 시제품 |
+| `ios/` | SwiftUI 앱 (iOS 17 이상) |
+| `ios/Core/` | 화면과 상관없는 규칙: 개인정보 가리기, 날짜 읽기, 메모 정리, 색, 서버 통신 |
+| `server/` | Supabase. 두 사람을 잇고, 봉투를 배달하고, 지우는 일만 합니다 |
+
+## 앱 열기 (맥)
+
+```sh
+brew install xcodegen
+sh ios/setup.sh        # 글꼴을 받고 ForUS.xcodeproj 를 만듭니다
+open ios/ForUS.xcodeproj
+```
+
+서버 주소가 없는 개발 빌드에는 가짜 상대가 들어 있습니다. 실행 인자로 처음 화면을 고릅니다.
+
+| 인자 | 화면 |
+|---|---|
+| `-demo hello` | 가입 (기본) |
+| `-demo name` / `-demo code` | 이름과 색 / 초대 코드 |
+| `-demo chat` | 예시 대화가 있는 채팅 |
+| `-dark` / `-speed 0.2` | 어두운 화면 / 모션 다섯 배 느리게 |
+
+## 서버 켜기
+
+```sh
+cd server
+supabase start      # Docker 필요
+supabase test db
+```
+
+## 빌드와 검사
+
+`app` 브랜치에 올리면 GitHub 이 서버 검사, 앱 검사, 화면 촬영, 모션 녹화를 돌립니다.
+결과는 브랜치가 아닌 `refs/ci/server`, `refs/ci/screens`, `refs/ci/motion` 에 마지막 것만 남습니다.
+
+```sh
+git fetch origin refs/ci/screens
+mkdir -p out && git archive FETCH_HEAD | tar -x -C out
+```

@@ -111,8 +111,9 @@ private struct CodeView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Rings(waiting: true).frame(width: 132).padding(.bottom, 26)
-            Text("연인에게\n이 코드를 보내세요").type(40, .heavy, -0.06)
+            // 키보드가 올라오면 그림과 복사 단추를 접어서 제목과 숫자가 잘리지 않게 한다
+            if !typing { Rings(waiting: true).frame(width: 132).padding(.bottom, 26) }
+            Text("연인에게\n이 코드를 보내세요").type(40, .heavy, -0.06).fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 0) {
                 ForEach(Array((mine ?? "······").enumerated()), id: \.offset) { i, n in
                     if i > 0 { Spacer(minLength: 0) }
@@ -120,16 +121,17 @@ private struct CodeView: View {
                 }
             }
             .padding(.top, 24).accessibilityElement(children: .ignore).accessibilityLabel(mine.map { "내 초대 코드 \($0)" } ?? "코드를 만드는 중")
-            Button(copied ? "복사했어요" : "코드 복사") { UIPasteboard.general.string = mine; copied = true }
+            if !typing { Button(copied ? "복사했어요" : "코드 복사") { UIPasteboard.general.string = mine; copied = true }
                 .buttonStyle(.plain).type(14.5, .bold).foregroundStyle(Color.on)
                 .padding(.horizontal, 17).frame(height: 40).background(tone.mine, in: RoundedRectangle(cornerRadius: 14)).padding(.top, 14)
-                .disabled(mine == nil)
+                .disabled(mine == nil) }
             Spacer(minLength: 12)
             Text("코드를 받았다면").type(16, .bold)
             cells.padding(.top, 14)
             Text(note).type(14.5).lineSpacing(3).frame(maxWidth: .infinity, minHeight: 46, alignment: .topLeading).padding(.top, 12)
         }
         .padding(.horizontal, 24).padding(.top, 20)
+        .contentShape(Rectangle()).onTapGesture { typing = false }.animation(.out(0.2), value: typing)
         .task { while mine == nil && !Task.isCancelled { do { mine = try await store.invite() } catch { note = Self.say(error); try? await Task.sleep(for: .seconds(3)) } } }
     }
 

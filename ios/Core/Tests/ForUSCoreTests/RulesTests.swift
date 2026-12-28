@@ -75,9 +75,7 @@ final class RulesTests: XCTestCase {
                 XCTAssertEqual(mix.fill.hex, back.fill.hex)
             }
         }
-        // 시제품의 앱 아이콘에 쓴 값
-        let ours = Tint.ours(.apricot, .lilac).fill, web = RGB(0xEC91AB)
-        for (a, b) in [(ours.r, web.r), (ours.g, web.g), (ours.b, web.b)] { XCTAssertEqual(a, b, accuracy: 0.012, ours.hex) }
+        XCTAssertEqual(Tint.ours(.apricot, .lilac).fill.hex, "#ee91b6") // 브라우저가 시제품의 CSS 로 그린 색
     }
 
     func testEnvelopeIsPlainJSON() throws {
