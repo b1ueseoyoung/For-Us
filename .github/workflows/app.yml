@@ -38,7 +38,7 @@ jobs:
     # 맥이 모자라 배정받지 못할 때가 많아서 두 종류에 함께 신청한다. 하나만 돌아도 된다
     strategy: { fail-fast: false, matrix: { os: [macos-26, macos-26-intel] } }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
       - name: 준비
@@ -46,7 +46,10 @@ jobs:
           mkdir -p "$RUNNER_TEMP/screens/shots" "$RUNNER_TEMP/motion/shots"
           UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;print([d['udid'] for k,v in json.load(sys.stdin)['devices'].items() if k.endswith('iOS-26-5') for d in v if d['name']=='iPhone 17'][0])")
           echo "UDID=$UDID" >> "$GITHUB_ENV"; xcrun simctl boot "$UDID"
-          brew install --quiet xcodegen && sh ios/setup.sh
+          # Intel 맥에서 brew 로 깔면 30분이 걸려서 만들어 둔 것을 받는다
+          curl -fsSL https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip -o "$RUNNER_TEMP/xcodegen.zip"
+          echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP" && PATH="$RUNNER_TEMP/xcodegen/bin:$PATH" sh ios/setup.sh
       - name: 빌드
         working-directory: ios
         run: |
