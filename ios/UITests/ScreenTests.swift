@@ -41,9 +41,15 @@ import XCTest
 
     func testPhoto() {
         open("chat"); see(field); app.buttons["사진 보내기"].tap()
-        let pick = app.images.matching(identifier: "PXGGridLayout-Info").firstMatch
-        XCTAssertTrue(pick.waitForExistence(timeout: 20)); pause(1); shot("18-picker")
-        pick.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() // 다른 앱이 그리는 화면이라 자리로 누른다
+        let photos = app.images.matching(identifier: "PXGGridLayout-Info")
+        XCTAssertTrue(photos.firstMatch.waitForExistence(timeout: 20)); pause(3); shot("18-picker")
+        // iOS 가 따로 그리는 화면이라 자리로 누른다. 처음 누른 것이 닿지 않을 때가 있어서 닫힐 때까지 다시 누른다
+        for i in 0..<4 where photos.firstMatch.exists {
+            let f = photos.element(boundBy: i).frame
+            app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: f.midX, dy: f.midY)).tap()
+            _ = photos.firstMatch.waitForNonExistence(timeout: 8)
+        }
+        XCTAssertFalse(photos.firstMatch.exists, "사진을 고르면 닫혀야 한다")
         see(field); pause(2.5); shot("19-photo-sent")
         let sent = app.buttons.matching(NSPredicate(format: "label BEGINSWITH '나, 사진'")).allElementsBoundByIndex.map(\.frame.midY).max() ?? 0
         XCTAssertGreaterThan(sent, app.frame.midY, "고른 사진이 맨 아래에 보여야 한다")
