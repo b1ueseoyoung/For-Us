@@ -138,8 +138,6 @@ struct PartnerView: View {
     @Environment(Store.self) private var store
     @Environment(\.tone) private var tone
     @State private var nick = ""
-    /// 시계와 배터리 뒤에 상대의 색이 깔려 있다
-    @State private var under = true
     var open: (Page) -> Void
 
     var body: some View {
@@ -150,8 +148,7 @@ struct PartnerView: View {
                     Text(you.name.prefix(1)).type(110, .heavy).frame(maxHeight: .infinity).accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 4) { Text(store.partner).type(34, .heavy, -0.055); if !you.line.isEmpty { Text(you.line).type(17, .semibold) } }.frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .foregroundStyle(tone.yourInk).padding(20).frame(height: 300).background { tone.yours.padding(.top, -600) }
-                .onGeometryChange(for: Bool.self) { $0.frame(in: .global).maxY > 60 } action: { under = $0 }.padding(.horizontal, -16).padding(.bottom, 16)
+                .foregroundStyle(tone.yourInk).padding(20).frame(height: 300).background { tone.yours.padding(.top, -600) }.padding(.horizontal, -16).padding(.bottom, 16)
                 Panel {
                     Row(title: "내가 부르는 이름", note: "나에게만 이렇게 보여요") { RowField(title: "내가 부르는 이름", hint: you.name, most: 10, text: $nick) }
                     Rule()
@@ -161,7 +158,9 @@ struct PartnerView: View {
             }
             .padding(.horizontal, 16).padding(.bottom, 56)
         }
-        .scrollIndicators(.hidden).scrollDismissesKeyboard(.interactively).page("").toolbarColorScheme(under ? (store.pair.you.tint.dark ? .dark : .light) : nil, for: .navigationBar)
+        .scrollIndicators(.hidden).scrollDismissesKeyboard(.interactively).page("")
+        // 시계와 배터리가 상대의 색 위에 놓이므로, 그 색에서 읽히는 쪽으로 맞춘다
+        .toolbarBackground(tone.yours, for: .navigationBar).toolbarBackground(.visible, for: .navigationBar).toolbarColorScheme(store.pair.you.tint.dark ? .dark : .light, for: .navigationBar)
         .onAppear { nick = store.pair.nick ?? "" }
         .onChange(of: nick) { let s = nick.trimmingCharacters(in: .whitespaces); if s != store.pair.nick ?? "" { store.edit { $0.nick = s.isEmpty ? nil : s } } }
     }
