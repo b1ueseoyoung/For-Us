@@ -106,6 +106,16 @@ import XCTest
         app.buttons["기억함"].tap(); pause(0.6); shot("103-photo-memory"); if Calendar.current.component(.day, from: .now) > 1 { text("사진 1장").tap(); pause(0.5); button("크게 보기").tap(); see(big); app.buttons["닫기"].tap(); XCTAssertTrue(big.waitForNonExistence(timeout: 5)) }
     }
 
+    /// 글을 쓰는 동안 위쪽 띠가 접히고, 키보드를 내리면 돌아온다
+    func testBandFolds() {
+        open("chat"); let band = button("민호", "칼퇴"), last = text("토요일 7시에 성수역에서 볼까?"); see(band); let low = last.frame.minY
+        field.tap(); XCTAssertTrue(band.waitForNonExistence(timeout: 5), "글을 쓰는데 띠가 접히지 않는다"); field.typeText("그때 우동도 먹자"); pause(0.6); shot("113-folded"); XCTAssertLessThan(last.frame.minY, low)
+        app.buttons["보내기"].tap(); pause(1.5); XCTAssertFalse(band.exists, "보낸 뒤에도 키보드가 있으면 접혀 있어야 한다")
+        last.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.98))); see(band); XCTAssertFalse(app.keyboards.firstMatch.exists); pause(0.6); shot("114-unfolded")
+        field.tap(); XCTAssertTrue(band.waitForNonExistence(timeout: 5)); app.buttons["기억함"].tap(); see(band); app.buttons["채팅"].tap(); see(field); see(band) // 다른 탭에 다녀와도 펴져 있다
+        app.buttons["내 프로필"].tap(); let line = app.textFields["한마디"]; see(line); line.tap(); line.typeText("집\n"); back(); see(band)
+    }
+
     /// 리턴은 줄을 바꾸고, 보내기를 눌러야 간다
     func testManyLines() {
         open("chat"); see(field); field.tap(); field.typeText("장 볼 거\n우유\n달걀 한 판"); pause(0.5); shot("104-lines")

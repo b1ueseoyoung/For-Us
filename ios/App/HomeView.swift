@@ -13,6 +13,8 @@ struct HomeView: View {
     @State private var place = Place.calendar
     @State private var draft = ""
     @State private var news = false
+    /// 대화를 쓰느라 키보드가 올라와 있다. 그동안 위쪽 띠를 접어서 대화를 더 보여 준다
+    @State private var typing = false
     @State private var spots = Spots()
     @State private var flight: Flight?
     @State private var focus: Focus?
@@ -46,6 +48,8 @@ struct HomeView: View {
         .fullScreenCover(item: $report) { ReportView(term: $0) }
         .fullScreenCover(item: $photo) { PhotoPage(shot: $0) }
         .sheet(item: $asking, onDismiss: { let run = after; after = nil; run?() }) { m in ConsentSheet { yes in store.edit { $0.ai = yes }; after = { remember(m) }; asking = nil } }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in if tab == .chat && path.isEmpty { fold(true) } }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in fold(false) }
         .onChange(of: store.knocks) { path = []; report = nil; photo = nil; shown = nil; event = nil; toast = nil; go(.chat) }
         .task { if store.live && store.prefs.bell { await Notify.ask() }; await store.count() }
     }
@@ -88,7 +92,7 @@ struct HomeView: View {
         GeometryReader { geo in
             ZStack(alignment: .topLeading) {
                 VStack(spacing: 0) {
-                    HeadView(tab: tab, news: news, spots: spots, open: { toast = nil; path.append($0) }) { go($0) }
+                    HeadView(tab: tab, news: news, folded: typing && tab == .chat, spots: spots, open: { toast = nil; path.append($0) }) { go($0) }
                     switch tab {
                     case .chat: ChatView(draft: $draft, jump: $jump, covered: !path.isEmpty, spots: spots, hidden: hidden, flying: flight?.id, shining: shining, working: working, send: send, landed: landed, lift: lift, remember: remember, enlarge: enlarge).chatSize()
                     case .memory: MemoryView(place: $place, open: { toast = nil; path.append($0) }, detail: detail, enlarge: enlarge, added: added, report: { toast = nil; report = $0 }, dismissed: dismissed)
@@ -107,6 +111,7 @@ struct HomeView: View {
     }
     private var hidden: UUID? { focus?.message.id ?? flight?.id }
 
+    private func fold(_ on: Bool) { if typing != on { withAnimation(calm ? nil : .out(0.25)) { typing = on } } }
     private func go(_ t: Tab) {
         withAnimation(nil) { tab = t }
         if t == .memory { news = false }
@@ -324,10 +329,10 @@ private struct FocusView: View {
 private struct HeadView: View {
     @Environment(Store.self) private var store
     @Environment(\.tone) private var tone
-    var tab: HomeView.Tab, news: Bool, spots: Spots, open: (Page) -> Void, go: (HomeView.Tab) -> Void
+    var tab: HomeView.Tab, news: Bool, folded: Bool, spots: Spots, open: (Page) -> Void, go: (HomeView.Tab) -> Void
 
     var body: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: folded ? 0 : 8) {
             HStack(spacing: 16) {
                 button("채팅", .chat)
                 button("기억함", .memory)
@@ -338,7 +343,8 @@ private struct HeadView: View {
                     .buttonStyle(Press()).accessibilityLabel("내 프로필")
             }
             .frame(height: 40).padding(.horizontal, 2)
-            band
+            // 접을 때는 탭 줄 밑으로 밀려 올라가며 사라진다
+            band.frame(height: folded ? 0 : Self.tall, alignment: .bottom).clipped().opacity(folded ? 0 : 1).allowsHitTesting(!folded).accessibilityHidden(folded)
         }
         .padding(.horizontal, 16).padding(.top, 4).padding(.bottom, 10)
         .background(alignment: .bottom) { LinearGradient(colors: [.canvas, .canvas.opacity(0)], startPoint: .top, endPoint: .bottom).frame(height: 16).offset(y: 16) }
