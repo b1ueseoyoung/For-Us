@@ -71,6 +71,10 @@ test("알림: 봉투를 읽어 Apple 에 넘기고, 지운 휴대폰은 뺀다",
   const one = calls.find((c) => c.url === `https://api.sandbox.push.apple.com/3/device/${token}`), load = JSON.parse(one.body);
   assert.deepEqual(load.aps, { alert: { title: "ForUS", body: "토요일 7시?" }, sound: "default", badge: 2, "mutable-content": 1, "thread-id": "chat" });
   assert.equal(one.headers["apns-topic"], "app.forus"); assert.ok(calls.some((c) => c.url.endsWith("rpc/deafen") && c.body.includes(dead)));
+  calls = []; answers["rpc/letter"] = { kind: "photo", text: null, badge: 1, devices: [{ token, sandbox: true, shows: false }] }; await push(ask({ id, to: id }, { "x-forus-key": "ring" }));
+  assert.equal(JSON.parse(calls.at(-1).body).aps.alert.body, "메시지를 보냈어요");
+  calls = []; answers["rpc/letter"] = { kind: "text", text: "비밀 이야기", badge: 1, devices: [{ token, sandbox: true, shows: false }] }; await push(ask({ id, to: id }, { "x-forus-key": "ring" }));
+  assert.equal(JSON.parse(calls.at(-1).body).aps.alert.body, "메시지를 보냈어요"); assert.ok(!calls.at(-1).body.includes("비밀"), "내용을 숨기면 Apple 에도 보내지 않는다");
   const [h, c, s] = one.headers.authorization.slice(7).split(".");
   assert.ok(verify("sha256", Buffer.from(`${h}.${c}`), { key: publicKey, dsaEncoding: "ieee-p1363" }, Buffer.from(s, "base64url")), "Apple 이 확인할 수 있는 서명");
   assert.deepEqual(JSON.parse(Buffer.from(h, "base64url")), { alg: "ES256", kid: "KID" });

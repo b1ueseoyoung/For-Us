@@ -121,8 +121,8 @@ public protocol Relay: Sendable {
     var thinks: Bool { get }
     func think(_ text: String, at: Date) async throws -> (Thought, left: Int?)
     func plus() async throws -> Plus
-    /// 알림을 받을 휴대폰
-    func device(_ token: String, on: Bool) async throws
+    /// 알림을 받을 휴대폰. shows 는 알림에 내용을 보일지이고, nil 이면 더 받지 않는다
+    func device(_ token: String, shows: Bool?) async throws
     /// 누르면 코드가 채워진 채로 앱이 열리는 주소
     func link(_ code: String) -> URL?
     /// 연결 끊기, 계정 지우기. apple 은 Apple 로 가입한 사람이 지우기 직전에 다시 확인하며 받은 코드
@@ -137,7 +137,7 @@ public extension Relay {
     var thinks: Bool { false }
     func think(_ text: String, at: Date) async throws -> (Thought, left: Int?) { throw RelayError.offline }
     func plus() async throws -> Plus { Plus(left: nil, until: nil) }
-    func device(_ token: String, on: Bool) async throws {}
+    func device(_ token: String, shows: Bool?) async throws {}
     func link(_ code: String) -> URL? { nil }
     func leave() async throws {}
     func erase(apple: String?) async throws {}

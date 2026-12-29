@@ -16,6 +16,7 @@ struct RootView: View {
     @Environment(Store.self) private var store
     @Environment(\.colorScheme) private var scheme
     @Environment(\.scenePhase) private var phase
+    @State private var lock = Lock()
 
     var body: some View {
         Group { if store.home { HomeView() } else { JoinView() } }
@@ -24,7 +25,8 @@ struct RootView: View {
             .environment(\.tone, Tone(me: store.pair.me.tint, you: store.pair.you.tint, dark: scheme == .dark))
             .animation(.out(0.25), value: store.home)
             .task(id: phase == .active) { if phase == .active { if store.live { Notify.clear() }; await store.run(every: 2) } }
-            .onChange(of: phase) { if phase == .background { store.finish() } }
+            .onChange(of: phase, initial: true) { store.prefs.shade.paint(); lock.follow(phase, store); if phase == .background { store.finish() } }
+            .onChange(of: store.prefs.shade) { store.prefs.shade.paint() }
             .onOpenURL { store.visit($0) }
     }
 }

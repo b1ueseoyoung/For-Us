@@ -20,17 +20,25 @@ struct SettingsView: View {
     @State private var consent = false
     @State private var busy = false
     @State private var failed = false
+    @State private var blocked = false
+    @State private var bare = false
+    @Environment(\.scenePhase) private var phase
     var open: (Page) -> Void
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
+                Panel {
+                    line("화면과 글자") { open(.look) }; Rule()
+                    toggle("화면 잠금", "앱을 열 때 Face ID나 암호로 확인해요", store.prefs.lock, lock)
+                }
+                Panel {
+                    toggle("새 메시지 알림", blocked ? "아이폰 설정에서 꺼져 있어요" : nil, store.prefs.bell && !blocked, bell)
+                    Rule()
+                    toggle("알림과 위젯에 내용 보이기", "꺼 두면 ‘메시지를 보냈어요’라고만 보여요", store.prefs.shows) { notify(store.prefs.bell, $0) }
+                }
                 if store.thinks {
-                    Panel {
-                        Row(title: "AI로 정리하기", note: note) {
-                            Toggle("AI로 정리하기", isOn: Binding { store.pair.ai == true } set: { on in if on { consent = true } else { store.edit { $0.ai = false } } }).labelsHidden().tint(tone.oursDeep)
-                        }
-                    }
+                    Panel { toggle("AI로 정리하기", note, store.pair.ai == true) { on in if on { consent = true } else { store.edit { $0.ai = false } } } }
                 }
                 Panel {
                     if store.shop != nil { line("ForUS Pro", store.plus.until == nil ? "" : "구독 중") { open(.pro) }; Rule() }
@@ -42,18 +50,37 @@ struct SettingsView: View {
                     if store.door != nil { Rule(); button(.erase) }
                 }
                 .disabled(busy).opacity(busy ? 0.5 : 1)
+                Text("버전 \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")").type(13).foregroundStyle(Color.sub).padding(.horizontal, 2)
             }
             .padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 56)
         }
         .scrollIndicators(.hidden).page("설정").overlay { if busy { ProgressView() } }
         .task { await store.count() }
+        .task(id: phase) { if store.live { blocked = await Notify.blocked() } } // 아이폰 설정에서 바꾸고 돌아올 수 있다
         .sheet(isPresented: $consent) { ConsentSheet { yes in store.edit { $0.ai = yes }; consent = false } }
         .alert(asking?.rawValue ?? "", isPresented: Binding { asking != nil } set: { if !$0 { asking = nil } }, presenting: asking) { a in
             Button(a.rawValue, role: .destructive) { run(a) }
             Button("취소", role: .cancel) {}
         } message: { Text($0.say(store.partner)) }
         .alert("지금은 할 수 없어요. 인터넷이 끊겼을 수 있어요.", isPresented: $failed) {}
+        .alert("아이폰에 암호가 있어야 화면을 잠글 수 있어요", isPresented: $bare) {}
     }
+    private func toggle(_ title: String, _ note: String?, _ on: Bool, _ flip: @escaping (Bool) -> Void) -> some View {
+        Row(title: title, note: note) { Toggle(title, isOn: Binding { on } set: { flip($0) }).labelsHidden().tint(tone.oursDeep) }
+    }
+    private func lock(_ on: Bool) {
+        guard on else { store.prefer { $0.lock = false }; return }
+        Task {
+            guard let yes = await Lock.check() else { bare = true; return }
+            if yes { store.prefer { $0.lock = true } }
+        }
+    }
+    private func bell(_ on: Bool) {
+        if blocked { return Notify.settings() }
+        notify(on, store.prefs.shows)
+        if on && store.live { Task { await Notify.ask() } }
+    }
+    private func notify(_ bell: Bool, _ shows: Bool) { Task { do { try await store.notify(bell: bell, shows: shows) } catch { failed = true } } }
     private var note: String {
         if store.pair.ai != true { return "꺼 두면 이 휴대폰 안에서만 정리해요" }
         if store.plus.until != nil { return "구독 중이라 마음껏 쓸 수 있어요" }

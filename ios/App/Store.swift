@@ -122,7 +122,29 @@ struct Topic: Identifiable, Equatable {
         var phone: String?
     }
 
+    /// 이 휴대폰에서만 쓰는 설정. 연결을 끊거나 계정을 지워도 남는다
+    struct Prefs: Codable, Equatable {
+        enum Shade: String, Codable, CaseIterable { case phone, light, dark }
+        /// 대화 글자 크기. 아이폰의 글자 크기보다 몇 단계 크거나 작은지
+        var size = 0
+        var shade = Shade.phone
+        /// 새 메시지 알림을 받을지, 알림과 위젯에 내용을 보일지, 앱을 열 때 주인인지 물을지
+        var bell = true, shows = true, lock = false
+        init() {}
+        init(from d: Decoder) throws { // 설정이 늘어도 전에 고른 것을 잃지 않는다
+            let c = try d.container(keyedBy: CodingKeys.self), old = Prefs()
+            size = try c.decodeIfPresent(Int.self, forKey: .size) ?? old.size
+            shade = try c.decodeIfPresent(Shade.self, forKey: .shade) ?? old.shade
+            bell = try c.decodeIfPresent(Bool.self, forKey: .bell) ?? old.bell
+            shows = try c.decodeIfPresent(Bool.self, forKey: .shows) ?? old.shows
+            lock = try c.decodeIfPresent(Bool.self, forKey: .lock) ?? old.lock
+        }
+    }
+
     private(set) var pair: Pair
+    private(set) var prefs: Prefs
+    /// 화면이 잠겨 있다. 그동안 온 말은 읽은 것으로 치지 않는다
+    var shut = false
     /// 최근 것이 앞에 온다
     private(set) var messages: [Message] = []
     private(set) var hasOlder = false
@@ -161,8 +183,25 @@ struct Topic: Identifiable, Equatable {
         context = container.mainContext
         context.autosaveEnabled = false
         pair = defaults?.data(forKey: "pair").flatMap { try? JSONDecoder().decode(Pair.self, from: $0) } ?? Pair()
+        prefs = defaults?.data(forKey: "prefs").flatMap { try? JSONDecoder().decode(Prefs.self, from: $0) } ?? Prefs()
+        shut = prefs.lock
         reload()
     }
+
+    func prefer(_ change: (inout Prefs) -> Void) {
+        change(&prefs)
+        defaults?.set(try? JSONEncoder().encode(prefs), forKey: "prefs")
+        glance()
+    }
+    /// 알림은 서버가 보내므로 서버에도 적는다. 닿지 못하면 되돌린다
+    func notify(bell: Bool, shows: Bool) async throws {
+        let old = prefs
+        prefer { $0.bell = bell; $0.shows = shows }
+        guard let phone = pair.phone else { return }
+        do { try await relay.device(phone, shows: heard) } catch { prefer { $0.bell = old.bell; $0.shows = old.shows }; throw error }
+    }
+    /// 알림에 내용을 보일지. 알림을 껐으면 nil
+    private var heard: Bool? { prefs.bell ? prefs.shows : nil }
 
     func edit(_ change: (inout Pair) -> Void) {
         change(&pair)
@@ -179,10 +218,17 @@ struct Topic: Identifiable, Equatable {
         if home, let start = pair.start {
             let today = Calendar.current.startOfDay(for: .now), last = messages.first { !$0.mine }
             let plans = memories.compactMap { x in x.when.map { (x.name, $0) } }.filter { $0.1.at >= today }.sorted { $0.1.at < $1.1.at }.prefix(5)
-            g = Glance(partner: partner, me: pair.me.tint, you: pair.you.tint, start: start, last: last.map { .init(text: $0.text.map { String($0.prefix(200)) } ?? "사진을 보냈어요", at: $0.at) }, plans: plans.map { .init(name: $0.0, when: $0.1) })
+            g = Glance(partner: partner, me: pair.me.tint, you: pair.you.tint, start: start, last: last.map { .init(text: line($0), at: $0.at) }, plans: plans.map { .init(name: $0.0, when: $0.1) })
         }
         guard glanced != .some(g) else { return }
         glanced = .some(g); Glance.save(g); WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    /// 위젯에 보일 상대의 마지막 말
+    private func line(_ m: Message) -> String {
+        if !prefs.shows { return "메시지를 보냈어요" }
+        guard let text = m.text else { return "사진을 보냈어요" }
+        return String(text.prefix(200))
     }
 
     // MARK: 가입과 연결
@@ -208,12 +254,12 @@ struct Topic: Identifiable, Equatable {
         let phone = pair.phone
         if let old = pair.user, old != user { await wipe(all: true) }
         edit { $0.user = user; $0.phone = phone; $0.signed = true }
-        shop?.enter(user); if let phone { try? await relay.device(phone, on: true) }
+        shop?.enter(user); if let phone { try? await relay.device(phone, shows: heard) }
         checked = false; await sync()
     }
     /// 대화는 이 폰에 남는다
     func logout() async {
-        if let p = pair.phone { try? await relay.device(p, on: false) }
+        if let p = pair.phone { try? await relay.device(p, shows: nil) }
         await door?.leave(); shop?.leave(); edit { $0.signed = false }
     }
     /// 연결을 끊는다. 상대가 먼저 끊었으면 이 폰만 비운다
@@ -236,7 +282,7 @@ struct Topic: Identifiable, Equatable {
     }
     func phone(_ token: String) {
         edit { $0.phone = token }
-        Task { try? await relay.device(token, on: true) }
+        Task { try? await relay.device(token, shows: heard) }
     }
 
     // MARK: 대화
@@ -260,6 +306,7 @@ struct Topic: Identifiable, Equatable {
 
     /// 채팅이 보이는 동안 부른다. 새로 본 말이 있으면 읽었다고 알린다
     func see() {
+        if shut { return }
         let fresh = messages.filter { !$0.mine && !$0.seen }
         guard !fresh.isEmpty else { return }
         fresh.forEach { $0.seen = true }

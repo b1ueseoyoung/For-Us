@@ -38,6 +38,7 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
+        NSFaceIDUsageDescription: 화면 잠금을 풀 때 써요.
         NSPhotoLibraryAddUsageDescription: 리포트 그림을 사진 앱에 저장할 때 써요.
         UIAppFonts: &fonts [SUITE-Medium.otf, SUITE-SemiBold.otf, SUITE-Bold.otf, SUITE-ExtraBold.otf, SUITE-Heavy.otf]
         CFBundleURLTypes: [{ CFBundleURLName: com.b1ueseoyoung.forus, CFBundleURLSchemes: [forus] }]

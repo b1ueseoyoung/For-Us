@@ -1,5 +1,5 @@
 begin;
-select plan(30);
+select plan(31);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'a@example.com'), ('00000000-0000-0000-0000-00000000000b', 'b@example.com'), ('00000000-0000-0000-0000-00000000000c', 'c@example.com');
@@ -41,6 +41,8 @@ select is((select count(*)::int from realtime.messages where payload::text like 
 select lives_ok($$select public.device(repeat('ab', 32), true)$$, '알림 받을 휴대폰을 적는다');
 select is(public.letter('10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000a') ->> 'text', '안녕', '알림에 적을 말');
 select is(jsonb_array_length(public.letter('10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000a') -> 'devices'), 1, '받을 휴대폰');
+select public.device(repeat('ab', 32), true, false);
+select is(public.letter('10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000a') -> 'devices' -> 0 ->> 'shows', 'false', '알림에 내용을 숨긴 휴대폰');
 select pg_temp.be('b');
 select public.device(repeat('ab', 32), true);
 select is((select count(*)::int from public.devices), 1, '한 휴대폰은 마지막에 로그인한 사람의 것');

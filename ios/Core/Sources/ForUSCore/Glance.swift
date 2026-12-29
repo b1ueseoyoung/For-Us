@@ -37,7 +37,7 @@ public struct Glance: Codable, Equatable, Sendable {
 
     /// 알림으로 온 말을 적는다. 약속은 앱이 열릴 때 바뀐다
     public mutating func hear(kind: String, text: String, at: Date) {
-        if kind == "text" || kind == "photo" { last = Said(text: kind == "photo" ? "사진을 보냈어요" : text, at: at) }
+        if kind == "text" || kind == "photo" { last = Said(text: text.isEmpty ? "사진을 보냈어요" : text, at: at) }
     }
 
     // MARK: 읽고 쓰기

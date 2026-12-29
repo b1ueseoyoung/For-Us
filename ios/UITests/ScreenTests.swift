@@ -190,6 +190,7 @@ import XCTest
         if save.exists { save.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); pause(3); shot("48-report-save"); XCTAssertNotEqual(app.state, .notRunning, "그림을 저장하면 앱이 꺼진다") }
         app.terminate(); app.launch(); see(field); app.buttons["기억함"].tap(); see(card); card.tap(); see(next); app.buttons["닫기"].tap(); see(card)
         app.buttons["가을 리포트 배너 지우기"].tap(); see(app.buttons["되돌리기"]); XCTAssertTrue(card.waitForNonExistence(timeout: 3)); app.buttons["되돌리기"].firstMatch.tap(); see(card)
+        button("사진 1장").tap(); pause(1); shot("43-banner-day"); XCTAssertLessThan(app.buttons["약속 적기"].frame.maxY, app.frame.maxY - 8, "누른 날이 화면 아래에 가려진다")
         app.buttons["내 프로필"].tap(); button("지난 리포트").tap(); see(button("9월부터 11월까지")); pause(1.6); shot("49-past-reports")
         button("9월부터 11월까지").tap(); see(next)
     }
@@ -206,6 +207,27 @@ import XCTest
         app.buttons["개인정보 처리방침"].firstMatch.tap(); see(text("모으는 것과 쓰는 까닭")); pause(0.5); shot("67-privacy"); back(); back(); see(text("마음껏"))
         button("연결 끊기").tap(); see(text("되돌릴 수 없어요")); pause(0.5); shot("68-unlink")
         app.alerts.buttons["연결 끊기"].tap(); see(text("초대 코드예요")); pause(0.6); shot("69-unlinked")
+    }
+
+    /// 글자 크기, 밝기, 알림, 화면 잠금
+    func testLook() {
+        func flip(_ name: String, _ on: Bool, _ line: UInt = #line) {
+            let s = app.switches[name].firstMatch; see(s, line); s.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap(); pause(1.2)
+            XCTAssertEqual(s.value as? String, on ? "1" : "0", name, line: line)
+        }
+        open("chat"); see(field); app.buttons["내 프로필"].tap(); see(app.textFields["이름"]); app.swipeUp(); button("설정").tap(); see(app.switches["화면 잠금"].firstMatch); pause(0.5); shot("80-settings")
+        button("화면과 글자").tap(); let size = app.sliders["대화 글자 크기"]; see(size); pause(0.5); shot("81-look")
+        size.coordinate(withNormalizedOffset: CGVector(dx: 0.34, dy: 0.5)).press(forDuration: 0.2, thenDragTo: size.coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 0.5))); see(text("가장 크게")); pause(0.4); shot("82-look-big")
+        app.buttons["어둡게"].tap(); pause(0.8); shot("83-look-dark"); app.buttons["아이폰 설정대로"].tap(); pause(0.8); shot("84-look-phone"); back()
+        flip("새 메시지 알림", false); flip("새 메시지 알림", true); flip("알림과 위젯에 내용 보이기", false); flip("화면 잠금", true); shot("85-settings-changed")
+        back(); back(); see(field); pause(0.6); shot("86-chat-big")
+        field.tap(); field.typeText("그때 우동도 먹자"); app.buttons["보내기"].tap(); let mine = text("그때 우동도 먹자"); see(mine); pause(2.8); shot("87-sent-big"); lift(mine); see(app.buttons["복사"]); pause(0.5); shot("88-press-big")
+        XCUIDevice.shared.press(.home); pause(1.5); app.activate(); pause(2); shot("89-back"); XCTAssertFalse(app.buttons["잠금 풀기"].exists, "확인한 뒤에도 잠겨 있다")
+    }
+
+    func testLock() {
+        open("chat", "-locked"); let open = app.buttons["잠금 풀기"]; see(open); pause(1); shot("90-locked"); XCTAssertFalse(field.isHittable, "잠긴 화면 아래의 대화가 눌린다")
+        open.tap(); XCTAssertTrue(open.waitForNonExistence(timeout: 5)); see(field); pause(0.6); XCTAssertTrue(field.isHittable); shot("91-unlocked")
     }
 
     func testEnded() {

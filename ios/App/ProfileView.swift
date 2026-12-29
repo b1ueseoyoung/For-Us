@@ -2,7 +2,7 @@ import ForUSCore
 import SwiftUI
 
 /// 옆에서 밀려 들어오는 화면
-enum Page: Hashable { case me, partner, us, past, memo(aboutMe: Bool), settings, pro, privacy }
+enum Page: Hashable { case me, partner, us, past, memo(aboutMe: Bool), settings, look, pro, privacy }
 
 extension View {
     /// 밀려 들어온 화면의 위쪽 제목

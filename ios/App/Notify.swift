@@ -19,6 +19,9 @@ import UserNotifications
         guard (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])) == true else { return }
         UIApplication.shared.registerForRemoteNotifications()
     }
+    /// 아이폰 설정에서 이 앱의 알림을 꺼 두었는지
+    static func blocked() async -> Bool { await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .denied }
+    static func settings() { if let url = URL(string: UIApplication.openNotificationSettingsURLString) { UIApplication.shared.open(url) } }
     static func clear() {
         UNUserNotificationCenter.current().removeAllDeliveredNotifications()
         UNUserNotificationCenter.current().setBadgeCount(0)

@@ -44,7 +44,7 @@ struct HomeView: View {
         .fullScreenCover(item: $report) { ReportView(term: $0) }
         .sheet(item: $asking, onDismiss: { let run = after; after = nil; run?() }) { m in ConsentSheet { yes in store.edit { $0.ai = yes }; after = { remember(m) }; asking = nil } }
         .onChange(of: store.knocks) { path = []; report = nil; shown = nil; event = nil; toast = nil; go(.chat) }
-        .task { if store.live { await Notify.ask() }; await store.count() }
+        .task { if store.live && store.prefs.bell { await Notify.ask() }; await store.count() }
     }
     @ViewBuilder private func screen(_ p: Page) -> some View {
         switch p {
@@ -54,6 +54,7 @@ struct HomeView: View {
         case .us: UsView()
         case .memo(let aboutMe): MemoView(aboutMe: aboutMe, detail: detail)
         case .settings: SettingsView { path.append($0) }
+        case .look: LookView()
         case .pro: ProView { path.append($0) }
         case .privacy: PrivacyView()
         }
@@ -86,7 +87,7 @@ struct HomeView: View {
                 VStack(spacing: 0) {
                     HeadView(tab: tab, news: news, spots: spots, open: { toast = nil; path.append($0) }) { go($0) }
                     switch tab {
-                    case .chat: ChatView(draft: $draft, jump: $jump, covered: !path.isEmpty, spots: spots, hidden: hidden, flying: flight?.id, shining: shining, working: working, send: send, landed: landed, lift: lift, remember: remember)
+                    case .chat: ChatView(draft: $draft, jump: $jump, covered: !path.isEmpty, spots: spots, hidden: hidden, flying: flight?.id, shining: shining, working: working, send: send, landed: landed, lift: lift, remember: remember).chatSize()
                     case .memory: MemoryView(place: $place, open: { toast = nil; path.append($0) }, detail: detail, added: added, report: { toast = nil; report = $0 }, dismissed: dismissed)
                     }
                 }
@@ -94,7 +95,7 @@ struct HomeView: View {
                 .accessibilityHidden(focus != nil)
                 Color.canvas.opacity(dim ? 0.46 : 0).ignoresSafeArea().allowsHitTesting(false)
                 if let focus { FocusView(focus: focus, size: geo.size, saved: store.memory(of: focus.message), open: $dim) { act($0, focus.message) }.id(focus.message.id) }
-                if let f = flight, let to = f.to { FlightView(flight: f, to: to) { flight = nil }.id(f.id) }
+                if let f = flight, let to = f.to { FlightView(flight: f, to: to) { flight = nil }.chatSize().id(f.id) }
                 if let spark { SparkView(spark: spark, color: tone.ours) }
                 if let toast { ToastView(toast: toast).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom).padding(.horizontal, 16).padding(.bottom, 76).id(toast.id) }
             }
@@ -244,7 +245,7 @@ private struct FocusView: View {
         let left = { (w: CGFloat) in min(max(mine ? r.maxX - w : r.minX, 10), size.width - w - 10) }
         ZStack(alignment: .topLeading) {
             Color.clear.contentShape(Rectangle()).ignoresSafeArea().onTapGesture { close(.none) }.accessibilityLabel("닫기").accessibilityAddTraits(.isButton)
-            BubbleBody(message: m, first: true).frame(width: r.width, height: r.height)
+            BubbleBody(message: m, first: true).chatSize().frame(width: r.width, height: r.height)
                 .shadow(color: .black.opacity(open ? 0.28 : 0), radius: 18, y: 14)
                 .scaleEffect(open ? 1.03 : 0.97, anchor: mine ? .trailing : .leading).offset(x: r.minX, y: open ? y : r.minY)
             HStack(spacing: 0) {

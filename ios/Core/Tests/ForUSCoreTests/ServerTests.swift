@@ -70,7 +70,7 @@ final class ServerTests: XCTestCase {
     }
 
     func testLeaving() async throws {
-        let (a, b) = try await pair(); try await a.device(String(repeating: "ab", count: 32), on: true); try await a.device(String(repeating: "ab", count: 32), on: false)
+        let (a, b) = try await pair(); try await a.device(String(repeating: "ab", count: 32), shows: false); try await a.device(String(repeating: "ab", count: 32), shows: nil)
         try await b.leave(); let day = try await a.linked(); XCTAssertNil(day)
         try await a.erase(apple: nil); await fails(.signedOut) { _ = try await a.pull() }
     }

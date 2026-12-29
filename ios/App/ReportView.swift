@@ -265,9 +265,10 @@ struct ReportView: View {
     @ViewBuilder private func tools(_ ink: Color) -> some View {
         if let s = reel.slide {
             if s.id == "end" {
+                let night = term.season == .autumn || term.season == .winter
                 HStack(spacing: 8) {
-                    WideButton(title: "사진 고르고 공유", fill: .on, text: .white, line: term.season == .autumn || term.season == .winter) { choose() }
-                    WideButton(title: "처음부터 다시", fill: .white, text: .on) { reel.go(0) }
+                    WideButton(title: "사진 고르고 공유", fill: night ? .white : .on, text: night ? .on : .white) { choose() }
+                    WideButton(title: "처음부터 다시", fill: .white.opacity(night ? 0.16 : 1), text: night ? .white : .on) { reel.go(0) }
                 }
             } else if s.share && !reel.waiting {
                 HStack(spacing: 8) {

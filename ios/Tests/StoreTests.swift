@@ -1,5 +1,6 @@
 import ForUSCore
 import SwiftData
+import SwiftUI
 import XCTest
 @testable import ForUS
 
@@ -136,6 +137,30 @@ import XCTest
         a.older(); XCTAssertEqual(a.messages.count, 100); XCTAssertFalse(a.hasOlder)
     }
 
+    func testSettingsStayOnThisPhone() async throws {
+        let defaults = UserDefaults(suiteName: UUID().uuidString)!
+        func open() throws -> Store { Store(relay: Post.Window(post: post, me: 0, thinks: false), container: try ModelContainer(for: Schema(Store.models), configurations: ModelConfiguration(UUID().uuidString, isStoredInMemoryOnly: true)), defaults: defaults) }
+        let s = try open(); XCTAssertEqual(s.prefs, Store.Prefs()); XCTAssertFalse(s.shut)
+        s.prefer { $0.size = 3; $0.shade = .dark; $0.lock = true }; try await s.unlink()
+        let again = try open(); XCTAssertEqual(again.prefs, s.prefs, "연결을 끊어도 고른 설정은 남는다"); XCTAssertTrue(again.shut, "잠가 두었으면 잠긴 채로 열린다")
+        defaults.set(Data(#"{"size":2}"#.utf8), forKey: "prefs"); let old = try open()
+        XCTAssertEqual(old.prefs.size, 2, "설정이 늘어도 전에 고른 것은 남는다"); XCTAssertTrue(old.prefs.bell)
+        XCTAssertEqual(DynamicTypeSize.large.moved(4), .accessibility1); XCTAssertEqual(DynamicTypeSize.xSmall.moved(-2), .xSmall)
+    }
+
+    func testNotificationsFollowTheSettings() async throws {
+        a.phone("ab"); try await Task.sleep(for: .milliseconds(200)); var phones = await post.phones; XCTAssertEqual(phones, ["ab": true])
+        try await a.notify(bell: true, shows: false); phones = await post.phones; XCTAssertEqual(phones, ["ab": false])
+        try await a.notify(bell: false, shows: false); phones = await post.phones; XCTAssertEqual(phones, [:])
+        await post.cut(true); do { try await a.notify(bell: true, shows: true); XCTFail("닿지 못했는데 바뀌었다") } catch {}
+        XCTAssertFalse(a.prefs.bell, "서버에 적지 못하면 되돌린다")
+    }
+
+    func testLockedScreenDoesNotReadMessages() async {
+        b.shut = true; let m = a.send(text: "안녕"); await settle(); b.see(); await settle(); XCTAssertEqual(m.stage, .got)
+        b.shut = false; b.see(); await settle(); XCTAssertEqual(m.stage, .read)
+    }
+
     func testEverythingSurvivesRestart() async throws {
         let url = URL.temporaryDirectory.appending(path: "\(UUID()).store"), defaults = UserDefaults(suiteName: UUID().uuidString)!
         func open() throws -> Store { Store(relay: Post.Window(post: post, me: 0, thinks: false), container: try ModelContainer(for: Schema(Store.models), configurations: ModelConfiguration(url: url)), defaults: defaults) }
@@ -217,6 +242,8 @@ import XCTest
 actor Post {
     private var day: Date?, box: [(to: Int, mail: Envelope)] = [], down = false, deaf = false, album: [UUID: Data] = [:], gone = false, left = 1
     var said: [String] = []
+    /// 알림을 받는 휴대폰과 내용을 보일지
+    private(set) var phones: [String: Bool] = [:]
     var photos: Int { album.count }
     /// 사진이 7일을 넘겨 지워진 것처럼
     func expire(_ on: Bool) { gone = on }
@@ -237,10 +264,12 @@ actor Post {
         func fetch(_ id: UUID) async throws -> Data { try await post.show(id) }
         func drop(_ id: UUID) async throws { await post.toss(id) }
         func leave() async throws { try await post.part() }
+        func device(_ token: String, shows: Bool?) async throws { try await post.phone(token, shows) }
         func think(_ text: String, at: Date) async throws -> (Thought, left: Int?) { try await post.think(text) }
     }
     private func keep(_ id: UUID, _ photo: Data) throws { try line(); if !gone { album[id] = photo } }
     private func show(_ id: UUID) throws -> Data { try line(); guard let p = album[id] else { throw RelayError.notFound }; return p }
+    private func phone(_ token: String, _ shows: Bool?) throws { try line(); phones[token] = shows }
     private func toss(_ id: UUID) { album[id] = nil }
     private func part() throws { try line(); day = nil; box = [] }
     private func think(_ text: String) throws -> (Thought, left: Int?) {

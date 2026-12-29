@@ -47,9 +47,9 @@ public actor Server: Relay {
     public func pull() async throws -> [Envelope] { try await call("pull") }
     public func ack(_ ids: [UUID]) async throws { let _: Int = try await call("ack", ["ids": ids]) }
     public func leave() async throws { let _: Nothing = try await call("leave") }
-    public func device(_ token: String, on: Bool) async throws {
-        struct Args: Encodable { var token: String, sandbox: Bool? }
-        let _: Nothing = try await call(on ? "device" : "undevice", Args(token: token, sandbox: on ? sandbox : nil))
+    public func device(_ token: String, shows: Bool?) async throws {
+        struct Args: Encodable { var token: String, sandbox: Bool?, shows: Bool? }
+        let _: Nothing = try await call(shows == nil ? "undevice" : "device", Args(token: token, sandbox: shows == nil ? nil : sandbox, shows: shows))
     }
     public func plus() async throws -> Plus {
         let left: Int? = try await call("quota"), until: Double? = try await call("pro")

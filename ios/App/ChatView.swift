@@ -23,7 +23,7 @@ struct ChatView: View {
             if store.messages.isEmpty { hello } else { list }
             if store.pair.ended == true { ended } else { dock }
         }
-        .onChange(of: covered ? nil : store.messages.first?.id, initial: true) { if !covered { store.see() } }
+        .onChange(of: covered || store.shut ? nil : store.messages.first?.id, initial: true) { if !covered { store.see() } }
         .onChange(of: picked) { if let picked { Task { await add(picked) } } }
         .alert("이 파일은 사진으로 열 수 없어요", isPresented: $badPhoto) {}
         .alert("새로 연결할까요?", isPresented: $restart) {

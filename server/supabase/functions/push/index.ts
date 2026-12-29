@@ -15,12 +15,12 @@ export default serve(async (r) => {
   if (!m || !m.devices.length) return json({ sent: 0 }); // 그새 앱이 받아 갔다
   const body = m.kind === "photo" ? "사진을 보냈어요" : m.kind === "plan" ? `약속을 적었어요: ${m.text ?? ""}` : m.text ?? "";
   // 이름과 별명은 서버가 모른다. 휴대폰의 확장이 받아서 바꿔 적는다
-  const load = JSON.stringify({ aps: { alert: { title: "ForUS", body }, sound: "default", badge: m.badge, "mutable-content": 1, "thread-id": "chat" }, kind: m.kind, id });
+  const load = (shows: boolean) => JSON.stringify({ aps: { alert: { title: "ForUS", body: shows ? body : m.kind === "plan" ? "약속을 적었어요" : "메시지를 보냈어요" }, sound: "default", badge: m.badge, "mutable-content": 1, "thread-id": "chat" }, kind: m.kind, id });
   const token = await pass();
-  const sent = await Promise.all(m.devices.map(async (d: { token: string; sandbox: boolean }) => {
+  const sent = await Promise.all(m.devices.map(async (d: { token: string; sandbox: boolean; shows?: boolean }) => {
     const host = env("APNS_URL") ?? (d.sandbox ? "https://api.sandbox.push.apple.com" : "https://api.push.apple.com");
     const a = await fetch(`${host}/3/device/${d.token}`, {
-      method: "POST", body: load,
+      method: "POST", body: load(d.shows !== false),
       headers: { authorization: `bearer ${token}`, "apns-topic": need("APPLE_BUNDLE"), "apns-push-type": "alert", "apns-priority": "10", "apns-collapse-id": id, "apns-expiration": `${Math.floor(Date.now() / 1000) + 7 * 86400}` },
     });
     const why = a.ok ? null : (await a.json().catch(() => ({}))).reason;
