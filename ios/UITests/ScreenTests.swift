@@ -137,7 +137,9 @@ import XCTest
     }
     func testCourseWithoutAI() {
         open("chat"); see(field); field.tap(); field.typeText("토요일에 어디 갈까?"); app.buttons["보내기"].tap(); let ask = app.buttons["데이트 코스 짜기"]; see(ask); ask.tap()
-        let box = app.textFields["가고 싶은 곳"]; see(box); box.tap(); box.typeText("서울숲, 남산, 성수 카페, 모르는 곳"); app.buttons["넣기"].tap(); app.buttons["순서 짜기"].tap(); see(text("가까운 순서로 정했어요")); see(text("찾지 못한 곳: 모르는 곳")); pause(0.6); shot("131-course-near")
+        let box = app.textFields["가고 싶은 곳"]; see(box); pause(0.8); box.tap() // 시트가 다 올라온 뒤에 누른다
+        if !app.keyboards.firstMatch.waitForExistence(timeout: 5) { shot("131-course-no-keyboard"); box.tap(); see(app.keyboards.firstMatch) }
+        box.typeText("서울숲, 남산, 성수 카페, 모르는 곳"); app.buttons["넣기"].tap(); app.buttons["순서 짜기"].tap(); see(text("가까운 순서로 정했어요")); see(text("찾지 못한 곳: 모르는 곳")); pause(0.6); shot("131-course-near")
     }
 
     /// 글을 쓰는 동안 위쪽 띠가 접히고, 키보드를 내리면 돌아온다
