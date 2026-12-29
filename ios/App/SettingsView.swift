@@ -84,7 +84,7 @@ struct SettingsView: View {
     private var note: String {
         if store.pair.ai != true { return "꺼 두면 이 휴대폰 안에서만 정리해요" }
         if store.plus.until != nil { return "구독 중이라 마음껏 쓸 수 있어요" }
-        return store.plus.left.map { "이번 달 \($0)번 남았어요" } ?? "고른 메시지만 Google AI로 보내요"
+        return store.plus.left.map { "이번 달 \($0)번 남았어요" } ?? "고른 메시지와 장소만 Google AI로 보내요"
     }
     private func line(_ title: String, _ side: String = "", _ go: @escaping () -> Void) -> some View {
         Button(action: go) { Row(title: title) { HStack(spacing: 6) { Text(side); Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)) }.foregroundStyle(Color.sub) } }.buttonStyle(.plain)
@@ -111,9 +111,9 @@ struct ConsentSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text("AI로 정리할까요?").type(23, .extrabold, -0.05)
-            Text("선택한 메시지만 일회성 분석되며 서버 저장 및 AI 학습에 사용되지 않습니다.").type(16, .semibold).lineSpacing(4).padding(.top, 10)
+            Text("선택한 메시지와 장소만 일회성 분석되며 서버 저장 및 AI 학습에 사용되지 않습니다.").type(16, .semibold).lineSpacing(4).padding(.top, 10)
             VStack(alignment: .leading, spacing: 9) {
-                point("고른 메시지 하나만 Google LLC(미국)의 AI로 보내요. 나머지 대화는 보내지 않아요.")
+                point("‘기억하기’로 고른 메시지 하나, 또는 데이트 코스에 적은 장소와 시간만 Google LLC(미국)의 AI로 보내요. 나머지 대화는 보내지 않아요.")
                 point("전화번호, 이메일, 비밀번호, 계좌번호, 카드번호, 주민등록번호, 상세 주소는 가리고 보내요.")
                 point("Google은 부정 사용을 막으려고 보낸 내용을 최대 55일 동안 보관할 수 있어요.")
                 point("동의하지 않아도 이 휴대폰 안에서 정리해 드려요. 설정에서 언제든 바꿀 수 있어요.")

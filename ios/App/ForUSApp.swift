@@ -46,7 +46,7 @@ struct RootView: View {
         precondition(!key.hasPrefix("sb_secret_"), "앱에는 publishable key 만 넣는다")
         if defaults.data(forKey: "pair") == nil { Vault.save(nil) } // 앱을 지웠다 다시 깔아도 키체인은 남는다
         let session = Vault.load(), server = Server(url: url, key: key, session: session, sandbox: sandbox) { Vault.save($0) }
-        return Store(relay: server, container: box, defaults: defaults, door: Gate(url: url, key: key, server: server, defaults: defaults), shop: info("ForUSShop").map { CatShop(key: $0, user: session?.user) }, live: true)
+        return Store(relay: server, container: box, defaults: defaults, door: Gate(url: url, key: key, server: server, defaults: defaults), shop: info("ForUSShop").map { CatShop(key: $0, user: session?.user) }, atlas: AppleAtlas(), live: true)
     }
     private static func info(_ name: String) -> String? { (Bundle.main.object(forInfoDictionaryKey: name) as? String).flatMap { $0.isEmpty ? nil : $0 } }
 

@@ -147,6 +147,10 @@ struct HomeView: View {
         case .keep: remember(m)
         case .start(let w): decide(w)
         case .again: if let p = m.play?.again { play(p) }
+        case .book:
+            guard let x = withAnimation(.forus, { store.book(m) }) else { return }
+            Haptic.send(); if tab == .chat { news = true }
+            show("두 사람 달력에 넣었어요", .init(title: "보기") { find(x) })
         }
     }
 

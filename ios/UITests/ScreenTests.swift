@@ -125,6 +125,21 @@ import XCTest
         app.buttons["같이 정하기"].tap(); app.buttons["사다리타기"].tap(); app.buttons["밥값 넣기"].tap(); app.buttons["사다리 타기"].tap(); pause(1); see(app.buttons["한 번 더 타기"]); pause(0.6); shot("124-ladder-one"); see(text("통과"))
     }
 
+    /// 갈 곳을 적으면 순서와 시각을 짜 주고, 대화로 보낸 뒤 두 사람 달력에 넣는다
+    func testCourse() {
+        open("chat", "-ai"); see(field); app.buttons["같이 정하기"].tap(); app.buttons["데이트 코스"].tap(); let box = app.textFields["가고 싶은 곳"]; see(box); XCTAssertFalse(app.buttons["순서 짜기"].isEnabled)
+        box.tap(); box.typeText("우동집, 성수 카페, 서울숲, 비밀 장소"); app.buttons["넣기"].tap(); see(app.buttons["비밀 장소 빼기"]); app.buttons["비밀 장소 빼기"].tap(); pause(0.5); shot("125-course-sheet")
+        app.buttons["순서 짜기"].tap(); see(app.buttons["동의하고 AI로 정리하기"]); pause(0.5); shot("126-course-consent"); app.buttons["동의하고 AI로 정리하기"].tap()
+        see(app.buttons["대화에 보내기"]); see(text("AI가 정한 순서예요")); pause(0.6); shot("127-course-result")
+        app.buttons["우동집 앞으로 옮기기"].tap(); see(text("직접 바꾼 순서예요")); app.buttons["대화에 보내기"].tap()
+        let book = app.buttons["두 사람 달력에 넣기"]; see(text("나, 데이트 코스를 짰어요")); see(book); pause(0.8); shot("128-course-chat")
+        book.tap(); see(app.buttons["보기"]); XCTAssertFalse(book.exists); shot("129-course-booked"); app.buttons["보기"].tap(); see(text("서울숲 데이트")); pause(0.5); shot("130-course-calendar")
+    }
+    func testCourseWithoutAI() {
+        open("chat"); see(field); field.tap(); field.typeText("토요일에 어디 갈까?"); app.buttons["보내기"].tap(); let ask = app.buttons["데이트 코스 짜기"]; see(ask); ask.tap()
+        let box = app.textFields["가고 싶은 곳"]; see(box); box.tap(); box.typeText("서울숲, 남산, 성수 카페, 모르는 곳"); app.buttons["넣기"].tap(); app.buttons["순서 짜기"].tap(); see(text("가까운 순서로 정했어요")); see(text("찾지 못한 곳: 모르는 곳")); pause(0.6); shot("131-course-near")
+    }
+
     /// 글을 쓰는 동안 위쪽 띠가 접히고, 키보드를 내리면 돌아온다
     func testBandFolds() {
         open("chat"); let band = button("민호", "칼퇴"), last = text("토요일 7시에 성수역에서 볼까?"); see(band); let low = last.frame.minY

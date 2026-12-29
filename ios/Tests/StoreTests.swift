@@ -237,6 +237,25 @@ import XCTest
         x = await s.think(s.send(text: "나 고수 못 먹어")); XCTAssertNil(x, "다 쓰면 휴대폰의 규칙으로"); XCTAssertEqual(s.plus.left, 0)
     }
 
+    func testCourseIsMade() async throws {
+        let s = try make(0, "지우", .apricot, ai: true), start = Calendar.current.date(byAdding: .day, value: 2, to: .now)!; await s.sync()
+        var (xs, by) = await s.route(["서울숲", "우동집"], from: start); XCTAssertEqual(by, .off, "동의하기 전에는 보내지 않는다"); XCTAssertEqual(xs.map(\.name), ["서울숲", "우동집"])
+        s.edit { $0.ai = true }; (xs, by) = await s.route(["서울숲", "우리 집 010-1234-5678"], from: start); XCTAssertEqual(by, .ai); XCTAssertEqual(xs.map(\.name), ["우리 집 010-1234-5678", "서울숲"], "보여 주는 이름은 적은 그대로")
+        let said = await post.said; XCTAssertFalse(said.joined().contains("1234"), "번호는 가려서 보낸다"); (xs, by) = await s.route(["가", "나"], from: start); XCTAssertEqual(by, .used); XCTAssertEqual(xs.map(\.name), ["가", "나"])
+    }
+    func testCourseGoesOnBothCalendars() async throws {
+        let m = a.send(play: .course(Course.build([.init("서울숲"), .init("우동집")], from: .now.addingTimeInterval(200_000)))); await settle()
+        let got = b.messages.first { $0.id == m.id }!; let x = try XCTUnwrap(b.book(got)); XCTAssertNil(b.book(got), "한 번만 넣는다"); await settle()
+        XCTAssertEqual(x.name, "서울숲 데이트"); XCTAssertEqual(plans.a?.name, "서울숲 데이트"); XCTAssertEqual(plans.a?.place, "서울숲, 우동집"); XCTAssertNotNil(a.memory(of: m), "보낸 쪽에서도 넣은 것으로 보인다")
+    }
+
+    /// Apple 지도가 우리나라 장소를 얼마나 찾는지 적어 둔다. 바깥 서비스라서 결과로 실패시키지는 않는다
+    func testMapFindsKoreanPlaces() async {
+        let names = ["서울숲", "성수역", "남산서울타워", "어니언 성수", "대림창고", "코엑스", "해운대", "북촌한옥마을", "성수동 카페", "롯데월드타워"], found = await AppleAtlas().find(names)
+        for (n, p) in zip(names, found) { print("MAP \(n): \(p.count)곳 \(p.prefix(2).map { String(format: "%.4f,%.4f", $0.lat, $0.lng) })") }
+        let picked = Course.settle(found); print("MAP 고른 곳: \(zip(names, picked).map { "\($0)=\($1 == nil ? "없음" : "있음")" })")
+    }
+
     func testLinksOpenTheRightPlace() throws {
         let s = try make(0, "지우", .apricot); s.visit(URL(string: "forus://join/482913")!); XCTAssertEqual(s.invited, "482913"); s.visit(URL(string: "forus://chat")!); XCTAssertEqual(s.knocks, 1)
         a.visit(URL(string: "forus://join/482913")!); XCTAssertNil(a.invited, "이미 이어진 사람은 링크를 눌러도 그대로")
@@ -279,6 +298,7 @@ actor Post {
         func leave() async throws { try await post.part() }
         func device(_ token: String, shows: Bool?) async throws { try await post.phone(token, shows) }
         func think(_ text: String, at: Date) async throws -> (Thought, left: Int?) { try await post.think(text) }
+        func route(_ places: [String], _ gaps: [[Int]], at: Date) async throws -> ([Course.Leg], left: Int?) { let (_, left) = try await post.think(places.joined(separator: " ")); return (places.indices.reversed().map { .init(i: $0, stay: 60, tip: nil) }, left) }
     }
     private func keep(_ id: UUID, _ photo: Data) throws { try line(); if !gone { album[id] = photo } }
     private func show(_ id: UUID) throws -> Data { try line(); guard let p = album[id] else { throw RelayError.notFound }; return p }

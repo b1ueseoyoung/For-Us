@@ -62,9 +62,17 @@ public actor Server: Relay {
     public nonisolated var thinks: Bool { true }
     public func think(_ text: String, at: Date) async throws -> (Thought, left: Int?) {
         struct Answer: Decodable { var item: Thought, left: Int? }
-        let f = DateFormatter(); f.locale = Locale(identifier: "ko_KR"); f.dateFormat = "yyyy-MM-dd EEEE HH:mm"
-        let a: Answer = try await function("remember", ["text": text, "at": f.string(from: at)])
+        let a: Answer = try await function("remember", ["text": text, "at": Self.spoken(at)])
         return (a.item, a.left)
+    }
+    public func route(_ places: [String], _ gaps: [[Int]], at: Date) async throws -> ([Course.Leg], left: Int?) {
+        struct Ask: Encodable { var places: [String], gaps: [[Int]], at: String }
+        struct Answer: Decodable { var stops: [Course.Leg], left: Int? }
+        let a: Answer = try await function("course", Ask(places: places, gaps: gaps, at: Self.spoken(at)))
+        return (a.stops, a.left)
+    }
+    private static func spoken(_ d: Date) -> String {
+        let f = DateFormatter(); f.locale = Locale(identifier: "ko_KR"); f.dateFormat = "yyyy-MM-dd EEEE HH:mm"; return f.string(from: d)
     }
     public func erase(apple: String?) async throws {
         let _: Nothing = try await function("erase", ["apple": apple])

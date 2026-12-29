@@ -1,5 +1,6 @@
 // 고른 말풍선 하나를 정리한다. 받은 글은 답을 돌려주는 순간 사라지고, 어디에도 적지 않는다.
-import { env, json, need, rpc, serve, Stop } from "../_shared/kit.ts";
+import { gemini } from "../_shared/ai.ts";
+import { json, rpc, serve, Stop } from "../_shared/kit.ts";
 
 const lists = ["좋아하는 거", "싫어하는 거", "못 먹는 거", "먹고 싶은 거", "가고 싶은 곳", "갖고 싶은 거", "기억할 것"];
 const maybe = { type: "STRING", nullable: true };
@@ -26,24 +27,7 @@ const rules = `연인 사이 메신저에서 사용자가 고른 말 한마디�
 export default serve(async (r) => {
   const { text, at } = await r.json();
   if (typeof text !== "string" || !text.trim() || text.length > 1000 || typeof at !== "string" || at.length > 40) throw new Stop(400, "bad");
-  const key = need("GEMINI_KEY");
-  const left = await rpc(r, "spend");
+  const think = gemini(), left = await rpc(r, "spend");
   if (left === -1) throw new Stop(429, "used_up");
-
-  const base = env("GEMINI_URL") ?? "https://generativelanguage.googleapis.com", model = env("GEMINI_MODEL") ?? "gemini-3.5-flash-lite";
-  const a = await fetch(`${base}/v1beta/models/${model}:generateContent`, {
-    method: "POST",
-    headers: { "content-type": "application/json", "x-goog-api-key": key },
-    signal: AbortSignal.timeout(8000),
-    body: JSON.stringify({
-      store: false, // Google 쪽 기록도 끈다
-      systemInstruction: { parts: [{ text: rules }] },
-      contents: [{ role: "user", parts: [{ text: `말한 때: ${at}\n말: ${JSON.stringify(text)}` }] }],
-      generationConfig: { temperature: 0, maxOutputTokens: 300, responseMimeType: "application/json", responseSchema: shape },
-    }),
-  }).catch(() => { throw new Stop(502, "ai"); });
-  if (!a.ok) { await a.body?.cancel(); throw new Stop(502, "ai"); }
-  let item;
-  try { item = JSON.parse((await a.json()).candidates[0].content.parts.map((p: { text?: string }) => p.text ?? "").join("")); } catch { throw new Stop(502, "ai"); }
-  return json({ item, left });
+  return json({ item: await think(rules, `말한 때: ${at}\n말: ${JSON.stringify(text)}`, shape, 300), left });
 });

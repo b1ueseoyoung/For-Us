@@ -37,16 +37,19 @@ public enum Dates {
                 day = plus((target - now + 7) % 7)
             }
         }
-        if let t = time.first(text), var hour = t.int(2), hour <= 24 {
-            let part = t[1]
-            let pm = part.map { "오후점심저녁밤".contains($0) } ?? (1...7).contains(hour)
-            if hour < 12 && pm { hour += 12 }
-            let minute = t[4] != nil ? 30 : min(t.int(3) ?? 0, 59)
+        if var (hour, minute) = clock(text) {
             var d = day ?? today
             if hour == 24 { d = plus(1, d); hour = 0 }
             return When(at: cal.date(bySettingHour: hour, minute: minute, second: 0, of: d) ?? d, hasTime: true)
         }
         return day.map { When(at: $0, hasTime: false) }
+    }
+
+    /// 말에 적힌 시각. 오전, 오후가 없으면 1~7시는 오후로 본다
+    static func clock(_ text: String) -> (hour: Int, minute: Int)? {
+        guard let t = time.first(text), let hour = t.int(2), hour <= 24 else { return nil }
+        let pm = t[1].map { "오후점심저녁밤".contains($0) } ?? (1...7).contains(hour)
+        return (hour < 12 && pm ? hour + 12 : hour, t[4] != nil ? 30 : min(t.int(3) ?? 0, 59))
     }
 
     /// 사귄 날이 1일

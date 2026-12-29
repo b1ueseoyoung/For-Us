@@ -74,7 +74,8 @@ struct ChatView: View {
     private func nudges(_ all: [Message]) -> [UUID: Nudge] {
         var found: [UUID: Nudge] = [:]
         if store.pair.ended == true { return found }
-        if let last = all.prefix(3).first(where: { $0.game != nil }), last.played { found[last.id] = .again(last.play?.way ?? .wheel) } // 방금 한 놀이는 한 번 더 할 수 있다
+        if let last = all.prefix(3).first(where: { $0.game != nil }), last.played, let w = last.play?.way, w != .course { found[last.id] = .again(w) } // 방금 한 놀이는 한 번 더 할 수 있다
+        if let c = all.prefix(12).first(where: { $0.play?.way == .course }), store.memory(of: c) == nil, let end = c.play?.stops?.last?.at, end > .now { found[c.id] = .book }
         for (i, m) in all.prefix(12).enumerated() {
             guard let text = m.text, m.game == nil else { continue }
             if let w = Play.asks(text) { // "내일 뭐 먹지?" 는 약속이 아니라 아직 정하지 못한 말이다
@@ -160,15 +161,23 @@ struct Look: Equatable {
 
 /// 말풍선 아래에서 권하는 것
 enum Nudge: Equatable {
-    case keep(Remember.Kind), start(Play.Way), again(Play.Way)
+    case keep(Remember.Kind), start(Play.Way), again(Play.Way), book
     var title: String {
         switch self {
         case .keep(let k): k == .plan ? "약속으로 기억하기" : "메모장에 적기"
-        case .start(let w): w == .wheel ? "룰렛으로 정하기" : "사다리로 정하기"
+        case .start(let w): w == .wheel ? "룰렛으로 정하기" : w == .ladder ? "사다리로 정하기" : "데이트 코스 짜기"
         case .again(let w): w == .wheel ? "한 번 더 돌리기" : "한 번 더 타기"
+        case .book: "두 사람 달력에 넣기"
         }
     }
-    var icon: String? { if case .keep = self { nil } else { "dice" } }
+    var icon: String? {
+        switch self {
+        case .keep: nil
+        case .book: "calendar"
+        case .start(.course): "map"
+        case .start, .again: "dice"
+        }
+    }
 }
 
 private struct MessageRow: View {

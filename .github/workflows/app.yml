@@ -61,7 +61,7 @@ jobs:
         part: ${{ fromJSON(contains(github.event.head_commit.message, '[묶음 1]') && '[1]' || contains(github.event.head_commit.message, '[묶음 2]') && '[2]' || '[1, 2]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
-    env: { SECOND: "testReport testKeyboardStays testMemo testDark testDarkPages testWritePlan testPressRightAfterLaunch testSettings testEnded testWheel testLadder" }
+    env: { SECOND: "testReport testKeyboardStays testMemo testDark testDarkPages testWritePlan testPressRightAfterLaunch testSettings testEnded testWheel testLadder testCourseWithoutAI" }
     steps:
       - uses: actions/checkout@v7
       - name: 준비
@@ -85,7 +85,7 @@ jobs:
           for t in $SECOND; do set -- "$@" "-$how-testing:ForUSUITests/ScreenTests/$t"; done
           try() {
             rm -rf "$RUNNER_TEMP/test.xcresult"
-            xcodebuild test-without-building -project ForUS.xcodeproj -scheme ForUS -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" -resultBundlePath "$RUNNER_TEMP/test.xcresult" -parallel-testing-enabled NO "$@" 2>&1 | tee "$RUNNER_TEMP/test-all.log" | grep -E "error:|Test Case|\*\* " | tee "$RUNNER_TEMP/screens/test.log"
+            xcodebuild test-without-building -project ForUS.xcodeproj -scheme ForUS -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" -resultBundlePath "$RUNNER_TEMP/test.xcresult" -parallel-testing-enabled NO "$@" 2>&1 | tee "$RUNNER_TEMP/test-all.log" | grep -E "error:|Test Case|^MAP |\*\* " | tee "$RUNNER_TEMP/screens/test.log"
           }
           if try "$@"; then exit 0; fi
           if grep -q "Test Case" "$RUNNER_TEMP/screens/test.log"; then exit 1; fi
@@ -101,14 +101,14 @@ jobs:
           set -o pipefail
           echo '{"aps":{"alert":{"title":"ForUS","body":"집 도착했어. 잘 자"},"mutable-content":1,"sound":"default"},"kind":"text"}' > "$RUNNER_TEMP/push.json"
           while sleep 6; do xcrun simctl push "$UDID" com.b1ueseoyoung.forus "$RUNNER_TEMP/push.json" >/dev/null 2>&1; done & P=$!
-          xcodebuild test-without-building -project ForUS.xcodeproj -scheme ForUS -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" -resultBundlePath "$RUNNER_TEMP/outside.xcresult" -parallel-testing-enabled NO -only-testing:ForUSUITests/ScreenTests/testOutside 2>&1 | grep -E "error:|Test Case|\*\* " | tee "$RUNNER_TEMP/screens/outside.log" || bad=1
+          xcodebuild test-without-building -project ForUS.xcodeproj -scheme ForUS -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" -resultBundlePath "$RUNNER_TEMP/outside.xcresult" -parallel-testing-enabled NO -only-testing:ForUSUITests/ScreenTests/testOutside 2>&1 | grep -E "error:|Test Case|^MAP |\*\* " | tee "$RUNNER_TEMP/screens/outside.log" || bad=1
           kill $P || true; [ -z "${bad:-}" ]
       - name: 실시간 연결 검사
         if: ${{ matrix.part == 2 && !cancelled() }}
         run: |
           set -o pipefail
           node server/test/bell.mjs & P=$!
-          (cd ios/Core && FORUS_BELL=http://127.0.0.1:9998 swift test --filter BellTests 2>&1) | grep -E "error:|Test Case|Executed" | tee "$RUNNER_TEMP/screens/bell.log" || bad=1
+          (cd ios/Core && FORUS_BELL=http://127.0.0.1:9998 swift test --filter BellTests 2>&1) | grep -E "error:|Test Case|^MAP |Executed" | tee "$RUNNER_TEMP/screens/bell.log" || bad=1
           kill $P || true; [ -z "${bad:-}" ]
       - name: 화면 올리기
         if: ${{ !cancelled() }} # 새로 올리면 바로 비켜 준다
@@ -128,7 +128,7 @@ jobs:
         working-directory: ios
         run: |
           xcrun simctl io "$UDID" recordVideo --codec h264 --force "$RUNNER_TEMP/motion.mp4" & REC=$!
-          xcodebuild test-without-building -project ForUS.xcodeproj -scheme ForUS -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" -parallel-testing-enabled NO -only-testing:ForUSUITests/ScreenTests/testMotion 2>&1 | grep -E "error:|Test Case|\*\* " | tee "$RUNNER_TEMP/motion/test.log"
+          xcodebuild test-without-building -project ForUS.xcodeproj -scheme ForUS -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" -parallel-testing-enabled NO -only-testing:ForUSUITests/ScreenTests/testMotion 2>&1 | grep -E "error:|Test Case|^MAP |\*\* " | tee "$RUNNER_TEMP/motion/test.log"
           kill -INT $REC; wait $REC || true
           swift ci/frames.swift "$RUNNER_TEMP/motion.mp4" "$RUNNER_TEMP/motion/shots" 0.1 | tee -a "$RUNNER_TEMP/motion/test.log"
           cd .. && sh ios/ci/publish.sh motion "$RUNNER_TEMP/motion"

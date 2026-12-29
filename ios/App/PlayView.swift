@@ -1,55 +1,130 @@
 import ForUSCore
 import SwiftUI
 
-/// 같이 정하기. 고를 것을 적으면 시트가 내려가고 대화에서 돌아간다
+/// 같이 정하기. 룰렛과 사다리는 시트가 내려가고 대화에서 돌아간다. 코스는 여기서 순서를 보고 나서 보낸다
 struct DecideSheet: View {
     @Environment(Store.self) private var store
     @State var way: Play.Way
     @State private var menu: [String] = []
     @State private var chores: [String] = []
+    @State private var places: [String] = []
+    @State private var start = DecideSheet.weekend
+    /// 정해진 순서. by 가 없으면 직접 바꾼 순서다
+    @State private var course: [Course.Place]?
+    @State private var by: Store.By?
+    @State private var busy = false
+    @State private var asking = false
     var done: (Play) -> Void
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Text("같이 정하기").type(23, .extrabold, -0.05).padding(.horizontal, 4).padding(.bottom, 16).accessibilityAddTraits(.isHeader)
-                HStack(spacing: 8) { ForEach(Play.Way.allCases) { tab($0) } }.padding(.bottom, 18)
-                switch way {
-                case .wheel:
-                    Picks(items: $menu, hint: "메뉴나 하고 싶은 거", most: Play.most(.wheel))
-                    let odd = Play.clash(menu, avoid: notes("못 먹는 거"))
-                    if !odd.isEmpty { Text("메모장의 못 먹는 거와 겹쳐요: \(odd.joined(separator: ", "))").type(14, .semibold).foregroundStyle(Color.sub).padding(.horizontal, 4).padding(.top, 12) }
-                    ideas("메모장에 있는 먹고 싶은 거", notes("먹고 싶은 거").filter { $0.count <= Play.longest }, $menu, Play.most(.wheel))
-                    ideas("자주 고르는 메뉴", ["한식", "중식", "일식", "양식", "분식", "치킨", "피자", "고기"], $menu, Play.most(.wheel))
-                case .ladder:
-                    Picks(items: $chores, hint: "할 일이나 낼 것", most: Play.most(.ladder))
-                    Text("둘이 번갈아 나눠 맡아요. 하나만 적으면 한 사람은 통과예요.").type(14).lineSpacing(3).foregroundStyle(Color.sub).padding(.horizontal, 4).padding(.top, 12)
-                    ideas("자주 나누는 것", ["설거지", "빨래", "장보기", "청소", "운전", "밥값", "커피값"], $chores, Play.most(.ladder))
+                if way == .course, let course { result(course) } else {
+                    Text("같이 정하기").type(23, .extrabold, -0.05).padding(.horizontal, 4).padding(.bottom, 16).accessibilityAddTraits(.isHeader)
+                    HStack(spacing: 7) { ForEach(Play.Way.allCases) { tab($0) } }.padding(.bottom, 18).disabled(busy)
+                    VStack(alignment: .leading, spacing: 0) { form }.disabled(busy)
                 }
             }
             .padding(.horizontal, 16).padding(.top, 28).padding(.bottom, 20).frame(maxWidth: .infinity, alignment: .leading)
         }
         .scrollIndicators(.hidden).scrollDismissesKeyboard(.interactively)
-        .safeAreaInset(edge: .bottom) {
-            WideButton(title: way == .wheel ? "돌리기" : "사다리 타기", fill: .ink, text: .canvas) { done(way == .wheel ? .wheel(menu) : .ladder(chores)) }
-                .disabled(!ready).opacity(ready ? 1 : 0.35).padding(.horizontal, 16).padding(.vertical, 10).background(Color.sheet)
-        }
+        .safeAreaInset(edge: .bottom) { buttons.padding(.horizontal, 16).padding(.vertical, 10).background(Color.sheet) }
+        .sheet(isPresented: $asking) { ConsentSheet { yes in store.edit { $0.ai = yes }; asking = false; arrange() } }
         .foregroundStyle(Color.ink).presentationDetents([.large]).presentationCornerRadius(28).presentationBackground(Color.sheet)
     }
-    private var ready: Bool { way == .wheel ? menu.count > 1 : !chores.isEmpty }
+
+    @ViewBuilder private var form: some View {
+        switch way {
+        case .wheel:
+            Picks(items: $menu, hint: "메뉴나 하고 싶은 거", most: Play.most(.wheel))
+            let odd = Play.clash(menu, avoid: notes("못 먹는 거"))
+            if !odd.isEmpty { Text("메모장의 못 먹는 거와 겹쳐요: \(odd.joined(separator: ", "))").type(14, .semibold).foregroundStyle(Color.sub).padding(.horizontal, 4).padding(.top, 12) }
+            ideas("메모장에 있는 먹고 싶은 거", notes("먹고 싶은 거").filter { $0.count <= Play.longest }, $menu)
+            ideas("자주 고르는 메뉴", ["한식", "중식", "일식", "양식", "분식", "치킨", "피자", "고기"], $menu)
+        case .ladder:
+            Picks(items: $chores, hint: "할 일이나 낼 것", most: Play.most(.ladder))
+            Text("둘이 번갈아 나눠 맡아요. 하나만 적으면 한 사람은 통과예요.").type(14).lineSpacing(3).foregroundStyle(Color.sub).padding(.horizontal, 4).padding(.top, 12)
+            ideas("자주 나누는 것", ["설거지", "빨래", "장보기", "청소", "운전", "밥값", "커피값"], $chores)
+        case .course:
+            Picks(items: $places, hint: "가고 싶은 곳", most: Play.most(.course), longest: Course.longest)
+            Text("두 곳부터 순서를 짜요. ‘영화 7시’처럼 시각을 함께 적으면 그때에 맞춰요.").type(14).lineSpacing(3).foregroundStyle(Color.sub).padding(.horizontal, 4).padding(.top, 12).padding(.bottom, 16)
+            Panel {
+                Row(title: "날짜") { DatePicker("날짜", selection: $start, in: Calendar.current.startOfDay(for: .now)..., displayedComponents: .date).labelsHidden() }
+                Rule()
+                Row(title: "만나는 때") { DatePicker("만나는 때", selection: $start, displayedComponents: .hourAndMinute).labelsHidden() }
+            }
+            .environment(\.locale, Locale(identifier: "ko_KR"))
+            ideas("메모장에 있는 가고 싶은 곳", notes("가고 싶은 곳").filter { $0.count <= Course.longest }, $places)
+        }
+    }
+    @ViewBuilder private var buttons: some View {
+        if way == .course, let course {
+            VStack(spacing: 8) {
+                WideButton(title: "대화에 보내기", fill: .ink, text: .canvas) { done(.course(Course.build(course, from: start))) }
+                WideButton(title: "다시 고르기") { withAnimation(.out(0.2)) { self.course = nil } }
+            }
+        } else {
+            let title = way == .wheel ? "돌리기" : way == .ladder ? "사다리 타기" : busy ? "순서를 짜고 있어요" : "순서 짜기"
+            WideButton(title: title, fill: .ink, text: .canvas) {
+                switch way {
+                case .wheel: done(.wheel(menu))
+                case .ladder: done(.ladder(chores))
+                case .course: if store.shouldAsk { asking = true } else { arrange() }
+                }
+            }
+            .disabled(!ready || busy).opacity(ready && !busy ? 1 : 0.35)
+        }
+    }
+    private var ready: Bool { way == .wheel ? menu.count > 1 : way == .ladder ? !chores.isEmpty : places.count > 1 }
+
+    // MARK: 데이트 코스
+
+    /// 다가오는 토요일 오후 2시
+    private static var weekend: Date { Calendar.current.nextDate(after: .now, matching: DateComponents(hour: 14, weekday: 7), matchingPolicy: .nextTime) ?? .now }
+    private func arrange() {
+        busy = true
+        Task {
+            let (xs, how) = await store.route(places, from: start)
+            withAnimation(.out(0.25)) { course = xs; by = how; busy = false }
+        }
+    }
+    @ViewBuilder private func result(_ xs: [Course.Place]) -> some View {
+        Text("데이트 코스").type(23, .extrabold, -0.05).padding(.horizontal, 4).accessibilityAddTraits(.isHeader)
+        Text(Say.day(start)).type(15, .semibold).foregroundStyle(Color.sub).padding(.horizontal, 4).padding(.top, 3).padding(.bottom, 18)
+        CourseList(stops: Course.build(xs, from: start)) { i in
+            withAnimation(.forus) { course?.swapAt(i, i - 1); course?[i].tip = nil; course?[i - 1].tip = nil; by = nil } // 한마디는 앞의 순서에 맞춘 말이라 옮기면 지운다
+        }
+        .padding(18).background(Color.field, in: RoundedRectangle(cornerRadius: 24))
+        Text(about(xs)).type(14).lineSpacing(4).foregroundStyle(Color.sub).padding(.horizontal, 4).padding(.top, 14)
+    }
+    /// 누가 어떻게 정했는지와, 어림한 것이 무엇인지
+    private func about(_ xs: [Course.Place]) -> String {
+        let lost = xs.filter { $0.point == nil }.map(\.name), near = lost.count >= xs.count - 1 ? "적은 순서대로" : "가까운 순서로"
+        let how = switch by {
+        case .ai: "AI가 정한 순서예요."
+        case .off: "\(near) 정했어요."
+        case .used: "이번 달 AI를 다 써서 \(near) 정했어요."
+        case .broken: "AI에 연결하지 못해서 \(near) 정했어요."
+        case nil: "직접 바꾼 순서예요."
+        }
+        return how + (lost.count < xs.count - 1 ? " 이동 시간은 거리로 어림한 값이라 실제와 다를 수 있어요." : "") + (lost.isEmpty ? "" : " 지도에서 찾지 못한 곳: \(lost.joined(separator: ", "))")
+    }
+
+    // MARK: 고를 것
+
     /// 내 메모장에서 그 제목 아래 적어 둔 것. 두 사람 것을 모두 본다
     private func notes(_ list: String) -> [String] {
         store.memories.filter { $0.day == nil && $0.list == list }.map(\.title).reduce(into: []) { if !$0.contains($1) { $0.append($1) } }
     }
     private func tab(_ w: Play.Way) -> some View {
         Button { way = w } label: {
-            Text(w == .wheel ? "룰렛" : "사다리타기").type(15.5, .bold).foregroundStyle(way == w ? Color.canvas : .ink).padding(.horizontal, 17).frame(height: 40)
+            Text(w.name).type(15.5, .bold).foregroundStyle(way == w ? Color.canvas : .ink).padding(.horizontal, 14).frame(height: 40)
                 .background(way == w ? Color.ink : .field, in: Capsule()).contentShape(Capsule())
         }
         .buttonStyle(Press()).accessibilityAddTraits(way == w ? .isSelected : [])
     }
-    @ViewBuilder private func ideas(_ title: String, _ words: [String], _ items: Binding<[String]>, _ most: Int) -> some View {
-        let left = words.filter { !items.wrappedValue.contains($0) }.prefix(12)
+    @ViewBuilder private func ideas(_ title: String, _ words: [String], _ items: Binding<[String]>) -> some View {
+        let most = Play.most(way), left = words.filter { !items.wrappedValue.contains($0) }.prefix(12)
         if !left.isEmpty {
             Text(title).type(14, .semibold).foregroundStyle(Color.sub).padding(.horizontal, 4).padding(.top, 26).padding(.bottom, 10)
             Wrap(gap: 7) {
@@ -66,11 +141,46 @@ struct DecideSheet: View {
     }
 }
 
+extension Play.Way {
+    var name: String { self == .wheel ? "룰렛" : self == .ladder ? "사다리타기" : "데이트 코스" }
+}
+
+/// 가는 순서와 시각. up 이 있으면 순서를 바꿀 수 있다
+struct CourseList: View {
+    @Environment(\.tone) private var tone
+    var stops: [Course.Stop], up: ((Int) -> Void)? = nil
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(stops.enumerated()), id: \.element.name) { i, s in
+                let next = i + 1 < stops.count ? stops[i + 1] : nil
+                HStack(alignment: .top, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(Say.clock(s.at)).type(13, .bold).monospacedDigit().foregroundStyle(Color.sub)
+                        Text(s.name).type(17.5, .extrabold, -0.04).fixedSize(horizontal: false, vertical: true)
+                        if let tip = s.tip { Text(tip).type(14).foregroundStyle(Color.sub).fixedSize(horizontal: false, vertical: true) }
+                        if let move = next?.move { Text("\(next?.walk == true ? "걸어서" : "차나 지하철로") \(move)분쯤").type(13, .semibold).monospacedDigit().foregroundStyle(tone.oursDeep).padding(.top, 9) }
+                    }
+                    .padding(.bottom, next == nil ? 0 : 18).frame(maxWidth: .infinity, alignment: .leading).accessibilityElement(children: .combine)
+                    if let up, i > 0 {
+                        Button { up(i) } label: { Image(systemName: "arrow.up").font(.system(size: 14, weight: .bold)).frame(width: 38, height: 38).background(Color.canvas, in: Circle()).contentShape(Circle()) }
+                            .buttonStyle(Press()).accessibilityLabel("\(s.name) 앞으로 옮기기")
+                    }
+                }
+                .padding(.leading, 25)
+                .overlay(alignment: .topLeading) {
+                    VStack(spacing: 4) { Circle().fill(tone.ours).frame(width: 13, height: 13); if next != nil { Capsule().fill(tone.ours.opacity(0.45)).frame(width: 3) } }.padding(.top, 2).accessibilityHidden(true)
+                }
+            }
+        }
+    }
+}
+
 /// 적는 칸과, 지금까지 고른 것
 private struct Picks: View {
     @Environment(\.tone) private var tone
     @Binding var items: [String]
-    var hint: String, most: Int
+    var hint: String, most: Int, longest = Play.longest
     @State private var typed = ""
     @FocusState private var typing: Bool
 
@@ -97,7 +207,7 @@ private struct Picks: View {
         }
     }
     private func add() {
-        let fresh = Play.items(typed).reduce(into: [String]()) { if !items.contains($1) && !$0.contains($1) { $0.append($1) } }
+        let fresh = Play.items(typed, longest: longest).reduce(into: [String]()) { if !items.contains($1) && !$0.contains($1) { $0.append($1) } }
         withAnimation(.out(0.18)) { items += fresh.prefix(max(0, most - items.count)) }
         typed = ""
     }
@@ -114,19 +224,25 @@ struct PlayCard: View {
     @State private var landed: Bool
     init(message: Message, play: Play) {
         self.message = message; self.play = play
-        _ran = State(initialValue: message.played ? 1 : 0); _landed = State(initialValue: message.played)
+        let still = message.played || play.way == .course // 코스는 돌아가는 것이 없다
+        _ran = State(initialValue: still ? 1 : 0); _landed = State(initialValue: still)
     }
 
     var body: some View {
         VStack(spacing: 14) {
-            Text(play.way == .ladder ? "사다리타기" : "룰렛").type(13.5, .bold).foregroundStyle(Color.sub).frame(maxWidth: .infinity, alignment: .leading)
-            if play.way == .ladder { ladder } else { wheel }
+            HStack { Text((play.way ?? .wheel).name); Spacer(minLength: 0); if let at = play.stops?.first?.at { Text("\(Say.short(at)) \(Say.week1(at))") } }.type(13.5, .bold).monospacedDigit().foregroundStyle(Color.sub)
+            switch play.way {
+            case .course: CourseList(stops: play.stops ?? [])
+            case .ladder: ladder
+            default: wheel
+            }
         }
         .padding(.horizontal, 16).padding(.top, 13).padding(.bottom, 17).frame(maxWidth: 272)
         .background(Color.field, in: RoundedRectangle(cornerRadius: 24))
         .task(id: covered) { await run() }
     }
     private func run() async {
+        if play.way == .course && !message.played { store.finish(message) }
         guard !covered, ran == 0 else { return }
         try? await Task.sleep(for: .milliseconds(400)) // 자리를 잡은 뒤에 돈다
         guard !Task.isCancelled else { return }

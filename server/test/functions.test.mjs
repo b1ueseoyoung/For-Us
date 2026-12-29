@@ -10,7 +10,7 @@ Object.assign(process.env, {
   S3_ENDPOINT: "https://r2.example/", S3_REGION: "auto", S3_KEY: "k", S3_SECRET: "s", S3_BUCKET: "photos",
 });
 const load = async (n) => (await import(`../supabase/functions/${n}/index.ts`)).default;
-const [photo, remember, push, pro, join, erase] = await Promise.all(["photo", "remember", "push", "pro", "join", "erase"].map(load));
+const [photo, remember, push, pro, join, erase, course] = await Promise.all(["photo", "remember", "push", "pro", "join", "erase", "course"].map(load));
 const { sign } = await import("../supabase/functions/_shared/sign.ts");
 
 let calls, answers;
@@ -51,6 +51,16 @@ test("고른 말 하나만 보내고, 기록을 끄고, 횟수를 센다", async
   answers = { "rpc/spend": 3, generateContent: { promptFeedback: { blockReason: "SAFETY" } } };
   assert.equal((await remember(ask({ text: "가", at: "x" }))).status, 502);
   assert.equal((await remember(ask({ text: "가".repeat(1001), at: "x" }))).status, 400);
+});
+
+test("데이트 코스: 적은 장소만 순서를 바꿔 돌려주고, 지어내거나 빠뜨린 답은 쓰지 않는다", async () => {
+  const say = (stops) => ({ candidates: [{ content: { parts: [{ text: JSON.stringify({ stops }) }] } }] }), want = { places: ["서울숲", "우동집"], gaps: [[0, 12], [12, 0]], at: "2027-01-02 토요일 14:00" };
+  answers = { "rpc/spend": 28, generateContent: say([{ i: 1, stay: 70, tip: " 배부터 채우기 좋아요 " }, { i: 0, stay: 9999, tip: null }]) };
+  assert.deepEqual(await (await course(ask(want))).json(), { stops: [{ i: 1, stay: 70, tip: "배부터 채우기 좋아요" }, { i: 0, stay: 300, tip: null }], left: 28 });
+  const sent = JSON.parse(calls[1].body); assert.equal(sent.store, false); assert.match(sent.contents[0].parts[0].text, /우동집/);
+  for (const bad of [[{ i: 0, stay: 60 }], [{ i: 0, stay: 60 }, { i: 0, stay: 60 }], [{ i: 0, stay: 60 }, { i: 7, stay: 60 }], [{ i: 0, stay: 60 }, { i: 1, stay: 60 }, { i: 1, stay: 60 }], null]) { answers.generateContent = say(bad); assert.equal((await course(ask(want))).status, 502); }
+  calls = []; for (const bad of [{ ...want, places: ["하나"] }, { ...want, places: ["가", ""] }, { ...want, gaps: [[0, 1]] }, { ...want, gaps: [[0, 1.5], [1, 0]] }, { ...want, places: ["가", "나".repeat(41)] }, { ...want, at: null }]) assert.equal((await course(ask(bad))).status, 400);
+  assert.equal(calls.length, 0, "잘못된 부탁에는 횟수를 쓰지 않는다"); answers["rpc/spend"] = -1; assert.equal((await course(ask(want))).status, 429); assert.equal(calls.length, 1);
 });
 
 test("실패해도 받은 글을 기록에 남기지 않는다", async () => {

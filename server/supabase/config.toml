@@ -33,6 +33,8 @@ public = false
 verify_jwt = false
 [functions.remember]
 verify_jwt = false
+[functions.course]
+verify_jwt = false
 [functions.push]
 verify_jwt = false
 [functions.pro]

@@ -123,6 +123,8 @@ public protocol Relay: Sendable {
     /// AI 를 쓸 수 있는 우체부인지
     var thinks: Bool { get }
     func think(_ text: String, at: Date) async throws -> (Thought, left: Int?)
+    /// 데이트 코스의 순서를 묻는다. gaps 는 장소 사이의 이동 시간이고 위치는 보내지 않는다
+    func route(_ places: [String], _ gaps: [[Int]], at: Date) async throws -> ([Course.Leg], left: Int?)
     func plus() async throws -> Plus
     /// 알림을 받을 휴대폰. shows 는 알림에 내용을 보일지이고, nil 이면 더 받지 않는다
     func device(_ token: String, shows: Bool?) async throws
@@ -139,6 +141,7 @@ public extension Relay {
     func drop(_ id: UUID) async throws {}
     var thinks: Bool { false }
     func think(_ text: String, at: Date) async throws -> (Thought, left: Int?) { throw RelayError.offline }
+    func route(_ places: [String], _ gaps: [[Int]], at: Date) async throws -> ([Course.Leg], left: Int?) { throw RelayError.offline }
     func plus() async throws -> Plus { Plus(left: nil, until: nil) }
     func device(_ token: String, shows: Bool?) async throws {}
     func link(_ code: String) -> URL? { nil }

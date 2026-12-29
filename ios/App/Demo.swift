@@ -39,6 +39,13 @@ actor DemoRelay: Relay {
         let plan = Remember.detect(text, at: at) == .plan
         return (Thought(kind: plan ? "plan" : "note", list: "기억할 것", title: plan ? "성수역에서 저녁 데이트" : "AI가 정리한 메모", about: "speaker", place: plan ? "성수역" : nil), left)
     }
+    /// 받은 순서를 뒤집어서 AI 가 정했다는 것이 보이게 한다
+    func route(_ places: [String], _ gaps: [[Int]], at: Date) async throws -> ([Course.Leg], left: Int?) {
+        try await Task.sleep(for: .seconds(1.2))
+        if left == 0 { throw RelayError.usedUp }
+        left -= 1; let tips = ["햇살이 좋을 때 걷기 좋아요", "걷고 나서 쉬어 가요", nil, "하루를 마무리하기 좋아요"]
+        return (places.indices.reversed().enumerated().map { Course.Leg(i: $1, stay: 70, tip: tips[$0 % 4]) }, left)
+    }
     func pull() -> [Envelope] { box.filter { $0.due <= .now }.map(\.mail) }
     func ack(_ ids: [UUID]) { box.removeAll { ids.contains($0.mail.id) } }
     private func put(_ after: Double, _ body: Envelope.Body) {
@@ -50,6 +57,13 @@ actor DemoRelay: Relay {
     func enter(_ way: Way) async throws -> UUID? { UUID(uuidString: "00000000-0000-0000-0000-000000000001") }
     func leave() async {}
     func confirm() async throws -> String? { nil }
+}
+/// 이름마다 정해 둔 자리. 모르는 이름은 찾지 못한 것으로 한다
+private struct DemoAtlas: Atlas {
+    func find(_ names: [String]) async -> [[Course.Point]] {
+        let known: [String: Course.Point] = ["서울숲": .init(37.5444, 127.0374), "성수 카페": .init(37.5419, 127.0566), "남산": .init(37.5512, 126.9882), "우동집": .init(37.5455, 127.0440)]
+        return names.map { known[$0].map { [$0] } ?? [] }
+    }
 }
 @MainActor private final class DemoShop: Shop {
     func enter(_ user: UUID) {}
@@ -64,7 +78,7 @@ actor DemoRelay: Relay {
         let box = try! ModelContainer(for: Schema(Store.models), configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let start = Calendar.current.date(byAdding: .day, value: -284, to: .now)!
         if step == "chat" { talk(box.mainContext); if full { past(box.mainContext, since: start) } }
-        let s = Store(relay: DemoRelay(linked: step == "chat" && !Launch.flag("ended") ? start : nil, thinks: Launch.flag("ai")), container: box, door: DemoDoor(), shop: DemoShop(), live: Launch.flag("glance"))
+        let s = Store(relay: DemoRelay(linked: step == "chat" && !Launch.flag("ended") ? start : nil, thinks: Launch.flag("ai")), container: box, door: DemoDoor(), shop: DemoShop(), atlas: DemoAtlas(), live: Launch.flag("glance"))
         if step != "hello" { s.edit { $0.signed = true } }
         if Launch.flag("dark") { s.prefer { $0.shade = .dark } }
         var no = Launch.flag("locked") // 처음 한 번은 그만둔 것처럼 해서 잠긴 화면을 보여 준다

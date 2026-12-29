@@ -170,6 +170,8 @@ struct Topic: Identifiable, Equatable {
     @ObservationIgnored private let defaults: UserDefaults?
     @ObservationIgnored let door: (any Door)?
     @ObservationIgnored let shop: (any Shop)?
+    /// 장소의 위치를 찾는 지도
+    @ObservationIgnored private let atlas: (any Atlas)?
     /// 진짜 서버에 붙어 있는지. 그럴 때만 알림을 받고 위젯을 채운다
     @ObservationIgnored let live: Bool
     @ObservationIgnored private var glanced: Glance??
@@ -185,8 +187,8 @@ struct Topic: Identifiable, Equatable {
     static let models: [any PersistentModel.Type] = [Message.self, Memory.self, Outgoing.self, Print.self]
 
     /// defaults 가 없으면 프로필을 저장하지 않는다(미리보기, 테스트)
-    init(relay: any Relay, container: ModelContainer, defaults: UserDefaults? = nil, door: (any Door)? = nil, shop: (any Shop)? = nil, live: Bool = false) {
-        self.relay = relay; self.defaults = defaults; self.container = container; self.door = door; self.shop = shop; self.live = live
+    init(relay: any Relay, container: ModelContainer, defaults: UserDefaults? = nil, door: (any Door)? = nil, shop: (any Shop)? = nil, atlas: (any Atlas)? = nil, live: Bool = false) {
+        self.atlas = atlas; self.relay = relay; self.defaults = defaults; self.container = container; self.door = door; self.shop = shop; self.live = live
         context = container.mainContext
         context.autosaveEnabled = false
         pair = defaults?.data(forKey: "pair").flatMap { try? JSONDecoder().decode(Pair.self, from: $0) } ?? Pair()
@@ -309,6 +311,10 @@ struct Topic: Identifiable, Equatable {
     func result(_ m: Message) -> String? {
         guard let p = m.play else { return nil }
         if p.way == .wheel { return p.items[p.pick] }
+        if let stops = p.stops, let first = stops.first {
+            let lines = stops.map { "\(Say.clock($0.at)) \($0.name)" }
+            return Say.day(first.at) + "\n" + lines.joined(separator: "\n")
+        }
         return [(pair.me.name, m.mine), (partner, !m.mine)].map { "\($0): \(p.share(starter: $1).joined(separator: ", "))" }.joined(separator: "\n")
     }
 
@@ -398,6 +404,30 @@ struct Topic: Identifiable, Equatable {
             return Remember.item(safe, at: at, thought: t)
         } catch RelayError.usedUp { plus.left = 0 } catch {}
         return nil
+    }
+    /// 데이트 코스를 누가 정했는지. 휴대폰이 정했으면 그 까닭
+    enum By { case ai, off, used, broken }
+    /// 순서를 정한다. AI 를 쓸 수 없으면 가까운 순서로 정한다
+    func route(_ names: [String], from start: Date) async -> ([Course.Place], By) {
+        let points = Course.settle(await atlas?.find(names.map { Mask.apply($0).found.allSatisfy { $0 == "상세 주소" } ? $0 : "" }) ?? [])
+        let xs = names.enumerated().map { Course.Place($1, points.indices.contains($0) ? points[$0] : nil) }
+        var by = By.off
+        if relay.thinks, pair.ai == true {
+            do {
+                let (legs, left) = try await relay.route(names.map { Mask.apply($0).text }, Course.gaps(xs), at: start)
+                plus.left = left; by = .broken
+                if let done = Course.order(xs, by: legs) { return (done, .ai) }
+            } catch RelayError.usedUp { plus.left = 0; by = .used } catch { by = .broken }
+        }
+        return (Course.near(xs, from: start).map { xs[$0] }, by)
+    }
+    /// 대화에 있는 코스를 두 사람 달력에 넣는다
+    @discardableResult func book(_ m: Message) -> Memory? {
+        guard let stops = m.play?.stops, let first = stops.first, memory(of: m) == nil else { return nil }
+        let name = "\(first.name) 데이트"
+        let x = insert(Memory(mine: true, from: m.id, title: name, when: When(at: first.at, hasTime: true), place: stops.map(\.name).joined(separator: ", "))); x.label = name
+        share(x); commit()
+        return x
     }
     func count() async {
         guard var p = try? await relay.plus() else { return }
