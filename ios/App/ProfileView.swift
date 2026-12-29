@@ -106,7 +106,7 @@ struct MeView: View {
                 HStack(spacing: 16) {
                     Rings().frame(width: 86)
                     let same = me.tint == store.pair.you.tint
-                    Text(same ? "둘 다 \(me.tint.name)이라서 \(store.partner) 색은 조금 옅게 보여요. 겹친 가운데가 우리 색이에요." : "\(store.partner)의 \(Remember.josa(store.pair.you.tint.name, "과", "와")) 겹친 가운데가 우리 색이에요.").type(14.5).lineSpacing(4).foregroundStyle(Color.sub)
+                    Text(same ? "둘 다 \(Remember.josa(me.tint.name, "이라서", "라서")) \(store.partner) 색은 조금 옅게 보여요. 겹친 가운데가 우리 색이에요." : "\(store.partner)의 \(Remember.josa(store.pair.you.tint.name, "과", "와")) 겹친 가운데가 우리 색이에요.").type(14.5).lineSpacing(4).foregroundStyle(Color.sub)
                 }
                 .padding(.top, 18).padding(.horizontal, 2)
                 head("\(store.partner) 화면에는 이렇게 보여요")

@@ -146,7 +146,7 @@ struct HomeView: View {
         case .save:
             guard let data = m.photo else { return }
             Task { show(await Album.save(data)) }
-        case .share: if let image = m.photo.flatMap(UIImage.init) { Share.open(image) }
+        case .share: if let image = m.photo.flatMap(UIImage.init(data:)) { Share.open(image) }
         }
     }
     private func enlarge(_ m: Message) {
