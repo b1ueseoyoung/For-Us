@@ -35,13 +35,23 @@ public enum Tint: String, Codable, CaseIterable, Sendable {
         case .charcoal: RGB(0x343840)
         }
     }
+    /// 화면과 리포트에서 한 사람을 나타내는 색들
+    public struct Look: Equatable, Sendable { public var fill, deep, wash, lit: RGB }
+    public var look: Look { Look(fill: fill, deep: deep, wash: wash, lit: lit) }
+    /// 옆 사람과 나란히 놓을 때의 색. 둘이 같은 색을 골랐으면 상대 쪽을 옅게 풀어서 누구 것인지 보이게 한다
+    public func beside(_ me: Tint) -> Look {
+        if self != me { return look }
+        let white = RGB(0xFFFFFF), pale = dark ? wash : fill.toward(white, 0.55)
+        return Look(fill: pale, deep: deep.toward(RGB(0), 0.4), wash: dark ? wash.toward(white, 0.55) : pale, lit: pale)
+    }
     /// 두 사람의 색이 만난 "우리 색". 순서를 바꿔도 같은 색이다.
     public static func ours(_ a: Tint, _ b: Tint) -> (fill: RGB, deep: RGB) {
         var p = a.fill.lch, q = b.fill.lch
         if a == .charcoal { p.h = q.h }; if b == .charcoal { q.h = p.h } // 차콜은 색감이 거의 없어서 상대의 색을 따른다
         var turn = q.h - p.h
         if turn > 180 { turn -= 360 } else if turn < -180 { turn += 360 }
-        let l = a.dark || b.dark ? 0.66 : (p.l + q.l) / 2 - 0.07, c = (p.c + q.c) / 2 + 0.02, h = p.h + turn / 2
+        let calm = 1 - 0.5 * max(0, abs(turn) - 115) / 65 // 색감이 서로 반대인 두 색은 가운데가 형광색으로 튀어서 그만큼 차분하게 낮춘다
+        let l = a.dark || b.dark ? 0.66 : (p.l + q.l) / 2 - 0.07, c = ((p.c + q.c) / 2 + 0.02) * calm, h = p.h + turn / 2
         return (RGB(l: l, c: c, h: h), RGB(l: 0.47, c: c, h: h))
     }
 }
@@ -71,6 +81,8 @@ public struct RGB: Equatable, Sendable {
         let b2 = 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s
         return (0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s, hypot(a, b2), atan2(b2, a) * 180 / .pi)
     }
+    /// 다른 색 쪽으로 p 만큼 다가간 색
+    public func toward(_ o: RGB, _ p: Double) -> RGB { var c = self; c.r += (o.r - r) * p; c.g += (o.g - g) * p; c.b += (o.b - b) * p; return c }
     public var hex: String { String(format: "#%02x%02x%02x", Int((r * 255).rounded()), Int((g * 255).rounded()), Int((b * 255).rounded())) }
     /// 이 색 위에 얹을 글자색. 어두운 글자가 읽히지 않으면 흰 글자
     public var ink: RGB { let dark = RGB(0x15161A); return dark.contrast(self) >= 4.5 ? dark : RGB(0xFFFFFF) }

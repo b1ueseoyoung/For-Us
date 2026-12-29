@@ -129,6 +129,10 @@ import XCTest
     func testPrivateNumbersAreHiddenInMemory() async {
         let x = a.remember(a.send(text: "내일 3시에 010-1234-5678 로 전화"))!
         XCTAssertFalse(x.title.contains("1234")); XCTAssertTrue(x.title.contains("가림"))
+        // 혼자 보는 메모에는 적힌 그대로 남는다. AI 가 가린 글로 제목을 지어 와도 같다
+        XCTAssertEqual(a.remember(a.send(text: "현관 비번 1234*"))?.title, "현관 비번 1234*")
+        let m = a.send(text: "우리 집 비번 9876*"), t = Thought(kind: "note", list: "기억할 것", title: "집 비밀번호", about: "speaker", place: nil)
+        XCTAssertEqual(a.remember(m, as: Remember.item(Mask.apply(m.text!).text, at: m.at, thought: t))?.title, "우리 집 비번 9876*")
     }
 
     func testOnlyRecentMessagesAreLoaded() async {

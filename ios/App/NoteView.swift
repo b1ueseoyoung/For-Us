@@ -100,7 +100,7 @@ struct MemoView: View {
         VStack(alignment: .leading, spacing: 0) {
             LineField(id: t.id, text: Binding { t.name } set: { set(t.id, $0) }, cursor: $cursor, label: "제목", bold: true,
                       enter: { if let first = t.lines.first { cursor = first.id } else { add(to: t.id) } }, erase: { false }, leave: { named(t.id) })
-                .overlay(alignment: .leading) { if t.name.isEmpty { Text("제목").type(17, .bold).opacity(0.4).allowsHitTesting(false).accessibilityHidden(true) } }
+                .overlay(alignment: .leading) { if t.name.isEmpty { Text("제목").type(17, .bold).opacity(0.62).allowsHitTesting(false).accessibilityHidden(true) } }
                 .modifier(Marker(aboutMe: aboutMe))
             ForEach(Array(t.lines.enumerated()), id: \.element.id) { i, l in
                 HStack(alignment: .top, spacing: 8) {
@@ -113,7 +113,7 @@ struct MemoView: View {
                     }
                 }
             }
-            Button { add(to: t.id) } label: { Text("이어서 적기").type(17).opacity(0.36).padding(.leading, 28).frame(maxWidth: .infinity, minHeight: 36, alignment: .leading).contentShape(Rectangle()) }.buttonStyle(.plain)
+            Button { add(to: t.id) } label: { Text("이어서 적기").type(17).foregroundStyle(Color.sub).padding(.leading, 28).frame(maxWidth: .infinity, minHeight: 36, alignment: .leading).contentShape(Rectangle()) }.buttonStyle(.plain)
         }
     }
     private func chip(_ title: String, _ run: @escaping () -> Void) -> some View {

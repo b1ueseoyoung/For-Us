@@ -9,7 +9,7 @@ extension Color {
     static let canvas = Color(light: .white, dark: .black)
     static let field = Color(light: solid(0xF3F3F1), dark: solid(0x1C1C1E))
     static let ink = Color(light: solid(0x15161A), dark: solid(0xF5F5F7))
-    static let sub = Color(light: solid(0x74767C), dark: solid(0x97999F))
+    static let sub = Color(light: solid(0x6C6E74), dark: solid(0x97999F))
     static let raised = Color(light: .white, dark: solid(0x29292C))
     static let sheet = Color(light: .white, dark: solid(0x141416))
     static let paper = Color(light: solid(0xFBFAF5), dark: solid(0x26262A))
@@ -24,9 +24,9 @@ struct Tone: Equatable {
     /// 내 색과 상대의 색 위에 놓는 글자
     var myInk, yourInk: Color
     init(me: Tint, you: Tint, dark: Bool) {
-        let mix = Tint.ours(me, you)
-        mine = Color(me.fill); yours = Color(you.fill); ours = Color(mix.fill)
-        myInk = Color(me.fill.ink); yourInk = Color(you.fill.ink)
+        let mix = Tint.ours(me, you), other = you.beside(me).fill
+        mine = Color(me.fill); yours = Color(other); ours = Color(mix.fill)
+        myInk = Color(me.fill.ink); yourInk = Color(other.ink)
         oursDeep = Color(dark ? mix.fill : mix.deep)
     }
     func bubble(_ isMine: Bool) -> Color { isMine ? mine : yours }

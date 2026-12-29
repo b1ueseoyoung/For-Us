@@ -89,6 +89,39 @@ import XCTest
         XCTAssertTrue(arrived, "\(seconds)초를 기다려도 고른 사진이 맨 아래에 없다. 불러오는 표시: \(spun)")
     }
 
+    /// 사진을 누르면 크게 열리고, 두 번 누르면 커지고, 저장되고, 아래로 당기면 닫힌다. 꾹 누르면 반응과 할 일이 뜬다
+    func testPhotoPage() {
+        open("chat"); see(field); let mine = app.buttons.matching(NSPredicate(format: "label BEGINSWITH '나, 사진'")).firstMatch
+        for _ in 0..<4 where !(mine.exists && mine.isHittable) { app.swipeDown(); pause(0.6) }
+        see(mine); mine.tap(); let big = app.images.matching(NSPredicate(format: "label BEGINSWITH '사진, 나'")).firstMatch; see(big); pause(0.8); shot("100-photo")
+        big.doubleTap(); pause(0.9); shot("101-photo-zoom"); XCTAssertEqual(big.value as? String, "확대함"); big.doubleTap(); pause(0.9); XCTAssertNotEqual(big.value as? String, "확대함")
+        app.buttons["저장"].tap()
+        let yes = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons.matching(NSPredicate(format: "label IN %@", ["Allow", "허용"] as NSArray)).firstMatch
+        if yes.waitForExistence(timeout: 15) { yes.tap() } // 처음 한 번은 아이폰이 묻는다
+        XCTAssertTrue(text("사진 앱에 저장했어요").waitForExistence(timeout: 20)); shot("102-photo-saved")
+        func at(_ y: Double) -> XCUICoordinate { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: y)) }
+        at(0.4).press(forDuration: 0.05, thenDragTo: at(0.85)); XCTAssertTrue(big.waitForNonExistence(timeout: 5), "아래로 당겨도 닫히지 않는다"); see(field); pause(0.5)
+        mine.press(forDuration: 0.8); see(app.buttons["저장"]); see(app.buttons["공유"]); XCTAssertFalse(big.exists); pause(0.5); shot("103-photo-press")
+        app.buttons["닫기"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.02)).tap(); pause(0.6)
+        app.buttons["기억함"].tap(); if Calendar.current.component(.day, from: .now) > 1 { text("사진 1장").tap(); pause(0.5); button("크게 보기").tap(); see(big); app.buttons["닫기"].tap(); XCTAssertTrue(big.waitForNonExistence(timeout: 5)) }
+    }
+
+    /// 리턴은 줄을 바꾸고, 보내기를 눌러야 간다
+    func testManyLines() {
+        open("chat"); see(field); field.tap(); field.typeText("장 볼 거\n우유\n달걀 한 판"); pause(0.5); shot("104-lines")
+        XCTAssertEqual(field.value as? String, "장 볼 거\n우유\n달걀 한 판"); app.buttons["보내기"].tap(); see(app.buttons.matching(NSPredicate(format: "label BEGINSWITH '나, 장 볼 거'")).firstMatch); pause(2); shot("105-lines-sent")
+    }
+
+    /// 둘이 같은 색을 골랐을 때, 색감이 서로 반대일 때, 화면이 좁을 때
+    func testOddPairs() {
+        open("chat", "-tints", "sky,sky"); see(text("좋아")); pause(0.8); shot("106-same-chat"); app.buttons["내 프로필"].tap(); see(app.textFields["이름"]); pause(0.6); shot("107-same-me")
+        app.terminate(); open("chat", "-tints", "navy,navy"); see(text("좋아")); pause(0.8); shot("108-same-navy")
+        app.terminate(); open("chat", "-tints", "lilac,lime"); see(text("좋아")); app.buttons["기억함"].tap(); pause(0.8); shot("109-opposite")
+        app.terminate(); open("chat", "-width", "320"); see(text("좋아")); pause(0.8); shot("110-narrow")
+        let mine = app.buttons.matching(NSPredicate(format: "label BEGINSWITH '나, 사진'")).firstMatch; for _ in 0..<4 where !(mine.exists && mine.isHittable) { app.swipeDown(); pause(0.6) }
+        see(mine); shot("111-narrow-photo"); XCTAssertLessThanOrEqual(mine.frame.width, 290, "사진이 좁은 화면을 넘친다"); app.buttons["기억함"].tap(); pause(0.6); shot("112-narrow-memory")
+    }
+
     func testScrollStartingOnBubble() {
         open("chat"); let last = text("토요일 7시에 성수역에서 볼까?"); see(last); let y = last.frame.midY
         app.swipeDown(); pause(0.8); shot("14-scrolled")

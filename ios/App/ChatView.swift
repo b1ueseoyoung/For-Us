@@ -11,7 +11,7 @@ struct ChatView: View {
     /// 다른 화면에 가려져 있으면 온 말을 읽은 것으로 치지 않는다
     var covered = false
     var spots: Spots, hidden: UUID?, flying: UUID?, shining: UUID?, working: UUID?
-    var send: (String) -> Void, landed: (UUID, CGRect) -> Void, lift: (Message) -> Void, remember: (Message) -> Void
+    var send: (String) -> Void, landed: (UUID, CGRect) -> Void, lift: (Message) -> Void, remember: (Message) -> Void, enlarge: (Message) -> Void
     @State private var picked: PhotosPickerItem?
     @State private var found: UUID?
     @State private var loading = false
@@ -50,7 +50,7 @@ struct ChatView: View {
                     ForEach(Array(all.enumerated()), id: \.element.id) { i, m in
                         let older = i + 1 < all.count ? all[i + 1] : nil, newer = i > 0 ? all[i - 1] : nil
                         MessageRow(message: m, look: Look(m, older, newer), saved: store.memory(of: m) != nil, hint: m.id == hint ? Remember.detect(m.text ?? "", at: m.at) : nil,
-                                   receipt: m.id == lastMine, hidden: m.id == hidden, flying: m.id == flying, shining: m.id == shining, working: m.id == working, spots: spots, landed: landed, lift: lift, remember: remember)
+                                   receipt: m.id == lastMine, hidden: m.id == hidden, flying: m.id == flying, shining: m.id == shining, working: m.id == working, spots: spots, landed: landed, lift: lift, remember: remember, enlarge: enlarge)
                             .scaleEffect(found == m.id ? 1.05 : 1).scaleEffect(y: -1).transition(.identity)
                             .onAppear { if i == all.count - 1 && store.hasOlder { store.older() } }
                     }
@@ -94,14 +94,11 @@ struct ChatView: View {
                 Group { if loading { ProgressView() } else { Image(systemName: "photo").font(.system(size: 19, weight: .medium)) } }.frame(width: 40, height: 40)
             }
             .buttonStyle(.plain).disabled(loading).accessibilityLabel(loading ? "사진 불러오는 중" : "사진 보내기")
-            // 줄이 길어지면 다섯 줄까지 자란다. 리턴은 보내기다
+            // 줄이 길어지면 다섯 줄까지 자란다. 리턴은 줄을 바꾸고, 보내기는 단추로 한다
             TextField("\(store.partner)에게", text: $draft, prompt: Text("\(store.partner)에게").foregroundStyle(Color.sub), axis: .vertical)
-                .type(16.5, .medium).lineLimit(1...5).accessibilityIdentifier("field").submitLabel(.send).padding(.horizontal, 5).padding(.vertical, 8)
+                .type(16.5, .medium).lineLimit(1...5).accessibilityIdentifier("field").padding(.horizontal, 5).padding(.vertical, 8)
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("home")) } action: { spots.input = $0 }
-                .onChange(of: draft) {
-                    if draft.contains(where: \.isNewline) { draft = draft.split(whereSeparator: \.isNewline).joined(separator: " "); fire() }
-                    if draft.count > 4000 { draft = String(draft.prefix(4000)) } // 봉투 하나에 담기는 크기
-                }
+                .onChange(of: draft) { if draft.count > 4000 { draft = String(draft.prefix(4000)) } } // 봉투 하나에 담기는 크기
             if !blank {
                 Button("보내기", action: fire).buttonStyle(.plain).type(15, .bold).foregroundStyle(tone.myInk)
                     .padding(.horizontal, 15).frame(height: 40).background(tone.mine, in: RoundedRectangle(cornerRadius: 14))
@@ -154,7 +151,7 @@ private struct MessageRow: View {
     @Environment(Store.self) private var store
     @Environment(\.tone) private var tone
     var message: Message, look: Look, saved: Bool, hint: Remember.Kind?, receipt: Bool, hidden: Bool, flying: Bool, shining: Bool, working: Bool, spots: Spots
-    var landed: (UUID, CGRect) -> Void, lift: (Message) -> Void, remember: (Message) -> Void
+    var landed: (UUID, CGRect) -> Void, lift: (Message) -> Void, remember: (Message) -> Void, enlarge: (Message) -> Void
     @State private var pressed = false
 
     var body: some View {
@@ -169,9 +166,11 @@ private struct MessageRow: View {
                     .scaleEffect(pressed ? 0.97 : 1)
                     .opacity(hidden ? 0 : 1)
                     .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("home")) } action: { spots.bubbles[m.id] = $0; if hidden { landed(m.id, $0) } }
+                    .gesture(TapGesture().onEnded { enlarge(m) }, including: m.hasPhoto ? .all : .subviews)
                     .onLongPressGesture(minimumDuration: 0.32, maximumDistance: 8) { lift(m) } onPressingChanged: { on in withAnimation(.out(on ? 0.32 : 0.15)) { pressed = on } }
                     .accessibilityElement(children: .ignore).accessibilityLabel(spoken).accessibilityAddTraits(.isButton)
-                    .accessibilityAction { lift(m) }
+                    .accessibilityAction { if m.hasPhoto { enlarge(m) } else { lift(m) } }
+                    .accessibilityAction(named: "반응과 할 일") { lift(m) }
                     .overlay(alignment: mine ? .bottomLeading : .bottomTrailing) { if reacted { reactions.padding(.horizontal, 12).offset(y: 22).opacity(hidden ? 0 : 1) } }
                 if !mine && !m.isPhoto { side }
             }
@@ -253,12 +252,12 @@ struct BubbleBody: View {
     var message: Message, first: Bool
     var body: some View {
         if message.isPhoto {
-            Group {
+            Slot(ratio: message.ratio) {
                 if let data = message.photo { PhotoView(id: message.id, data: data) } else {
                     ZStack { Color.field; if !message.lost { ProgressView() } else { Text("받기 전에 지워진 사진이에요").type(14.5).foregroundStyle(Color.sub) } }
                 }
             }
-            .frame(width: 300, height: min(380, 300 / message.ratio)).clipShape(RoundedRectangle(cornerRadius: 24))
+            .clipShape(RoundedRectangle(cornerRadius: 24))
         } else {
             Cap(width: 268) { BubbleText(text: message.text ?? "", mine: message.mine) }.background(tone.bubble(message.mine), in: BubbleShape(mine: message.mine, first: first))
         }
@@ -288,6 +287,13 @@ private struct Cap: Layout {
     func placeSubviews(in r: CGRect, proposal: ProposedViewSize, subviews s: Subviews, cache: inout ()) {
         s.first?.place(at: r.origin, proposal: ProposedViewSize(r.size))
     }
+}
+
+/// 사진 자리. 너비는 300 까지이고, 화면이 좁으면 화면에 맞춘다
+private struct Slot: Layout {
+    var ratio: Double
+    func sizeThatFits(proposal p: ProposedViewSize, subviews s: Subviews, cache: inout ()) -> CGSize { let w = min(p.width ?? 300, 300); return CGSize(width: w, height: min(380, w / ratio)) }
+    func placeSubviews(in r: CGRect, proposal: ProposedViewSize, subviews s: Subviews, cache: inout ()) { for v in s { v.place(at: r.origin, proposal: ProposedViewSize(r.size)) } }
 }
 
 /// 말풍선 테두리를 따라 우리 색 빛이 0.3초 동안 지나간다

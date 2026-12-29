@@ -82,7 +82,7 @@ struct MeView: View {
     var open: (Page) -> Void
 
     var body: some View {
-        let me = store.pair.me
+        let me = store.pair.me, there = Tone(me: store.pair.you.tint, you: me.tint, dark: false) // 상대 화면에서 보는 색
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 Avatar(name: me.name, color: tone.mine, size: 116, ink: tone.myInk).frame(maxWidth: .infinity).padding(.bottom, 20)
@@ -105,7 +105,8 @@ struct MeView: View {
                 Swatches(tint: Binding { me.tint } set: { t in withAnimation(.out(0.2)) { store.edit { $0.me.tint = t } } })
                 HStack(spacing: 16) {
                     Rings().frame(width: 86)
-                    Text("\(store.partner)의 \(Remember.josa(store.pair.you.tint.name, "과", "와")) 겹친 가운데가 우리 색이에요.").type(14.5).lineSpacing(4).foregroundStyle(Color.sub)
+                    let same = me.tint == store.pair.you.tint
+                    Text(same ? "둘 다 \(me.tint.name)이라서 \(store.partner) 색은 조금 옅게 보여요. 겹친 가운데가 우리 색이에요." : "\(store.partner)의 \(Remember.josa(store.pair.you.tint.name, "과", "와")) 겹친 가운데가 우리 색이에요.").type(14.5).lineSpacing(4).foregroundStyle(Color.sub)
                 }
                 .padding(.top, 18).padding(.horizontal, 2)
                 head("\(store.partner) 화면에는 이렇게 보여요")
@@ -113,7 +114,7 @@ struct MeView: View {
                     Avatar(name: me.name, color: .white.opacity(0.6), size: 36)
                     VStack(alignment: .leading, spacing: 0) { Text(me.name).type(15.5, .extrabold, -0.035); if !me.line.isEmpty { Text(me.line).type(12.5) } }
                 }
-                .foregroundStyle(tone.myInk).padding(.leading, 5).padding(.trailing, 22).frame(height: 46).background(tone.mine, in: Capsule()).accessibilityElement(children: .combine)
+                .foregroundStyle(there.yourInk).padding(.leading, 5).padding(.trailing, 22).frame(height: 46).background(there.yours, in: Capsule()).accessibilityElement(children: .combine)
                 Panel {
                     Button { open(.settings) } label: { Row(title: "설정") { Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.sub) } }.buttonStyle(.plain)
                 }
@@ -160,7 +161,7 @@ struct PartnerView: View {
         }
         .scrollIndicators(.hidden).scrollDismissesKeyboard(.interactively).page("")
         // 시계와 배터리가 상대의 색 위에 놓이므로, 그 색에서 읽히는 쪽으로 맞춘다
-        .toolbarBackground(tone.yours, for: .navigationBar).toolbarBackground(.visible, for: .navigationBar).toolbarColorScheme(store.pair.you.tint.dark ? .dark : .light, for: .navigationBar)
+        .toolbarBackground(tone.yours, for: .navigationBar).toolbarBackground(.visible, for: .navigationBar).toolbarColorScheme(tone.yourInk == .on ? .light : .dark, for: .navigationBar)
         .onAppear { nick = store.pair.nick ?? "" }
         .onChange(of: nick) { let s = nick.trimmingCharacters(in: .whitespaces); if s != store.pair.nick ?? "" { store.edit { $0.nick = s.isEmpty ? nil : s } } }
     }

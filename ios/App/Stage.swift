@@ -30,7 +30,6 @@ struct Stage {
     var people: [Person] { [left, right] }
     func person(_ mine: Bool) -> Person { mine ? right : left }
     var size: CGSize { CGSize(width: Paint.W, height: H) }
-    var middle: RGB { left.fill.blend(right.fill, 0.5) }
 
     // MARK: 계절의 빛. 색은 모두 두 사람 색에서 나온다
 
@@ -38,11 +37,12 @@ struct Stage {
     var light: Bool { season == .autumn || season == .winter }
     var ink: Color { light ? .white : Color(Paint.ink) }
     var sub: Color { ink.opacity(light ? 0.72 : 0.62) }
-    var bg: RGB {
+    var bg: RGB { Self.bg(season, left.fill, right.fill, left.deep, right.deep) }
+    static func bg(_ season: Season, _ left: RGB, _ right: RGB, _ leftDeep: RGB, _ rightDeep: RGB) -> RGB {
         switch season {
-        case .spring: Paint.white.blend(middle, 0.22)
+        case .spring: Paint.white.blend(left.blend(right, 0.5), 0.22)
         case .summer: Paint.white
-        case .autumn: left.deep.blend(right.deep, 0.5).blend(RGB(0), 0.45)
+        case .autumn: leftDeep.blend(rightDeep, 0.5).blend(RGB(0), 0.45)
         case .winter: Paint.night
         }
     }

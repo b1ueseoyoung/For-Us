@@ -27,7 +27,7 @@ func pt(_ x: Double, _ y: Double) -> CGPoint { CGPoint(x: x, y: y) }
 func box(_ x: Double, _ y: Double, _ w: Double, _ h: Double) -> CGRect { CGRect(x: x, y: y, width: w, height: h) }
 
 extension RGB {
-    func blend(_ o: RGB, _ p: Double) -> RGB { var c = self; c.r += (o.r - r) * p; c.g += (o.g - g) * p; c.b += (o.b - b) * p; return c }
+    func blend(_ o: RGB, _ p: Double) -> RGB { toward(o, p) }
 }
 
 extension GraphicsContext {

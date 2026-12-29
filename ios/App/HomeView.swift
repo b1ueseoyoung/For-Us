@@ -25,6 +25,8 @@ struct HomeView: View {
     @State private var shown: Shown?
     @State private var event: Shown?
     @State private var report: Term?
+    /// 크게 보고 있는 사진
+    @State private var photo: Shot?
     /// 시트가 다 내려간 뒤에 할 일. 지운 것을 시트가 다시 읽지 않게 한다
     @State private var after: (() -> Void)?
     /// AI 를 써도 되는지 묻고 있는 말
@@ -42,8 +44,9 @@ struct HomeView: View {
         .sheet(item: $shown, onDismiss: { let run = after; after = nil; run?() }) { x in DetailView(x: x) { a in after = { act(a) }; shown = nil } }
         .sheet(item: $event) { CalendarSheet(plan: $0).ignoresSafeArea() }
         .fullScreenCover(item: $report) { ReportView(term: $0) }
+        .fullScreenCover(item: $photo) { PhotoPage(shot: $0) }
         .sheet(item: $asking, onDismiss: { let run = after; after = nil; run?() }) { m in ConsentSheet { yes in store.edit { $0.ai = yes }; after = { remember(m) }; asking = nil } }
-        .onChange(of: store.knocks) { path = []; report = nil; shown = nil; event = nil; toast = nil; go(.chat) }
+        .onChange(of: store.knocks) { path = []; report = nil; photo = nil; shown = nil; event = nil; toast = nil; go(.chat) }
         .task { if store.live && store.prefs.bell { await Notify.ask() }; await store.count() }
     }
     @ViewBuilder private func screen(_ p: Page) -> some View {
@@ -87,14 +90,14 @@ struct HomeView: View {
                 VStack(spacing: 0) {
                     HeadView(tab: tab, news: news, spots: spots, open: { toast = nil; path.append($0) }) { go($0) }
                     switch tab {
-                    case .chat: ChatView(draft: $draft, jump: $jump, covered: !path.isEmpty, spots: spots, hidden: hidden, flying: flight?.id, shining: shining, working: working, send: send, landed: landed, lift: lift, remember: remember).chatSize()
-                    case .memory: MemoryView(place: $place, open: { toast = nil; path.append($0) }, detail: detail, added: added, report: { toast = nil; report = $0 }, dismissed: dismissed)
+                    case .chat: ChatView(draft: $draft, jump: $jump, covered: !path.isEmpty, spots: spots, hidden: hidden, flying: flight?.id, shining: shining, working: working, send: send, landed: landed, lift: lift, remember: remember, enlarge: enlarge).chatSize()
+                    case .memory: MemoryView(place: $place, open: { toast = nil; path.append($0) }, detail: detail, enlarge: enlarge, added: added, report: { toast = nil; report = $0 }, dismissed: dismissed)
                     }
                 }
                 .blur(radius: dim ? 20 : 0)
                 .accessibilityHidden(focus != nil)
                 Color.canvas.opacity(dim ? 0.46 : 0).ignoresSafeArea().allowsHitTesting(false)
-                if let focus { FocusView(focus: focus, size: geo.size, saved: store.memory(of: focus.message), open: $dim) { act($0, focus.message) }.id(focus.message.id) }
+                if let focus { FocusView(focus: focus, size: geo.size, saved: store.memory(of: focus.message), goes: goes(focus.message), open: $dim) { act($0, focus.message) }.id(focus.message.id) }
                 if let f = flight, let to = f.to { FlightView(flight: f, to: to) { flight = nil }.chatSize().id(f.id) }
                 if let spark { SparkView(spark: spark, color: tone.ours) }
                 if let toast { ToastView(toast: toast).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom).padding(.horizontal, 16).padding(.bottom, 76).id(toast.id) }
@@ -140,7 +143,21 @@ struct HomeView: View {
         case .copy: UIPasteboard.general.string = m.text; show("복사했어요")
         case .remember: remember(m)
         case .find(let x): find(x)
+        case .save:
+            guard let data = m.photo else { return }
+            Task { show(await Album.save(data)) }
+        case .share: if let image = m.photo.flatMap(UIImage.init) { Share.open(image) }
         }
+    }
+    private func enlarge(_ m: Message) {
+        guard focus == nil, let shot = Shot(m, who: m.mine ? "나" : store.partner) else { return }
+        toast = nil; photo = shot
+    }
+    /// ‘기억하기’를 누르면 어디로 가고 누가 보는지
+    private func goes(_ m: Message) -> String? {
+        guard let text = m.text else { return nil }
+        if Remember.detect(text, at: m.at) == .plan { return "두 사람 달력에" }
+        return store.thinks && store.pair.ai != false ? "약속이면 두 사람 달력에" : "나만 보는 메모장에"
     }
 
     // MARK: 기억하기 — 테두리로 빛이 지나가고, 기억함 탭으로 날아간다
@@ -167,8 +184,7 @@ struct HomeView: View {
             if ai && item == nil && store.plus.left == 0 {
                 show("이번 달 AI를 다 써서 휴대폰에서 정리했어요", store.shop == nil ? nil : .init(title: "더 쓰기") { toast = nil; path.append(.pro) }); return
             }
-            let whose = x.aboutMe ? "내" : store.partner
-            show(x.day != nil ? "두 사람 달력에 넣었어요" : "\(whose) 메모 ‘\(x.list ?? "")’에 적었어요", .init(title: "보기") { find(x) })
+            show(x.day != nil ? "두 사람 달력에 넣었어요" : "나만 보는 메모 ‘\(x.list ?? "")’에 적었어요", .init(title: "보기") { find(x) })
         }
     }
     private func shine(_ m: Message) async { shining = m.id; try? await Task.sleep(for: .seconds(0.3 / Launch.speed)); shining = nil }
@@ -184,7 +200,7 @@ struct HomeView: View {
 struct Flight { var id: UUID, text: String, from: CGRect; var to: CGRect? }
 struct Spark { let id = UUID(); var from: CGPoint, to: CGPoint }
 struct Focus {
-    enum Action { case none, react(String), copy, remember, find(Memory) }
+    enum Action { case none, react(String), copy, remember, find(Memory), save, share }
     var message: Message, frame: CGRect
 }
 struct Toast { struct Action { var title: String, run: () -> Void }; let id = UUID(); var text: String; var action: Action? }
@@ -233,14 +249,15 @@ private struct ToastView: View {
 /// 꾹 누른 말풍선만 떠오르고, 위에 반응, 아래에 할 일이 펼쳐진다
 private struct FocusView: View {
     @Environment(\.tone) private var tone
-    var focus: Focus, size: CGSize, saved: Memory?
+    var focus: Focus, size: CGSize, saved: Memory?, goes: String?
     @Binding var open: Bool
     var finish: (Focus.Action) -> Void
     private static let emoji = ["❤️", "👍", "😂", "😮", "😢"]
 
     var body: some View {
         let m = focus.message, r = focus.frame, mine = m.mine
-        let menuHeight: CGFloat = m.text == nil ? 0 : 135, floor = size.height - 8
+        let note = saved == nil ? goes : nil, menu = !m.isPhoto || m.hasPhoto
+        let menuHeight: CGFloat = !menu ? 0 : note == nil ? 135 : 151, floor = size.height - 8
         let y = max(76, min(r.minY, floor - menuHeight - 12 - r.height))
         let left = { (w: CGFloat) in min(max(mine ? r.maxX - w : r.minX, 10), size.width - w - 10) }
         ZStack(alignment: .topLeading) {
@@ -260,10 +277,14 @@ private struct FocusView: View {
             }
             .padding(5).background(Color.raised, in: RoundedRectangle(cornerRadius: 20)).modifier(Pop(open: open, anchor: mine ? .bottomTrailing : .bottomLeading))
             .offset(x: left(240), y: y - 70)
-            if m.text != nil {
+            if menu {
                 VStack(alignment: .leading, spacing: 0) {
-                    if let saved { item(saved.day != nil ? "달력에서 보기" : "메모장에서 보기", "bookmark", .find(saved)) } else { item("기억하기", nil, .remember) }
-                    item("복사", "square.on.square", .copy)
+                    if m.isPhoto {
+                        item("저장", "square.and.arrow.down", .save); item("공유", "square.and.arrow.up", .share)
+                    } else {
+                        if let saved { item(saved.day != nil ? "달력에서 보기" : "메모장에서 보기", "bookmark", .find(saved)) } else { item("기억하기", nil, .remember, note) }
+                        item("복사", "square.on.square", .copy)
+                    }
                     Text("\(Say.stamp(m.at)) \(Say.clock(m.at))").type(12.5).foregroundStyle(Color.sub).padding(.horizontal, 13).frame(height: 31)
                 }
                 .padding(6).frame(width: 224, alignment: .leading).background(Color.raised, in: RoundedRectangle(cornerRadius: 20))
@@ -275,16 +296,19 @@ private struct FocusView: View {
         .onAppear { withAnimation(.forus) { open = true } }
         .accessibilityAddTraits(.isModal).accessibilityAction(.escape) { close(.none) }
     }
-    private func item(_ title: String, _ icon: String?, _ a: Focus.Action) -> some View {
+    private func item(_ title: String, _ icon: String?, _ a: Focus.Action, _ note: String? = nil) -> some View {
         Button { close(a) } label: {
             HStack(spacing: 12) {
                 if let icon { Image(systemName: icon).font(.system(size: 17, weight: .medium)).frame(width: 21) } else { Text("✦").font(.system(size: 19)).foregroundStyle(tone.oursDeep).frame(width: 21).accessibilityHidden(true) }
-                Text(title).type(16.5, icon == nil ? .extrabold : .semibold)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(title).type(16.5, icon == nil ? .extrabold : .semibold)
+                    if let note { Text(note).type(12.5, .semibold).foregroundStyle(Color.sub).lineLimit(1).minimumScaleFactor(0.8) }
+                }
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 13).frame(height: 46).contentShape(Rectangle())
+            .padding(.horizontal, 13).frame(height: note == nil ? 46 : 62).contentShape(Rectangle())
         }
-        .buttonStyle(Press())
+        .buttonStyle(Press()).accessibilityLabel(title).accessibilityHint(note ?? "")
     }
     private func close(_ a: Focus.Action) {
         guard open else { return }
@@ -321,7 +345,7 @@ private struct HeadView: View {
         .zIndex(1)
     }
     private func button(_ title: String, _ t: HomeView.Tab) -> some View {
-        Button { go(t) } label: { Text(title).type(24, tab == t ? .heavy : .bold, -0.05).foregroundStyle(tab == t ? Color.ink : .sub.opacity(0.72)).frame(height: 40) }
+        Button { go(t) } label: { Text(title).type(24, tab == t ? .heavy : .bold, -0.05).foregroundStyle(tab == t ? Color.ink : .sub.opacity(0.8)).frame(height: 40) }
             .buttonStyle(.plain).accessibilityAddTraits(tab == t ? .isSelected : [])
     }
 
@@ -336,7 +360,7 @@ private struct HeadView: View {
                 }
                 Spacer(minLength: 0)
             }
-            .foregroundStyle(tone.yourInk).padding(.leading, 5).padding(.trailing, 30).frame(width: 196, height: Self.tall).background(tone.yours, in: Capsule()) }.buttonStyle(.plain)
+            .foregroundStyle(tone.yourInk).padding(.leading, 5).padding(.trailing, 30).frame(maxWidth: .infinity).frame(height: Self.tall).background(tone.yours, in: Capsule()) }.buttonStyle(.plain)
             Button { open(.us) } label: { VStack(alignment: .leading, spacing: 0) {
                 Text("\(store.dayNumber)일째").type(15.5, .extrabold, -0.035).monospacedDigit()
                 Text(next).type(12.5, .medium).monospacedDigit()
@@ -344,8 +368,12 @@ private struct HeadView: View {
             .foregroundStyle(tone.myInk).padding(.leading, 38).padding(.trailing, 16).frame(maxWidth: .infinity, alignment: .leading).frame(height: Self.tall).background(tone.mine, in: Capsule()) }.buttonStyle(.plain)
         }
         .lineLimit(1)
-        .overlay(alignment: .leading) { // 두 띠의 둥근 끝이 겹친 자리
-            let h = Self.tall; Path(ellipseIn: CGRect(x: 196 - h, y: 0, width: h, height: h)).intersection(Path(ellipseIn: CGRect(x: 170, y: 0, width: h, height: h))).fill(tone.ours).allowsHitTesting(false)
+        .overlay { // 두 띠의 둥근 끝이 겹친 자리. 화면 너비와 상관없이 한가운데다
+            GeometryReader { g in
+                let h = Self.tall, mid = g.size.width / 2
+                Path(ellipseIn: CGRect(x: mid + 13 - h, y: 0, width: h, height: h)).intersection(Path(ellipseIn: CGRect(x: mid - 13, y: 0, width: h, height: h))).fill(tone.ours)
+            }
+            .allowsHitTesting(false)
         }
         .frame(height: Self.tall)
     }

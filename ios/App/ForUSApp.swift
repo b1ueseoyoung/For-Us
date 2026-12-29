@@ -20,8 +20,9 @@ struct RootView: View {
 
     var body: some View {
         Group { if store.home { HomeView() } else { JoinView() } }
+            .frame(maxWidth: Launch.width)
             .foregroundStyle(Color.ink)
-            .background(Color.canvas.ignoresSafeArea())
+            .frame(maxWidth: .infinity).background(Color.canvas.ignoresSafeArea())
             .environment(\.tone, Tone(me: store.pair.me.tint, you: store.pair.you.tint, dark: scheme == .dark))
             .animation(.out(0.25), value: store.home)
             .task(id: phase == .active) { if phase == .active { if store.live { Notify.clear() }; await store.run(every: 2) } }
@@ -59,10 +60,13 @@ struct RootView: View {
     nonisolated static let speed = value("speed").flatMap(Double.init) ?? 1
     /// 배너로 볼 계절. 계절이 바뀐 직후가 아니어도 확인할 수 있게 한다
     nonisolated static let season = value("season").flatMap { name in Season.allCases.first { "\($0)" == name } }
+    /// 화면 확대를 켠 작은 아이폰처럼 좁은 너비에서 확인한다
+    nonisolated static let width = value("width").flatMap(Double.init).map { CGFloat($0) }
     private static let sandbox = true
     #else
     nonisolated static let speed = 1.0
     nonisolated static let season: Season? = nil
+    nonisolated static let width: CGFloat? = nil
     private static let sandbox = false
     #endif
 }

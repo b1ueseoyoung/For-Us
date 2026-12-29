@@ -9,7 +9,7 @@ public enum Remember {
     private static let wish = Rx(#"고\s?싶|가\s?보자|가볼|먹어\s?보자|맛집|예쁘더라|갖고파"#)
     private static let miss = Rx(#"^(?:(?:나도|나|너|네가|자기|너무|진짜|벌써|많이|또)[\s.,!~]+)*(?:보고|집에?\s?가고)\s?싶"#)
     private static let pointing = Rx("여기|거기|저기|[이저그](?:거|건)")
-    private static let vagueToday = Rx(#"오늘(?!.*\d시)"#)
+    private static let vagueToday = Rx(#"오늘(?![\s\S]*\d시)"#)
 
     // 무엇인지 없는 말("싫어", "좋아해")은 적을 것이 없으니 제안하지 않는다. "여기"처럼 앞의 사진이나 링크를 가리키는 말은 둔다
     private static func bare(_ text: String) -> Bool {
@@ -45,7 +45,7 @@ public enum Remember {
         ("좋아하는 거", Rx(#"\s*(?:진짜|너무|제일|완전|정말)?\s*(?:좋아하|좋아해|좋더라)"#)),
     ]
     private static let toYou = Rx(#"^(?:너|넌|네가|자기)(?=[는도]?\s)"#)
-    private static let stop = Rx(#"[.!?~]\s*"#)
+    private static let stop = Rx(#"[.!?~\n]\s*"#)
     private static let lead = Rx(#"^(?:(?:나는|나도|난|나|저는|저|너는|너도|넌|너|자기는|자기|우리|사실|근데|다음엔|다음에는|다음에|나중에|언젠가|언제|꼭|진짜|같이)\s+)+"#)
     private static let only = Rx("^(?:여기|거기|저기|이거|저거|그거|이건|그건|내|네)$")
     private static let toPlace = Rx(#"(?<=\S)에$"#)
@@ -117,7 +117,7 @@ public enum Remember {
         x.title = title; x.aboutListener = t.about == "listener"; x.when = nil; x.place = t.place?.trimmed.nonEmpty
         return x
     }
-    private static func short(_ s: String) -> String { s.count > 60 ? s.prefix(59) + "…" : s }
+    private static func short(_ long: String) -> String { let s = long.oneLine; return s.count > 60 ? s.prefix(59) + "…" : s }
 
     private static let masked = Rx(#"\[[^\]]+\]"#)
     private static let dayWord = Rx(#"(?:(?:이번|다음)\s?주\s?)?[일월화수목금토]요일(?:에|날)?|오늘|내일|모레|\d{4}[-.]\d{1,2}[-.]\d{1,2}|\d{1,2}월\s?\d{1,2}일(?:에)?"#)

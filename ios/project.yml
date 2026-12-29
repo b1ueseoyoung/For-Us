@@ -39,7 +39,7 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
         NSFaceIDUsageDescription: 화면 잠금을 풀 때 써요.
-        NSPhotoLibraryAddUsageDescription: 리포트 그림을 사진 앱에 저장할 때 써요.
+        NSPhotoLibraryAddUsageDescription: 사진과 리포트 그림을 사진 앱에 저장할 때 써요.
         UIAppFonts: &fonts [SUITE-Medium.otf, SUITE-SemiBold.otf, SUITE-Bold.otf, SUITE-ExtraBold.otf, SUITE-Heavy.otf]
         CFBundleURLTypes: [{ CFBundleURLName: com.b1ueseoyoung.forus, CFBundleURLSchemes: [forus] }]
         # 비어 있으면 가짜 상대가 있는 미리보기로 켜진다. 값은 Config.xcconfig 에 적는다

@@ -6,7 +6,7 @@ struct MemoryView: View {
     @Environment(Store.self) private var store
     @Environment(\.tone) private var tone
     @Binding var place: HomeView.Place
-    var open: (Page) -> Void, detail: (UUID) -> Void, added: (UUID) -> Void, report: (Term) -> Void, dismissed: (Term) -> Void
+    var open: (Page) -> Void, detail: (UUID) -> Void, enlarge: (Message) -> Void, added: (UUID) -> Void, report: (Term) -> Void, dismissed: (Term) -> Void
 
     var body: some View {
         ScrollViewReader { scroll in ScrollView {
@@ -26,7 +26,7 @@ struct MemoryView: View {
                             }
                             .padding(.bottom, 22).transition(.opacity)
                     }
-                    MonthView(show: detail, added: added) { withAnimation(.out(0.26)) { scroll.scrollTo("day") } }
+                    MonthView(show: detail, enlarge: enlarge, added: added) { withAnimation(.out(0.26)) { scroll.scrollTo("day") } }
                 case .notes: VStack(spacing: 16) { ForEach([false, true], id: \.self) { me in PadView(aboutMe: me) { open(.memo(aboutMe: me)) } } }
                 }
             }
@@ -55,7 +55,7 @@ private struct MonthView: View {
     @State private var day = Calendar.current.startOfDay(for: .now)
     @State private var adding = false
     private let cal = Calendar.current
-    var show: (UUID) -> Void, added: (UUID) -> Void, near: () -> Void
+    var show: (UUID) -> Void, enlarge: (Message) -> Void, added: (UUID) -> Void, near: () -> Void
 
     var body: some View {
         let grid = Dates.month(of: month, start: store.pair.start, births: store.births)
@@ -135,9 +135,14 @@ private struct MonthView: View {
         if !here.isEmpty { group(here).padding(.top, 10) }
         if !shots.isEmpty {
             ScrollView(.horizontal) {
-                HStack(spacing: 8) { ForEach(shots) { s in if let data = s.photo { PhotoView(id: s.id, data: data, side: 420).frame(width: 132, height: 132).clipShape(RoundedRectangle(cornerRadius: 20)) } } }.padding(.horizontal, 16)
+                HStack(spacing: 8) { ForEach(Array(shots.enumerated()), id: \.element.id) { i, s in
+                    if let data = s.photo {
+                        Button { enlarge(s) } label: { PhotoView(id: s.id, data: data, side: 420).frame(width: 132, height: 132).clipShape(RoundedRectangle(cornerRadius: 20)).contentShape(Rectangle()) }
+                            .buttonStyle(Press()).accessibilityLabel("그날 사진 \(shots.count)장 중 \(i + 1)번째, 크게 보기")
+                    }
+                } }.padding(.horizontal, 16)
             }
-            .scrollIndicators(.hidden).padding(.horizontal, -16).padding(.top, 10).accessibilityLabel("그날 사진 \(shots.count)장")
+            .scrollIndicators(.hidden).padding(.horizontal, -16).padding(.top, 10)
         }
     }
     private func group(_ xs: [Memory]) -> some View {

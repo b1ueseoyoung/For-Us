@@ -17,6 +17,7 @@ struct DetailView: View {
     @State var x: Shown
     var act: (Act) -> Void
     @State private var editing = false
+    @State private var photo: Shot?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -28,14 +29,17 @@ struct DetailView: View {
                 } cancel: { editing = false }
             } else { card }
         }
-        .sheetStyle()
+        .sheetStyle().fullScreenCover(item: $photo) { PhotoPage(shot: $0) }
     }
 
     @ViewBuilder private var card: some View {
         let shots = photos
         if !shots.isEmpty {
-            HStack(spacing: 4) { ForEach(shots) { s in if let data = s.photo { Color.clear.overlay { PhotoView(id: s.id, data: data, side: 900) }.clipped() } } }
-                .frame(height: 220).clipShape(RoundedRectangle(cornerRadius: 22)).padding(.top, -12).padding(.bottom, 18).accessibilityElement().accessibilityLabel("그날 주고받은 사진")
+            HStack(spacing: 4) { ForEach(shots) { s in if let data = s.photo {
+                Button { photo = Shot(s, who: s.mine ? "나" : store.partner) } label: { Color.clear.overlay { PhotoView(id: s.id, data: data, side: 900) }.clipped().contentShape(Rectangle()) }
+                    .buttonStyle(.plain).accessibilityLabel("그날 주고받은 사진, 크게 보기")
+            } } }
+                .frame(height: 220).clipShape(RoundedRectangle(cornerRadius: 22)).padding(.top, -12).padding(.bottom, 18)
         }
         Text(x.name).type(23, .extrabold, -0.05).padding(.horizontal, 4).padding(.bottom, 10)
         if let when = x.when {

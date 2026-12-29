@@ -22,6 +22,8 @@ import WidgetKit
 
     /// 글이 없는 말이 사진이다
     var isPhoto: Bool { text == nil }
+    /// 사진이 이 휴대폰에 있어서 크게 보고 저장할 수 있다
+    var hasPhoto: Bool { isPhoto && !missing && !lost }
 
     enum Stage: Int, Comparable {
         case waiting, sent, got, read
@@ -390,7 +392,10 @@ struct Topic: Identifiable, Equatable {
     /// 메시지 하나를 기억함에 넣는다. 약속이면 상대의 달력에도 들어간다
     @discardableResult func remember(_ m: Message, as thought: Remember.Item? = nil) -> Memory? {
         guard let text = m.text, memory(of: m) == nil else { return nil }
-        let item = thought ?? Remember.item(Mask.apply(text).text, at: m.at)
+        // 약속은 리포트와 공유 그림에도 이름이 나오므로 가려서 넣는다. 메모는 이 휴대폰을 떠나지 않으므로 적힌 그대로 둔다
+        let plain = Remember.item(text, at: m.at), safe = Mask.apply(text)
+        var item = thought ?? (plain.kind == .plan ? Remember.item(safe.text, at: m.at) : plain)
+        if item.kind != .plan && !safe.found.isEmpty { item.title = plain.title } // AI 는 가린 글을 받아서, 메모 제목에 정작 적어 둘 번호가 빠져 있다
         let x = Memory(mine: true, from: m.id, title: item.title, list: item.list, aboutMe: item.aboutListener != m.mine, when: item.when, place: item.place)
         x.label = item.label
         context.insert(x)

@@ -34,4 +34,6 @@ struct Rx: @unchecked Sendable {
 extension String {
     var trimmed: String { trimmingCharacters(in: .whitespacesAndNewlines) }
     var nonEmpty: String? { isEmpty ? nil : self }
+    /// 여러 줄을 한 줄로 잇는다
+    public var oneLine: String { split(whereSeparator: \.isNewline).joined(separator: " ") }
 }

@@ -10,12 +10,17 @@ final class RulesTests: XCTestCase {
 
     func testMasksPersonalInfo() {
         for (s, kind) in [("내 번호 010-1234-5678", "전화번호"), ("01012345678 로 해", "전화번호"), ("국민 123456-78-901234", "계좌번호"), ("1234-5678-9012-3456", "카드번호"),
-                          ("900101-1234567", "주민등록번호"), ("성수이로 88 302호로 와", "상세 주소"), ("101동 1203호", "상세 주소")] {
+                          ("900101-1234567", "주민등록번호"), ("성수이로 88 302호로 와", "상세 주소"), ("101동 1203호", "상세 주소"),
+                          ("현관 비번 1234*", "비밀번호"), ("현관 비밀번호는 *1234# 이야", "비밀번호"), ("와이파이 비번 abc12345", "비밀번호"), ("비번이 뭐였지? 0412야", "비밀번호")] {
             let r = Mask.apply(s)
             XCTAssertEqual(r.found, [kind], s)
             XCTAssertNil(r.text.range(of: #"\d{4}"#, options: .regularExpression), r.text)
         }
-        for s in ["2026-12-25에 보자", "토요일 7시에 만나", "버스로 30분 걸려", "12월 31일 저녁 8시", "제주로 3일 가자"] { XCTAssertEqual(Mask.apply(s).text, s) }
+        // 동네와 건물 이름까지 통째로 가린다
+        for (s, out) in [("서울 강남구 테헤란로 123번길 45로 와", "[상세 주소 가림]로 와"), ("서울특별시 성동구 성수이로 88, 3층 302호", "[상세 주소 가림]"), ("도착하면 성수이로 88로 와", "도착하면 [상세 주소 가림]로 와"),
+                         ("역삼동 123-45 3층", "[상세 주소 가림]"), ("역삼동 123번지야", "[상세 주소 가림]야"), ("내 메일은 forus.test@example.com 이야", "내 메일은 [이메일 가림] 이야")] { XCTAssertEqual(Mask.apply(s).text, out) }
+        for s in ["2026-12-25에 보자", "토요일 7시에 만나", "버스로 30분 걸려", "12월 31일 저녁 8시", "제주로 3일 가자", "나 내일 비번이야 3시에 보자", "비번이라 2026-12-25에 쉬어", "비번이니까 2027년에 가자", "나 비번 5일이야",
+                  "성수동 3시에 보자", "운동 10-20분만 하자", "활동 3-4시간 했어", "연남동 3-4일에 가자", "이동 1시간 걸려", "을지로 3가에서 봐", "종로 3가역 7시", "친구 2명 더 와", "점수 3-2로 이겼어", "카페 2층에서 봐"] { XCTAssertEqual(Mask.apply(s).text, s) }
     }
 
     func testReadsDates() {
@@ -44,6 +49,9 @@ final class RulesTests: XCTestCase {
         ] { XCTAssertEqual(Remember.note(s), Remember.Note(list: list, title: title, aboutListener: you), s) }
         for (a, b) in [("내일 5시에 한강 야경 보러 갈까?", "한강 야경"), ("내일 저녁 7시에 우동 먹으러 가자", "우동"), ("토요일 7시에 성수역에서 볼까?", "성수역"), ("내일 7시에 보자", "만난 날"), ("12월 25일 영화", "영화")] { XCTAssertEqual(Remember.brief(a), b) }
         XCTAssertEqual(Remember.josa("지우", "과", "와"), "지우와"); XCTAssertEqual(Remember.josa("민준", "과", "와"), "민준과"); XCTAssertEqual(Remember.josa("Kim", "이", "가"), "Kim가")
+        // 여러 줄로 쓴 말도 한 줄로 적는다
+        XCTAssertEqual(Remember.note("나 고수 진짜 못 먹어\n다음에 꼭 빼 줘").title, "고수"); XCTAssertNil(Remember.detect("오늘 뭐 해?\n저녁에?", at: base, calendar: cal)); XCTAssertEqual(Remember.detect("오늘 어때?\n7시에 성수역", at: base, calendar: cal), .plan)
+        let long = Remember.item("토요일에 볼까?\n\n7시에 성수역에서", at: base, calendar: cal); XCTAssertEqual(long.title, "토요일에 볼까? 7시에 성수역에서"); XCTAssertEqual(long.when, When(at: date(2026, 12, 26, 19), hasTime: true))
         // 맥에서 붙여 넣은 풀어 쓴 한글도 같게 읽는다
         XCTAssertEqual(Remember.note("나 노을 진짜 좋아해".decomposedStringWithCanonicalMapping).title, "노을")
     }
@@ -78,6 +86,17 @@ final class RulesTests: XCTestCase {
             }
         }
         XCTAssertEqual(Tint.ours(.apricot, .lilac).fill.hex, "#ee91b6") // 브라우저가 시제품의 CSS 로 그린 색
+        XCTAssertLessThan(Tint.ours(.lilac, .lime).fill.lch.c, 0.09, "반대색 둘의 가운데가 형광색으로 튄다")
+    }
+
+    /// 둘이 같은 색을 골라도 누가 한 말인지 보인다
+    func testSameColors() {
+        let ink = RGB(0x15161A), white = RGB(0xFFFFFF)
+        for t in Tint.allCases {
+            let b = t.beside(t); XCTAssertEqual(t.beside(t == .sky ? .lime : .sky), t.look)
+            XCTAssertGreaterThanOrEqual(b.fill.contrast(t.fill), 1.15, t.name); XCTAssertGreaterThanOrEqual(b.fill.ink.contrast(b.fill), 7, t.name); XCTAssertGreaterThanOrEqual(ink.contrast(b.wash), 7, t.name)
+            XCTAssertGreaterThanOrEqual(white.contrast(b.deep), 4.5, t.name); XCTAssertNotEqual(b.deep, t.deep); XCTAssertNotEqual(b.wash, t.wash); XCTAssertNotEqual(b.lit, t.lit)
+        }
     }
 
     func testEnvelopeIsPlainJSON() throws {

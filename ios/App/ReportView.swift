@@ -11,7 +11,7 @@ struct Report {
     /// side 는 사진을 읽는 크기, few 는 쓸 사진 수
     @MainActor static func make(_ term: Term, _ store: Store, today: Bool = false, few: Int = 5, side: Int = 1280) async -> Report {
         let found = store.messages(in: term).filter { !$0.missing && !$0.lost }, me = store.pair.me, you = store.pair.you
-        let talks = found.map { Talk(id: $0.id, mine: $0.mine, at: $0.at, text: $0.text, emoji: [$0.myEmoji, $0.yourEmoji].compactMap { $0 }) }, walks = store.walks
+        let talks = found.map { Talk(id: $0.id, mine: $0.mine, at: $0.at, text: $0.text?.oneLine, emoji: [$0.myEmoji, $0.yourEmoji].compactMap { $0 }) }, walks = store.walks
         let recap = await Task.detached { Recap(talks, plans: walks, term: term) }.value
         let mine = store.prints(in: term), cover = store.pair.cover
         var pics = mine.map { Pic(id: $0.id, own: true) } + recap.photos.map { Pic(id: $0, own: false) }
@@ -20,10 +20,10 @@ struct Report {
         let pictures = await Task.detached { files.map { Shrink.image($0, side).map { UIImage(cgImage: $0) } } }.value
         let shown = Dictionary(zip(picked.map { $0.pic.id }, pictures).compactMap { k, v in v.map { (k, $0) } }) { a, _ in a }
 
-        func person(_ mine: Bool) -> Stage.Person { let c = mine ? me : you; return .init(mine: mine, name: mine ? c.name : store.partner, fill: term.season == .autumn || term.season == .winter ? c.tint.lit : c.tint.fill, deep: c.tint.deep, wash: c.tint.wash) }
+        func person(_ mine: Bool) -> Stage.Person { let c = mine ? me.tint.look : you.tint.beside(me.tint); return .init(mine: mine, name: mine ? me.name : store.partner, fill: term.season == .autumn || term.season == .winter ? c.lit : c.fill, deep: c.deep, wash: c.wash) }
         var s = Stage(left: person(false), right: person(true), ours: Tint.ours(me.tint, you.tint).fill, together: "\(store.dayNumber)일째", season: term.season, year: term.year, range: term.range)
         s.photos = pictures.compactMap { $0 }
-        s.bits = found.map { .init(mine: $0.mine, text: $0.text, photo: shown[$0.id]) }
+        s.bits = found.map { .init(mine: $0.mine, text: $0.text?.oneLine, photo: shown[$0.id]) }
         s.today = today
         func walk(_ m: Message) -> String? { recap.walks.first { Calendar.current.isDate($0.at, inSameDayAs: m.at) }?.label }
         for (p, image) in zip(picked, pictures) where image != nil {
@@ -102,11 +102,16 @@ struct SeasonCard: View {
                     .monospacedDigit().multilineTextAlignment(.leading).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
                 }
             }
-            .foregroundStyle(dark ? Color.white : .on).background { picture }.background(dark ? Color.on : .field)
+            .foregroundStyle(dark ? Color.white : .on).background { picture }.background(blank)
             .frame(height: 128).clipShape(RoundedRectangle(cornerRadius: 26)).contentShape(RoundedRectangle(cornerRadius: 26))
         }
         .buttonStyle(Press())
         .task(id: "\(term.id) \(n.all) \(store.pair.me.tint) \(store.pair.you.tint) \(store.pair.cover?.uuidString ?? "")") { stage = await Report.make(term, store, few: 1, side: 480).stage; born = .now }
+    }
+    /// 그림이 준비되는 짧은 동안 깔아 두는 색. 그림의 바탕과 같아서 바뀌는 것이 보이지 않는다
+    private var blank: Color {
+        let me = store.pair.me.tint.look, you = store.pair.you.tint.beside(store.pair.me.tint)
+        return Color(Stage.bg(term.season, you.fill, me.fill, you.deep, me.deep))
     }
     @ViewBuilder private var picture: some View {
         if let stage {
