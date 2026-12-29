@@ -95,7 +95,7 @@ struct HomeView: View {
         GeometryReader { geo in
             ZStack(alignment: .topLeading) {
                 VStack(spacing: 0) {
-                    HeadView(tab: tab, news: news, folded: typing && tab == .chat, spots: spots, open: { toast = nil; path.append($0) }) { go($0) }
+                    HeadView(tab: tab, news: news, folded: typing && tab == .chat, spots: spots, open: { hush(); toast = nil; path.append($0) }) { go($0) }
                     switch tab {
                     case .chat: ChatView(draft: $draft, jump: $jump, covered: !path.isEmpty, spots: spots, hidden: hidden, flying: flight?.id, shining: shining, working: working, send: send, landed: landed, lift: lift, nudge: nudge, enlarge: enlarge, decide: decide).chatSize()
                         .environment(\.covered, !path.isEmpty || report != nil || photo != nil || deciding != nil || store.shut)
@@ -115,6 +115,8 @@ struct HomeView: View {
     }
     private var hidden: UUID? { focus?.message.id ?? flight?.id }
 
+    /// 키보드를 내린다. 올려 둔 채 다른 화면에 다녀오면 키보드가 저절로 다시 올라와 입력칸을 덮는다
+    private func hush() { UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil) }
     private func fold(_ on: Bool) { if typing != on { withAnimation(calm ? nil : .out(0.25)) { typing = on } } }
     private func go(_ t: Tab) {
         withAnimation(nil) { tab = t }
@@ -138,7 +140,7 @@ struct HomeView: View {
     // MARK: 같이 정하기 — 시트가 내려간 뒤에 대화에서 돌아간다
 
     private func decide(_ w: Play.Way) {
-        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        hush()
         toast = nil; deciding = w
     }
     private func play(_ p: Play) { Haptic.send(); withAnimation(calm ? nil : .forus) { _ = store.send(play: p) } }
@@ -179,7 +181,7 @@ struct HomeView: View {
     }
     private func enlarge(_ m: Message) {
         guard focus == nil, let shot = Shot(m, who: m.mine ? "나" : store.partner) else { return }
-        toast = nil; photo = shot
+        hush(); toast = nil; photo = shot
     }
     /// ‘기억하기’를 누르면 어디로 가고 누가 보는지
     private func goes(_ m: Message) -> String? {
@@ -192,7 +194,7 @@ struct HomeView: View {
 
     private func remember(_ m: Message) {
         guard store.memory(of: m) == nil, working == nil else { return }
-        if store.shouldAsk { asking = m; return }
+        if store.shouldAsk { hush(); asking = m; return }
         working = m.id; toast = nil
         Task {
             defer { working = nil }

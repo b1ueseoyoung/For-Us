@@ -186,7 +186,7 @@ import XCTest
     func testCalmColors() {
         open("chat", "-tints", "navy,charcoal"); see(field); field.tap(); field.typeText("좋아"); shot("92-calm-chat")
         app.buttons["보내기"].tap(); pause(2.8); app.buttons["내 프로필"].tap(); see(app.textFields["이름"]); app.swipeUp(); pause(0.6); shot("93-calm-me"); back()
-        pause(0.8); shot("93-calm-back"); XCTAssertNotEqual(button("민호", "칼퇴").exists, app.keyboards.firstMatch.exists, "띠는 키보드가 없을 때만 보인다"); lower()
+        pause(0.8); shot("93-calm-back"); XCTAssertFalse(app.keyboards.firstMatch.exists, "다녀온 뒤에 키보드가 저절로 올라와 입력칸을 덮지 않는다"); XCTAssertTrue(field.isHittable)
         button("민호", "칼퇴").tap(); see(app.textFields["내가 부르는 이름"]); pause(0.6); shot("94-calm-partner"); back()
         app.buttons["기억함"].tap(); pause(0.6); shot("95-calm-memory"); app.terminate()
         open("chat", "-dark", "-tints", "charcoal,sky"); see(field); pause(1); shot("96-calm-dark")
@@ -290,9 +290,9 @@ import XCTest
 
     /// AI 를 처음 쓸 때 묻고, 설정에서 끄고, 구독하고, 연결을 끊는다
     func testSettings() {
-        open("chat", "-ai"); see(field); app.buttons["약속으로 기억하기"].tap()
+        open("chat", "-ai"); see(field); field.tap(); see(app.keyboards.firstMatch); app.buttons["약속으로 기억하기"].tap()
         let agree = app.buttons["동의하고 AI로 정리하기"]; see(agree); pause(0.6); shot("61-ai-consent"); agree.tap()
-        pause(1); shot("62-ai-working"); see(app.buttons["보기"]); app.buttons["보기"].tap(); see(button("성수역에서 저녁 데이트")); pause(0.5); shot("63-ai-plan")
+        pause(1); shot("62-ai-working"); XCTAssertFalse(app.keyboards.firstMatch.exists); XCTAssertTrue(field.isHittable); see(app.buttons["보기"]); app.buttons["보기"].tap(); see(button("성수역에서 저녁 데이트")); pause(0.5); shot("63-ai-plan")
         app.buttons["내 프로필"].tap(); see(app.textFields["이름"]); app.swipeUp(); button("설정").tap()
         let ai = app.switches["AI로 정리하기"].firstMatch; see(ai); see(text("이번 달 11번")); pause(0.5); shot("64-settings")
         ai.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap(); see(text("이 휴대폰 안에서만")); ai.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap(); see(agree); agree.tap(); see(text("이번 달 11번"))
