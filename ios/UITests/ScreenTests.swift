@@ -317,7 +317,7 @@ import XCTest
         flip("새 메시지 알림", false); flip("새 메시지 알림", true); flip("알림과 위젯에 내용 보이기", false); flip("화면 잠금", true); shot("85-settings-changed")
         back(); back(); see(field); pause(0.6); shot("86-chat-big")
         field.tap(); field.typeText("그때 우동도 먹자"); app.buttons["보내기"].tap(); let mine = text("그때 우동도 먹자"); see(mine); pause(2.8); shot("87-sent-big"); lift(mine); see(app.buttons["복사"]); pause(0.5); shot("88-press-big")
-        XCUIDevice.shared.press(.home); pause(1.5); app.activate(); pause(2); shot("89-back"); XCTAssertFalse(app.buttons["잠금 풀기"].exists, "확인한 뒤에도 잠겨 있다")
+        XCUIDevice.shared.press(.home); pause(1.5); app.activate(); pause(2); let freed = app.buttons["잠금 풀기"].waitForNonExistence(timeout: 10); shot("89-back"); XCTAssertTrue(freed, "확인한 뒤에도 잠겨 있다"); see(field)
     }
 
     func testLock() {
