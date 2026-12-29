@@ -291,7 +291,7 @@ private struct FocusView: View {
         ZStack(alignment: .topLeading) {
             Color.clear.contentShape(Rectangle()).ignoresSafeArea().onTapGesture { close(.none) }.accessibilityLabel("닫기").accessibilityAddTraits(.isButton)
             BubbleBody(message: m, first: true).chatSize().frame(width: r.width, height: r.height)
-                .shadow(color: .black.opacity(open ? 0.28 : 0), radius: 18, y: 14)
+                .compositingGroup().shadow(color: .black.opacity(open ? 0.28 : 0), radius: 18, y: 14) // 묶지 않으면 안에 든 그림에도 그림자가 따로 진다
                 .scaleEffect(open ? 1.03 : 0.97, anchor: mine ? .trailing : .leading).offset(x: r.minX, y: open ? y : r.minY)
             HStack(spacing: 0) {
                 ForEach(Array(Self.emoji.enumerated()), id: \.offset) { i, e in
