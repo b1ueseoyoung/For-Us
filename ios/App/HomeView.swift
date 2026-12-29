@@ -27,6 +27,8 @@ struct HomeView: View {
     @State private var shown: Shown?
     @State private var event: Shown?
     @State private var report: Term?
+    /// 같이 정하기 시트에서 먼저 보일 놀이
+    @State private var deciding: Play.Way?
     /// 크게 보고 있는 사진
     @State private var photo: Shot?
     /// 시트가 다 내려간 뒤에 할 일. 지운 것을 시트가 다시 읽지 않게 한다
@@ -47,10 +49,11 @@ struct HomeView: View {
         .sheet(item: $event) { CalendarSheet(plan: $0).ignoresSafeArea() }
         .fullScreenCover(item: $report) { ReportView(term: $0) }
         .fullScreenCover(item: $photo) { PhotoPage(shot: $0) }
+        .sheet(item: $deciding, onDismiss: { let run = after; after = nil; run?() }) { w in DecideSheet(way: w) { p in after = { play(p) }; deciding = nil } }
         .sheet(item: $asking, onDismiss: { let run = after; after = nil; run?() }) { m in ConsentSheet { yes in store.edit { $0.ai = yes }; after = { remember(m) }; asking = nil } }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in if tab == .chat && path.isEmpty { fold(true) } }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in fold(false) }
-        .onChange(of: store.knocks) { path = []; report = nil; photo = nil; shown = nil; event = nil; toast = nil; go(.chat) }
+        .onChange(of: store.knocks) { path = []; report = nil; photo = nil; shown = nil; event = nil; deciding = nil; toast = nil; go(.chat) }
         .task { if store.live && store.prefs.bell { await Notify.ask() }; await store.count() }
     }
     @ViewBuilder private func screen(_ p: Page) -> some View {
@@ -94,7 +97,8 @@ struct HomeView: View {
                 VStack(spacing: 0) {
                     HeadView(tab: tab, news: news, folded: typing && tab == .chat, spots: spots, open: { toast = nil; path.append($0) }) { go($0) }
                     switch tab {
-                    case .chat: ChatView(draft: $draft, jump: $jump, covered: !path.isEmpty, spots: spots, hidden: hidden, flying: flight?.id, shining: shining, working: working, send: send, landed: landed, lift: lift, remember: remember, enlarge: enlarge).chatSize()
+                    case .chat: ChatView(draft: $draft, jump: $jump, covered: !path.isEmpty, spots: spots, hidden: hidden, flying: flight?.id, shining: shining, working: working, send: send, landed: landed, lift: lift, nudge: nudge, enlarge: enlarge, decide: decide).chatSize()
+                        .environment(\.covered, !path.isEmpty || report != nil || photo != nil || deciding != nil || store.shut)
                     case .memory: MemoryView(place: $place, open: { toast = nil; path.append($0) }, detail: detail, enlarge: enlarge, added: added, report: { toast = nil; report = $0 }, dismissed: dismissed)
                     }
                 }
@@ -131,12 +135,27 @@ struct HomeView: View {
             if !calm { flight = Flight(id: m.id, text: text, from: spots.input) }
         }
     }
+    // MARK: 같이 정하기 — 시트가 내려간 뒤에 대화에서 돌아간다
+
+    private func decide(_ w: Play.Way) {
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        toast = nil; deciding = w
+    }
+    private func play(_ p: Play) { Haptic.send(); withAnimation(calm ? nil : .forus) { _ = store.send(play: p) } }
+    private func nudge(_ n: Nudge, _ m: Message) {
+        switch n {
+        case .keep: remember(m)
+        case .start(let w): decide(w)
+        case .again: if let p = m.play?.again { play(p) }
+        }
+    }
+
     private func landed(_ id: UUID, _ frame: CGRect) { if flight?.id == id && flight?.to == nil { flight?.to = frame } }
 
     // MARK: 꾹 누르기
 
     private func lift(_ m: Message) {
-        guard focus == nil, flight == nil, let frame = spots.bubbles[m.id] else { return }
+        guard focus == nil, flight == nil, m.game == nil || m.played, let frame = spots.bubbles[m.id] else { return }
         Haptic.lift(); toast = nil
         focus = Focus(message: m, frame: frame)
     }
@@ -145,7 +164,7 @@ struct HomeView: View {
         switch a {
         case .none: break
         case .react(let e): withAnimation(.forus) { store.react(m, e) }
-        case .copy: UIPasteboard.general.string = m.text; show("복사했어요")
+        case .copy: UIPasteboard.general.string = store.result(m) ?? m.text; show("복사했어요")
         case .remember: remember(m)
         case .find(let x): find(x)
         case .save:
@@ -262,7 +281,7 @@ private struct FocusView: View {
     var body: some View {
         let m = focus.message, r = focus.frame, mine = m.mine
         let note = saved == nil ? goes : nil, menu = !m.isPhoto || m.hasPhoto
-        let menuHeight: CGFloat = !menu ? 0 : note == nil ? 135 : 151, floor = size.height - 8
+        let menuHeight: CGFloat = !menu ? 0 : m.game != nil ? 89 : note == nil ? 135 : 151, floor = size.height - 8
         let y = max(76, min(r.minY, floor - menuHeight - 12 - r.height))
         let left = { (w: CGFloat) in min(max(mine ? r.maxX - w : r.minX, 10), size.width - w - 10) }
         ZStack(alignment: .topLeading) {
@@ -287,7 +306,7 @@ private struct FocusView: View {
                     if m.isPhoto {
                         item("저장", "square.and.arrow.down", .save); item("공유", "square.and.arrow.up", .share)
                     } else {
-                        if let saved { item(saved.day != nil ? "달력에서 보기" : "메모장에서 보기", "bookmark", .find(saved)) } else { item("기억하기", nil, .remember, note) }
+                        if m.game != nil {} else if let saved { item(saved.day != nil ? "달력에서 보기" : "메모장에서 보기", "bookmark", .find(saved)) } else { item("기억하기", nil, .remember, note) }
                         item("복사", "square.on.square", .copy)
                     }
                     Text("\(Say.stamp(m.at)) \(Say.clock(m.at))").type(12.5).foregroundStyle(Color.sub).padding(.horizontal, 13).frame(height: 31)

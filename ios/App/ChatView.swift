@@ -11,7 +11,7 @@ struct ChatView: View {
     /// 다른 화면에 가려져 있으면 온 말을 읽은 것으로 치지 않는다
     var covered = false
     var spots: Spots, hidden: UUID?, flying: UUID?, shining: UUID?, working: UUID?
-    var send: (String) -> Void, landed: (UUID, CGRect) -> Void, lift: (Message) -> Void, remember: (Message) -> Void, enlarge: (Message) -> Void
+    var send: (String) -> Void, landed: (UUID, CGRect) -> Void, lift: (Message) -> Void, nudge: (Nudge, Message) -> Void, enlarge: (Message) -> Void, decide: (Play.Way) -> Void
     @State private var picked: PhotosPickerItem?
     @State private var found: UUID?
     @State private var loading = false
@@ -43,14 +43,14 @@ struct ChatView: View {
 
     /// 목록을 거꾸로 뒤집어 둔다. 새 말은 언제나 0 자리에 들어오므로 스크롤을 따로 맞추지 않아도 된다
     private var list: some View {
-        let all = store.messages, hint = hint(all), lastMine = all.first { $0.mine }?.id
+        let all = store.messages, nudges = nudges(all), lastMine = all.first { $0.mine }?.id
         return ScrollViewReader { scroll in
             ScrollView {
                 LazyVStack(spacing: 0) {
                     ForEach(Array(all.enumerated()), id: \.element.id) { i, m in
                         let older = i + 1 < all.count ? all[i + 1] : nil, newer = i > 0 ? all[i - 1] : nil
-                        MessageRow(message: m, look: Look(m, older, newer), saved: store.memory(of: m) != nil, hint: m.id == hint ? Remember.detect(m.text ?? "", at: m.at) : nil,
-                                   receipt: m.id == lastMine, hidden: m.id == hidden, flying: m.id == flying, shining: m.id == shining, working: m.id == working, spots: spots, landed: landed, lift: lift, remember: remember, enlarge: enlarge)
+                        MessageRow(message: m, look: Look(m, older, newer), saved: store.memory(of: m) != nil, nudge: nudges[m.id],
+                                   receipt: m.id == lastMine, hidden: m.id == hidden, flying: m.id == flying, shining: m.id == shining, working: m.id == working, spots: spots, landed: landed, lift: lift, nudged: nudge, enlarge: enlarge)
                             .scaleEffect(found == m.id ? 1.05 : 1).scaleEffect(y: -1).transition(.identity)
                             .onAppear { if i == all.count - 1 && store.hasOlder { store.older() } }
                     }
@@ -71,12 +71,19 @@ struct ChatView: View {
         .clipped()
     }
     /// 제안은 가장 최근 것 하나만 보여 준다. 나머지는 꾹 눌러서 기억한다
-    private func hint(_ all: [Message]) -> UUID? {
-        if store.pair.ended == true { return nil }
-        return all.prefix(12).first { m in
-            guard let text = m.text, store.memory(of: m) == nil, let k = Remember.detect(text, at: m.at) else { return false }
-            return !m.mine || k == .plan
-        }?.id
+    private func nudges(_ all: [Message]) -> [UUID: Nudge] {
+        var found: [UUID: Nudge] = [:]
+        if store.pair.ended == true { return found }
+        if let last = all.prefix(3).first(where: { $0.game != nil }), last.played { found[last.id] = .again(last.play?.way ?? .wheel) } // 방금 한 놀이는 한 번 더 할 수 있다
+        for (i, m) in all.prefix(12).enumerated() {
+            guard let text = m.text, m.game == nil else { continue }
+            if let w = Play.asks(text) { // "내일 뭐 먹지?" 는 약속이 아니라 아직 정하지 못한 말이다
+                if i < 6 && !all.prefix(i).contains(where: { $0.game != nil }) { found[m.id] = .start(w); break }
+                continue
+            }
+            if store.memory(of: m) == nil, let k = Remember.detect(text, at: m.at), !m.mine || k == .plan { found[m.id] = .keep(k); break }
+        }
+        return found
     }
 
     /// 상대가 연결을 끊은 뒤. 지난 대화는 볼 수 있다
@@ -94,6 +101,10 @@ struct ChatView: View {
                 Group { if loading { ProgressView() } else { Image(systemName: "photo").font(.system(size: 19, weight: .medium)) } }.frame(width: 40, height: 40)
             }
             .buttonStyle(.plain).disabled(loading).accessibilityLabel(loading ? "사진 불러오는 중" : "사진 보내기")
+            if blank {
+                Button { decide(.wheel) } label: { Image(systemName: "dice").font(.system(size: 19, weight: .medium)).frame(width: 36, height: 40).contentShape(Rectangle()) }
+                    .buttonStyle(.plain).accessibilityLabel("같이 정하기")
+            }
             // 줄이 길어지면 다섯 줄까지 자란다. 리턴은 줄을 바꾸고, 보내기는 단추로 한다
             TextField("\(store.partner)에게", text: $draft, prompt: Text("\(store.partner)에게").foregroundStyle(Color.sub), axis: .vertical)
                 .type(16.5, .medium).lineLimit(1...5).accessibilityIdentifier("field").padding(.horizontal, 5).padding(.vertical, 8)
@@ -147,11 +158,24 @@ struct Look: Equatable {
     }
 }
 
+/// 말풍선 아래에서 권하는 것
+enum Nudge: Equatable {
+    case keep(Remember.Kind), start(Play.Way), again(Play.Way)
+    var title: String {
+        switch self {
+        case .keep(let k): k == .plan ? "약속으로 기억하기" : "메모장에 적기"
+        case .start(let w): w == .wheel ? "룰렛으로 정하기" : "사다리로 정하기"
+        case .again(let w): w == .wheel ? "한 번 더 돌리기" : "한 번 더 타기"
+        }
+    }
+    var icon: String? { if case .keep = self { nil } else { "dice" } }
+}
+
 private struct MessageRow: View {
     @Environment(Store.self) private var store
     @Environment(\.tone) private var tone
-    var message: Message, look: Look, saved: Bool, hint: Remember.Kind?, receipt: Bool, hidden: Bool, flying: Bool, shining: Bool, working: Bool, spots: Spots
-    var landed: (UUID, CGRect) -> Void, lift: (Message) -> Void, remember: (Message) -> Void, enlarge: (Message) -> Void
+    var message: Message, look: Look, saved: Bool, nudge: Nudge?, receipt: Bool, hidden: Bool, flying: Bool, shining: Bool, working: Bool, spots: Spots
+    var landed: (UUID, CGRect) -> Void, lift: (Message) -> Void, nudged: (Nudge, Message) -> Void, enlarge: (Message) -> Void
     @State private var pressed = false
 
     var body: some View {
@@ -175,9 +199,12 @@ private struct MessageRow: View {
                 if !mine && !m.isPhoto { side }
             }
             .padding(.bottom, reacted ? 26 : 0)
-            if let hint {
-                Button { remember(m) } label: {
-                    HStack(spacing: 6) { Text("✦").foregroundStyle(tone.oursDeep).accessibilityHidden(true); Text(working ? "정리하고 있어요" : hint == .plan ? "약속으로 기억하기" : "메모장에 적기") }
+            if let nudge {
+                Button { nudged(nudge, m) } label: {
+                    HStack(spacing: 6) {
+                        Group { if let icon = nudge.icon { Image(systemName: icon).font(.system(size: 14, weight: .semibold)) } else { Text("✦") } }.foregroundStyle(tone.oursDeep).accessibilityHidden(true)
+                        Text(working ? "정리하고 있어요" : nudge.title)
+                    }
                         .type(14.5, .semibold).padding(.leading, 12).padding(.trailing, 15).frame(height: 38)
                         .overlay { Capsule().strokeBorder(tone.ours, lineWidth: 1.5) }.contentShape(Capsule())
                 }
@@ -229,7 +256,7 @@ private struct MessageRow: View {
     }
     private var spoken: String {
         let m = message, who = m.mine ? "나" : store.partner
-        return [who, m.text ?? "사진", Say.clock(m.at), m.myEmoji.map { "내 반응 \($0)" }, m.yourEmoji.map { "\(store.partner) 반응 \($0)" }, saved ? "기억함에 있음" : nil].compactMap { $0 }.joined(separator: ", ")
+        return [who, m.text ?? "사진", m.played ? store.result(m)?.oneLine : nil, Say.clock(m.at), m.myEmoji.map { "내 반응 \($0)" }, m.yourEmoji.map { "\(store.partner) 반응 \($0)" }, saved ? "기억함에 있음" : nil].compactMap { $0 }.joined(separator: ", ")
     }
 }
 
@@ -258,6 +285,8 @@ struct BubbleBody: View {
                 }
             }
             .clipShape(RoundedRectangle(cornerRadius: 24))
+        } else if let play = message.play {
+            PlayCard(message: message, play: play)
         } else {
             Cap(width: 268) { BubbleText(text: message.text ?? "", mine: message.mine) }.background(tone.bubble(message.mine), in: BubbleShape(mine: message.mine, first: first))
         }

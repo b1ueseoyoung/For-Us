@@ -206,7 +206,7 @@ private struct LineField: UIViewRepresentable {
 }
 
 /// 줄이 차면 다음 줄로 넘어간다
-private struct Wrap: Layout {
+struct Wrap: Layout {
     var gap: CGFloat
     func sizeThatFits(proposal p: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize { CGSize(width: p.width ?? 300, height: place(subviews, p.width ?? 300).height) }
     func placeSubviews(in r: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {

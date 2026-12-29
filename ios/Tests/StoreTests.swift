@@ -37,6 +37,15 @@ import XCTest
         let left = await post.count; XCTAssertEqual(left, 0, "배달한 봉투는 서버에 남지 않는다")
     }
 
+    func testBothPhonesSeeTheSamePlay() async {
+        let m = a.send(play: .wheel(["우동", "피자", "치킨"])), n = a.send(play: .ladder(["설거지", "빨래", "장보기"])); await settle()
+        let x = b.messages.first { $0.id == m.id }!, y = b.messages.first { $0.id == n.id }!
+        XCTAssertEqual(x.play, m.play); XCTAssertEqual(b.result(x), a.result(m)); XCTAssertFalse(x.played, "상대 휴대폰에서도 처음부터 돌아간다"); XCTAssertEqual(x.text, "룰렛을 돌렸어요", "결과는 알림에 미리 나오지 않는다")
+        XCTAssertEqual(Set(a.result(n)!.split(separator: "\n")), Set(b.result(y)!.split(separator: "\n")), "누가 무엇을 맡는지 두 휴대폰이 같다")
+        b.finish(x); XCTAssertTrue(x.played); XCTAssertFalse(m.played)
+        b.see(); await settle(); XCTAssertEqual(m.stage, .read)
+    }
+
     func testNothingIsLostOrDoubledWhenTheLineDrops() async {
         await post.cut(true)
         for i in 1...3 { a.send(text: "\(i)") }

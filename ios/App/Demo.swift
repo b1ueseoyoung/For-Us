@@ -10,7 +10,10 @@ actor DemoRelay: Relay {
     private var box: [(due: Date, mail: Envelope)] = []
     nonisolated let thinks: Bool
     private var left = 12
-    init(linked: Date? = nil, thinks: Bool = false) { day = linked; self.thinks = thinks }
+    init(linked: Date? = nil, thinks: Bool = false) {
+        day = linked; self.thinks = thinks
+        if Launch.flag("play") { box.append((.now.addingTimeInterval(1), Envelope(id: UUID(), at: .now, body: .play(.wheel(["우동", "마라탕", "치킨", "피자", "김치찌개"]))))) }
+    }
 
     func invite() -> String { "482913" }
     func accept(_ code: String) throws {

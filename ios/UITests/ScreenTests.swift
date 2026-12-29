@@ -106,12 +106,31 @@ import XCTest
         app.buttons["기억함"].tap(); pause(0.6); shot("103-photo-memory"); if Calendar.current.component(.day, from: .now) > 1 { text("사진 1장").tap(); pause(0.5); button("크게 보기").tap(); see(big); app.buttons["닫기"].tap(); XCTAssertTrue(big.waitForNonExistence(timeout: 5)) }
     }
 
+    /// 메뉴를 넣고 돌리면 대화에서 돌아가고, 상대가 돌린 것도 똑같이 보인다
+    func testWheel() {
+        open("chat", "-play"); see(field); see(text("민호, 룰렛을 돌렸어요, ")); pause(1.6); shot("115-wheel-spinning"); see(app.buttons["한 번 더 돌리기"]); pause(0.6); shot("116-wheel-theirs")
+        app.buttons["같이 정하기"].tap(); see(app.buttons["돌리기"]); XCTAssertFalse(app.buttons["돌리기"].isEnabled)
+        let box = app.textFields["메뉴나 하고 싶은 거"]; box.tap(); box.typeText("고수 쌀국수, 우동"); app.buttons["넣기"].tap(); see(app.buttons["우동 빼기"]); see(text("못 먹는 거와 겹쳐요: 고수 쌀국수"))
+        app.buttons["치킨 넣기"].tap(); app.buttons["피자 넣기"].tap(); app.buttons["고수 쌀국수 빼기"].tap(); pause(0.5); shot("117-wheel-sheet")
+        app.buttons["돌리기"].tap(); let mine = text("나, 룰렛을 돌렸어요, "); see(mine); see(app.buttons["한 번 더 돌리기"]); pause(0.6); shot("118-wheel-mine")
+        let won = mine.label.components(separatedBy: ", ")[2]; XCTAssertTrue(["우동", "치킨", "피자"].contains(won), mine.label)
+        lift(mine); see(app.buttons["복사"]); XCTAssertFalse(app.buttons["기억하기"].exists); pause(0.4); shot("119-wheel-menu")
+    }
+
+    /// 할 일을 적으면 사다리가 둘에게 나눠 준다. 정하지 못해 묻는 말 아래에서도 열린다
+    func testLadder() {
+        open("chat"); see(field); field.tap(); field.typeText("설거지 누가 할래?"); app.buttons["보내기"].tap(); let ask = app.buttons["사다리로 정하기"]; see(ask); pause(1); shot("120-ladder-ask")
+        ask.tap(); for x in ["설거지", "빨래", "장보기", "청소", "운전"] { let b = app.buttons["\(x) 넣기"]; see(b); b.tap() }; pause(0.5); shot("121-ladder-sheet")
+        app.buttons["사다리 타기"].tap(); see(text("나, 사다리를 탔어요")); pause(1.6); shot("122-ladder-going"); see(app.buttons["한 번 더 타기"]); pause(0.6); shot("123-ladder-five")
+        app.buttons["같이 정하기"].tap(); app.buttons["사다리타기"].tap(); app.buttons["밥값 넣기"].tap(); app.buttons["사다리 타기"].tap(); pause(1); see(app.buttons["한 번 더 타기"]); pause(0.6); shot("124-ladder-one"); see(text("통과"))
+    }
+
     /// 글을 쓰는 동안 위쪽 띠가 접히고, 키보드를 내리면 돌아온다
     func testBandFolds() {
         open("chat"); let band = button("민호", "칼퇴"), last = text("토요일 7시에 성수역에서 볼까?"); see(band); let low = last.frame.minY
         field.tap(); XCTAssertTrue(band.waitForNonExistence(timeout: 5), "글을 쓰는데 띠가 접히지 않는다"); field.typeText("그때 우동도 먹자"); pause(0.6); shot("113-folded"); XCTAssertLessThan(last.frame.minY, low)
         app.buttons["보내기"].tap(); pause(1.5); XCTAssertFalse(band.exists, "보낸 뒤에도 키보드가 있으면 접혀 있어야 한다")
-        last.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.98))); see(band); XCTAssertFalse(app.keyboards.firstMatch.exists); pause(0.6); shot("114-unfolded")
+        last.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.98))); see(band); XCTAssertFalse(app.keyboards.firstMatch.exists); pause(0.6); shot("114-unfolded")
         field.tap(); XCTAssertTrue(band.waitForNonExistence(timeout: 5)); app.buttons["기억함"].tap(); see(band); app.buttons["채팅"].tap(); see(field); see(band) // 다른 탭에 다녀와도 펴져 있다
         app.buttons["내 프로필"].tap(); let line = app.textFields["한마디"]; see(line); line.tap(); line.typeText("집\n"); back(); see(band)
     }

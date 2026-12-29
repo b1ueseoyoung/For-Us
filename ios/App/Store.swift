@@ -19,7 +19,12 @@ import WidgetKit
     var missing: Bool = false
     /// 받기 전에 서버에서 지워진 사진
     var lost: Bool = false
+    /// 룰렛이나 사다리. 글(text)에는 무엇을 했는지만 있고 결과는 여기에 있다
+    var game: Data?
+    /// 놀이가 끝나서 결과를 봤는지
+    var played: Bool = false
 
+    var play: Play? { game.flatMap { try? JSONDecoder().decode(Play.self, from: $0) } }
     /// 글이 없는 말이 사진이다
     var isPhoto: Bool { text == nil }
     /// 사진이 이 휴대폰에 있어서 크게 보고 저장할 수 있다
@@ -294,6 +299,18 @@ struct Topic: Identifiable, Equatable {
 
     @discardableResult func send(text: String) -> Message { add(Message(mine: true, text: text), .text(text)) }
     @discardableResult func send(photo: Data, ratio: Double) -> Message { add(Message(mine: true, photo: photo, ratio: ratio), .photo(ratio)) }
+
+    @discardableResult func send(play: Play) -> Message {
+        let m = Message(mine: true, text: play.say); m.game = try? JSONEncoder().encode(play)
+        return add(m, .play(play))
+    }
+    func finish(_ m: Message) { m.played = true; try? context.save() }
+    /// 놀이의 결과를 글로
+    func result(_ m: Message) -> String? {
+        guard let p = m.play else { return nil }
+        if p.way == .wheel { return p.items[p.pick] }
+        return [(pair.me.name, m.mine), (partner, !m.mine)].map { "\($0): \(p.share(starter: $1).joined(separator: ", "))" }.joined(separator: "\n")
+    }
 
     private func add(_ m: Message, _ body: Envelope.Body) -> Message {
         context.insert(m)
@@ -578,7 +595,10 @@ struct Topic: Identifiable, Equatable {
     private func open(_ e: Envelope) {
         let b = e.body
         switch b.kind {
-        case "text" where message(e.id) == nil: context.insert(Message(id: e.id, mine: false, at: e.at, text: b.text ?? "", stage: .got))
+        case "text" where message(e.id) == nil:
+            let m = Message(id: e.id, mine: false, at: e.at, text: b.text ?? "", stage: .got)
+            if let p = b.play, p.fine { m.game = try? JSONEncoder().encode(p) }
+            context.insert(m)
         case "photo" where message(e.id) == nil:
             let m = Message(id: e.id, mine: false, at: e.at, ratio: min(max(b.ratio ?? 1, 0.3), 4), stage: .got); m.missing = true; context.insert(m)
         case "hi":

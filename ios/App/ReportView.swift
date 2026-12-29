@@ -10,7 +10,7 @@ struct Report {
 
     /// side 는 사진을 읽는 크기, few 는 쓸 사진 수
     @MainActor static func make(_ term: Term, _ store: Store, today: Bool = false, few: Int = 5, side: Int = 1280) async -> Report {
-        let found = store.messages(in: term).filter { !$0.missing && !$0.lost }, me = store.pair.me, you = store.pair.you
+        let found = store.messages(in: term).filter { !$0.missing && !$0.lost && $0.game == nil }, me = store.pair.me, you = store.pair.you
         let talks = found.map { Talk(id: $0.id, mine: $0.mine, at: $0.at, text: $0.text?.oneLine, emoji: [$0.myEmoji, $0.yourEmoji].compactMap { $0 }) }, walks = store.walks
         let recap = await Task.detached { Recap(talks, plans: walks, term: term) }.value
         let mine = store.prints(in: term), cover = store.pair.cover

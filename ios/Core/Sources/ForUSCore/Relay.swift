@@ -34,7 +34,10 @@ public struct Envelope: Codable, Equatable, Sendable, Identifiable {
         public var ratio: Double?
         /// 지우거나 고친 때. 둘이 동시에 고치면 나중 것이 남는다
         public var changed: Date?
+        /// 글과 함께 가는 놀이. 이것을 모르는 버전에는 글만 보인다
+        public var play: Play?
 
+        public static func play(_ p: Play) -> Body { Body(kind: "text", text: p.say, play: p) }
         public static func text(_ s: String) -> Body { Body(kind: "text", text: s) }
         public static func photo(_ ratio: Double) -> Body { Body(kind: "photo", ratio: ratio) }
         /// 새 휴대폰에서 다시 들어왔다. 받은 쪽이 이름, 사귄 날, 약속을 다시 보내 준다
