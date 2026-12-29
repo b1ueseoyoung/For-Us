@@ -49,9 +49,10 @@ public enum Course {
         return found.map { xs in xs.min { $0.km(hub) < $1.km(hub) }.flatMap { $0.km(hub) <= 100 ? $0 : nil } }
     }
 
-    /// AI 없이 정하는 순서. 이름에 시각이 있으면 그 순서를 지키고, 나머지는 이동 시간의 합이 가장 짧게
+    /// AI 없이 정하는 순서. 이름에 시각이 있으면 그 순서를 지키고, 나머지는 이동 시간의 합이 가장 짧게.
+    /// 위치를 모르는 곳은 아는 곳들 사이에 끼우지 않는다
     public static func near(_ xs: [Place], from start: Date, calendar cal: Calendar = .current) -> [Int] {
-        let gap = gaps(xs).map { $0.map { $0 < 0 ? 25 : $0 } }, clock = xs.map { fixed($0.name, start, cal) }
+        let gap = gaps(xs).map { $0.map { $0 < 0 ? 1000 : $0 } }, clock = xs.map { fixed($0.name, start, cal) }
         var best = Array(xs.indices), least = Int.max
         func walk(_ path: [Int], _ cost: Int) {
             if cost >= least { return }

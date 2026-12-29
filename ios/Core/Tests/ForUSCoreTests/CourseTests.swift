@@ -24,6 +24,7 @@ final class CourseTests: XCTestCase {
         XCTAssertEqual(Course.near([.init("서울숲", forest), .init("남산", hall), .init("성수 카페", cafe)], from: start, calendar: cal), [1, 0, 2])
         XCTAssertEqual(Course.near([.init("영화 7시", forest), .init("전시 3시", hall), .init("카페")], from: start, calendar: cal).filter { $0 < 2 }, [1, 0], "적어 둔 시각의 순서를 지킨다")
         XCTAssertEqual(Course.near([.init("하나"), .init("둘"), .init("셋")], from: start, calendar: cal), [0, 1, 2], "모르면 적은 순서 그대로")
+        XCTAssertEqual(Course.near([.init("서울숲", forest), .init("남산", hall), .init("성수 카페", cafe), .init("모르는 곳")], from: start, calendar: cal), [1, 0, 2, 3], "모르는 곳은 사이에 끼지 않는다")
     }
 
     func testTimesAreCountedHere() {
