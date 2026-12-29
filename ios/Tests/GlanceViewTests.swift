@@ -1,5 +1,6 @@
 import ForUSCore
 import SwiftUI
+import UserNotifications
 import XCTest
 @testable import ForUS
 
@@ -31,5 +32,20 @@ import XCTest
         let g = Glance(partner: "민호", me: .apricot, you: .lilac, start: day(-3), last: .init(text: "안녕", at: now))
         guard Glance.save(g) else { throw XCTSkip("앱 그룹 권한 없이 빌드했다") }
         XCTAssertEqual(Glance.load(), g); Glance.save(nil); XCTAssertNil(Glance.load())
+    }
+
+    /// 알림이 뜨기 직전에 상대의 이름을 적고, 위젯의 마지막 말을 바꾼다
+    func testNotificationGetsThePartnersName() throws {
+        guard Glance.save(Glance(partner: "민호", me: .apricot, you: .lilac, start: day(-3))) else { throw XCTSkip("앱 그룹 권한 없이 빌드했다") }
+        defer { Glance.save(nil) }
+        func arrive(_ kind: String, _ body: String) -> UNNotificationContent? {
+            let c = UNMutableNotificationContent(); c.title = "ForUS"; c.body = body; c.userInfo = ["kind": kind]
+            var out: UNNotificationContent?
+            Service().didReceive(UNNotificationRequest(identifier: UUID().uuidString, content: c, trigger: nil)) { out = $0 }
+            return out
+        }
+        XCTAssertEqual(arrive("text", "집 도착했어")?.title, "민호"); XCTAssertEqual(Glance.load()?.last?.text, "집 도착했어")
+        let plan = arrive("plan", "약속을 적었어요: 영화"); XCTAssertEqual(plan?.title, "민호"); XCTAssertEqual(plan?.body, "약속을 적었어요: 영화"); XCTAssertEqual(Glance.load()?.last?.text, "집 도착했어")
+        Glance.save(nil); XCTAssertEqual(arrive("text", "안녕")?.title, "ForUS", "연결을 끊은 뒤에는 그대로 둔다")
     }
 }

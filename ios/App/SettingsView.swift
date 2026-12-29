@@ -48,8 +48,9 @@ struct SettingsView: View {
         .scrollIndicators(.hidden).page("설정").overlay { if busy { ProgressView() } }
         .task { await store.count() }
         .sheet(isPresented: $consent) { ConsentSheet { yes in store.edit { $0.ai = yes }; consent = false } }
-        .confirmationDialog(asking?.rawValue ?? "", isPresented: Binding { asking != nil } set: { if !$0 { asking = nil } }, titleVisibility: .visible, presenting: asking) { a in
+        .alert(asking?.rawValue ?? "", isPresented: Binding { asking != nil } set: { if !$0 { asking = nil } }, presenting: asking) { a in
             Button(a.rawValue, role: .destructive) { run(a) }
+            Button("취소", role: .cancel) {}
         } message: { Text($0.say(store.partner)) }
         .alert("지금은 할 수 없어요. 인터넷을 확인하고 다시 해 주세요.", isPresented: $failed) {}
     }

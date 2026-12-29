@@ -205,12 +205,12 @@ import XCTest
         button("ForUS Pro").tap(); see(button("1년")); pause(0.5); shot("65-pro"); app.buttons["구독하기"].tap(); see(text("구독 중")); pause(0.4); shot("66-pro-on")
         app.buttons["개인정보 처리방침"].firstMatch.tap(); see(text("모으는 것과 쓰는 까닭")); pause(0.5); shot("67-privacy"); back(); back(); see(text("마음껏"))
         button("연결 끊기").tap(); see(text("되돌릴 수 없어요")); pause(0.5); shot("68-unlink")
-        app.buttons.matching(identifier: "연결 끊기").allElementsBoundByIndex.last?.tap(); see(text("이 코드를 보내세요")); pause(0.6); shot("69-unlinked")
+        app.alerts.buttons["연결 끊기"].tap(); see(text("이 코드를 보내세요")); pause(0.6); shot("69-unlinked")
     }
 
     func testEnded() {
         open("chat", "-ended"); see(app.buttons["새로 연결하기"]); see(text("연결을 끊었어요")); pause(0.6); shot("70-ended")
-        app.buttons["새로 연결하기"].tap(); see(app.buttons["지우고 새로 연결하기"]); pause(0.4); shot("71-ended-ask"); app.buttons["지우고 새로 연결하기"].tap(); see(text("이 코드를 보내세요"))
+        app.buttons["새로 연결하기"].tap(); see(app.alerts.buttons["지우고 연결하기"]); pause(0.4); shot("71-ended-ask"); app.alerts.buttons["지우고 연결하기"].tap(); see(text("이 코드를 보내세요"))
     }
 
     /// 앱 밖에서 보이는 알림과 위젯. 맥이 알림을 계속 보내 주는 동안에만 돌린다
@@ -224,7 +224,7 @@ import XCTest
         open("chat", "-glance"); _ = board.buttons.matching(NSPredicate(format: "label IN %@", ["Allow", "허용"] as NSArray)).firstMatch.waitForExistence(timeout: 20); shot("72-ask-notify")
         XCTAssertTrue(press("Allow", "허용"), "알림을 받을지 묻지 않는다"); see(field); pause(1.5); XCUIDevice.shared.press(.home)
         let note = board.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "집 도착했어")).firstMatch, came = note.waitForExistence(timeout: 60); shot("73-notification")
-        XCTAssertTrue(came, "알림이 오지 않는다"); XCTAssertTrue(note.label.contains("민호"), "알림에 상대의 이름이 없다: \(note.label)")
+        XCTAssertTrue(came, "알림이 오지 않는다") // 이름을 바꿔 적는 확장은 시뮬레이터의 가짜 알림에서 돌지 않아서 GlanceViewTests 가 따로 본다
         pause(8); board.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.68)).press(forDuration: 2); pause(1); shot("74-home-edit")
         guard press("Edit", "편집"), press("Add Widget", "위젯 추가") else { shot("74-home-stuck"); return XCTFail("위젯을 넣는 화면을 열지 못했다") }
         let find = board.searchFields.firstMatch; guard find.waitForExistence(timeout: 20) else { shot("75-gallery-stuck"); return XCTFail("위젯을 찾는 칸이 없다") }

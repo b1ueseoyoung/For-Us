@@ -61,7 +61,7 @@ actor DemoRelay: Relay {
         let box = try! ModelContainer(for: Schema(Store.models), configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let start = Calendar.current.date(byAdding: .day, value: -284, to: .now)!
         if step == "chat" { talk(box.mainContext); if full { past(box.mainContext, since: start) } }
-        let s = Store(relay: DemoRelay(linked: step == "chat" ? start : nil, thinks: Launch.flag("ai")), container: box, door: DemoDoor(), shop: DemoShop(), live: Launch.flag("glance"))
+        let s = Store(relay: DemoRelay(linked: step == "chat" && !Launch.flag("ended") ? start : nil, thinks: Launch.flag("ai")), container: box, door: DemoDoor(), shop: DemoShop(), live: Launch.flag("glance"))
         if step != "hello" { s.edit { $0.signed = true } }
         if step == "code" || step == "chat" { s.introduce(name: "지우", tint: .apricot) }
         if step == "chat" { s.edit { $0.start = start; $0.you = Card(name: "민호", tint: .lilac, line: "오늘은 칼퇴"); $0.ended = Launch.flag("ended") ? true : nil } }

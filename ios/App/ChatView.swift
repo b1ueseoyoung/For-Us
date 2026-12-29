@@ -10,7 +10,7 @@ struct ChatView: View {
     @Binding var jump: UUID?
     /// 다른 화면에 가려져 있으면 온 말을 읽은 것으로 치지 않는다
     var covered = false
-    var spots: Spots, hidden: UUID?, flying: UUID?, shining: UUID?
+    var spots: Spots, hidden: UUID?, flying: UUID?, shining: UUID?, working: UUID?
     var send: (String) -> Void, landed: (UUID, CGRect) -> Void, lift: (Message) -> Void, remember: (Message) -> Void
     @State private var picked: PhotosPickerItem?
     @State private var found: UUID?
@@ -26,9 +26,10 @@ struct ChatView: View {
         .onChange(of: covered ? nil : store.messages.first?.id, initial: true) { if !covered { store.see() } }
         .onChange(of: picked) { if let picked { Task { await add(picked) } } }
         .alert("이 파일은 사진으로 열 수 없어요", isPresented: $badPhoto) {}
-        .confirmationDialog("새로 연결하면 지금 대화와 기억함이 이 휴대폰에서 지워져요.", isPresented: $restart, titleVisibility: .visible) {
-            Button("지우고 새로 연결하기", role: .destructive) { Task { try? await store.unlink() } }
-        }
+        .alert("새로 연결할까요?", isPresented: $restart) {
+            Button("지우고 연결하기", role: .destructive) { Task { try? await store.unlink() } }
+            Button("취소", role: .cancel) {}
+        } message: { Text("지금 대화와 사진, 기억함이 이 휴대폰에서 지워지고 되돌릴 수 없어요.") }
     }
 
     private var hello: some View {
@@ -49,7 +50,7 @@ struct ChatView: View {
                     ForEach(Array(all.enumerated()), id: \.element.id) { i, m in
                         let older = i + 1 < all.count ? all[i + 1] : nil, newer = i > 0 ? all[i - 1] : nil
                         MessageRow(message: m, look: Look(m, older, newer), saved: store.memory(of: m) != nil, hint: m.id == hint ? Remember.detect(m.text ?? "", at: m.at) : nil,
-                                   receipt: m.id == lastMine, hidden: m.id == hidden, flying: m.id == flying, shining: m.id == shining, spots: spots, landed: landed, lift: lift, remember: remember)
+                                   receipt: m.id == lastMine, hidden: m.id == hidden, flying: m.id == flying, shining: m.id == shining, working: m.id == working, spots: spots, landed: landed, lift: lift, remember: remember)
                             .scaleEffect(found == m.id ? 1.05 : 1).scaleEffect(y: -1).transition(.identity)
                             .onAppear { if i == all.count - 1 && store.hasOlder { store.older() } }
                     }
@@ -71,7 +72,8 @@ struct ChatView: View {
     }
     /// 제안은 가장 최근 것 하나만 보여 준다. 나머지는 꾹 눌러서 기억한다
     private func hint(_ all: [Message]) -> UUID? {
-        all.prefix(12).first { m in
+        if store.pair.ended == true { return nil }
+        return all.prefix(12).first { m in
             guard let text = m.text, store.memory(of: m) == nil, let k = Remember.detect(text, at: m.at) else { return false }
             return !m.mine || k == .plan
         }?.id
@@ -151,7 +153,7 @@ struct Look: Equatable {
 private struct MessageRow: View {
     @Environment(Store.self) private var store
     @Environment(\.tone) private var tone
-    var message: Message, look: Look, saved: Bool, hint: Remember.Kind?, receipt: Bool, hidden: Bool, flying: Bool, shining: Bool, spots: Spots
+    var message: Message, look: Look, saved: Bool, hint: Remember.Kind?, receipt: Bool, hidden: Bool, flying: Bool, shining: Bool, working: Bool, spots: Spots
     var landed: (UUID, CGRect) -> Void, lift: (Message) -> Void, remember: (Message) -> Void
     @State private var pressed = false
 
@@ -176,11 +178,11 @@ private struct MessageRow: View {
             .padding(.bottom, reacted ? 26 : 0)
             if let hint {
                 Button { remember(m) } label: {
-                    HStack(spacing: 6) { Text("✦").foregroundStyle(tone.oursDeep).accessibilityHidden(true); Text(hint == .plan ? "약속으로 기억하기" : "메모장에 적기") }
+                    HStack(spacing: 6) { Text("✦").foregroundStyle(tone.oursDeep).accessibilityHidden(true); Text(working ? "정리하고 있어요" : hint == .plan ? "약속으로 기억하기" : "메모장에 적기") }
                         .type(14.5, .semibold).padding(.leading, 12).padding(.trailing, 15).frame(height: 38)
                         .overlay { Capsule().strokeBorder(tone.ours, lineWidth: 1.5) }.contentShape(Capsule())
                 }
-                .buttonStyle(Press()).padding(.top, 8).padding(.bottom, 4).transition(.opacity)
+                .buttonStyle(Press()).disabled(working).padding(.top, 8).padding(.bottom, 4).transition(.opacity)
             }
             if receipt, let text = status {
                 HStack(spacing: 5) {

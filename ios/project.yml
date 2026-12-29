@@ -77,7 +77,7 @@ targets:
   ForUSTests:
     type: bundle.unit-test
     platform: iOS
-    sources: [Tests]
+    sources: [Tests, Push/Service.swift]
     dependencies: [{ target: ForUS }]
     settings: { GENERATE_INFOPLIST_FILE: YES, PRODUCT_BUNDLE_IDENTIFIER: com.b1ueseoyoung.forus.tests }
   ForUSUITests:
