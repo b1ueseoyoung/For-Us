@@ -36,6 +36,24 @@ import XCTest
         }
     }
 
+    /// 어두운 색을 골라도 모든 장면의 글자가 읽히는지 그려 본다
+    func testDarkTints() async throws {
+        for (me, you) in [(Tint.navy, Tint.apricot), (.navy, .charcoal)] {
+            store.edit { $0.me.tint = me; $0.you.tint = you }
+            for term in terms {
+                var r = await Report.make(term, store); r.stage.H = 2341; r.stage.top = 330; r.stage.bottom = 2091
+                let slides = Slide.all(r.recap, r.stage), s = r.stage
+                let sheet = ImageRenderer(content: HStack(spacing: 6) { ForEach(slides, id: \.id) { x in
+                    let memo = Slide.Memo(); let _ = x.question.map { _ in memo.pick = true; memo.at = 1500 }
+                    self.film(300, s) { x.draw($0, 2e4, s, memo) }
+                } }.background(Color.gray))
+                sheet.scale = 1; try attach(sheet.uiImage, "56-\(you)-\(term.season)")
+            }
+        }
+        let term = try XCTUnwrap(store.pastTerms.first), r = await Report.make(term, store)
+        for f in Format.allCases where f != .polaroid || !r.pics.isEmpty { try attach(r.picture(f, partner: "민호", show: Set(Part.allCases), line: ""), "57-calm-\(f)") }
+    }
+
     func testSharedPictureHidesNicknameAndWords() async throws {
         store.edit { $0.nick = "곰돌이" }
         let term = try XCTUnwrap(store.pastTerms.first), r = await Report.make(term, store), slides = Slide.all(r.recap, r.stage); XCTAssertEqual(r.stage.left.name, "곰돌이")

@@ -3,7 +3,8 @@ import SwiftUI
 
 /// 리포트의 장면이 읽는 것. 왼쪽은 상대, 오른쪽은 나
 struct Stage {
-    struct Person { var mine: Bool, name: String, fill: RGB, deep: RGB }
+    /// wash 는 어두운 글자를 얹는 넓은 바탕에 쓴다
+    struct Person { var mine: Bool, name: String, fill: RGB, deep: RGB, wash: RGB }
     /// 쌓이는 그림에 쓰는 말 한마디
     struct Bit { var mine: Bool, text: String?, photo: UIImage? }
 
@@ -131,11 +132,11 @@ extension Stage {
             let far = Paint.mix(700, r * 0.575, p), turn = -Double.pi / 2 + (1 - p) * 2.2 + sine(t / 2600) * 0.03, k = r * (0.25 + 0.75 * Paint.clamp(p, 0, 1.1)) * (1 + sine(t / 1100) * 0.012)
             overlap(g, Shapes.set(Shapes.blossom, C - far, cy, k, -turn), Shapes.set(Shapes.blossom, C + far, cy, k, turn), img, box(C - r * 0.52, cy - r * 0.52, r * 1.04, r * 1.04), show)
         case .summer: // 해가 두 사람 색의 수평선에 걸린다
-            fill(g, left.fill)
+            fill(g, left.wash)
             let sun = Paint.mix(cy - 900, cy - r * 0.18, p) + sine(t / 1500) * 8, disk = Shapes.circle(C, sun, r * 0.94)
             g.fill(Shapes.circle(C, sun, r), Paint.white); g.fill(disk, ours)
             if let img, show > 0 { var h = g; h.clip(to: disk); h.opacity *= show; h.cover(img, box(C - r, sun - r, r * 2, r * 2)) }
-            var h = g; h.opacity *= 0.86; h.fill(hill(cy + r * 0.3, 26, 620, t / 700), ours); g.fill(hill(cy + r * 0.5, 30, 780, -t / 900 + 2), right.fill)
+            var h = g; h.opacity *= 0.86; h.fill(hill(cy + r * 0.3, 26, 620, t / 700), ours); g.fill(hill(cy + r * 0.5, 30, 780, -t / 900 + 2), right.wash)
         case .autumn: // 잎 두 장이 흔들리며 내려와 포갠다
             let q = Paint.on(t, 0, 2100), k = r * 1.16
             func fall(_ s: Double, _ late: Double) -> (x: Double, y: Double, turn: Double) {
@@ -225,7 +226,7 @@ extension Stage {
         rise(g, today ? "오늘 우리는" : "\(word)의 우리는", X, top + 40, 48, ink, Paint.on(t, 80, 600), .bold); rise(g, d.persona.name, X - 4, top + 196, g.fit(d.persona.name, IN, 150), ink, Paint.on(t, 180, 900))
         if !said.isEmpty { rise(g, g.cut(said, IN, 46, .semibold), X, top + 278, 46, ink, Paint.on(t, 400, 600), .semibold) }
         h.opacity = Paint.on(t, 1200, 500)
-        func tag(_ p: Person, _ x: Double, _ y: Double, _ side: G.Side) { h.put(p.name, x, y, g.fit(p.name, r * 0.72, 54), Paint.ink, .heavy, side) }
+        func tag(_ p: Person, _ x: Double, _ y: Double, _ side: G.Side) { h.put(p.name, x, y, g.fit(p.name, r * 0.72, 54), sea ? Paint.ink : p.fill.ink, .heavy, side) }
         if sea { tag(left, X, cy + r * 0.12, .left); tag(right, W - X, cy + r * 0.66, .right) } else {
             let far = season == .autumn ? 0.72 : 0.98, dy = season == .autumn ? -r * 0.12 : 18
             tag(left, C - r * far, cy + dy, .center); tag(right, C + r * far, cy + dy, .center)

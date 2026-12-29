@@ -103,7 +103,7 @@ struct ChatView: View {
                     if draft.count > 4000 { draft = String(draft.prefix(4000)) } // 봉투 하나에 담기는 크기
                 }
             if !blank {
-                Button("보내기", action: fire).buttonStyle(.plain).type(15, .bold).foregroundStyle(Color.on)
+                Button("보내기", action: fire).buttonStyle(.plain).type(15, .bold).foregroundStyle(tone.myInk)
                     .padding(.horizontal, 15).frame(height: 40).background(tone.mine, in: RoundedRectangle(cornerRadius: 14))
             }
         }
@@ -186,7 +186,7 @@ private struct MessageRow: View {
             }
             if receipt, let text = status {
                 HStack(spacing: 5) {
-                    if m.stage == .read { Avatar(name: store.partner, color: tone.yours, size: 18) }
+                    if m.stage == .read { Avatar(name: store.partner, color: tone.yours, size: 18, ink: tone.yourInk) }
                     Text(text)
                 }
                 .type(12, .semibold).foregroundStyle(Color.sub).padding(.top, 7).padding(.horizontal, 1).opacity(flying ? 0 : 1)
@@ -242,9 +242,10 @@ struct BubbleShape: Shape {
     }
 }
 struct BubbleText: View {
-    var text: String
+    @Environment(\.tone) private var tone
+    var text: String, mine: Bool
     var body: some View {
-        Text(text).type(16.5, .medium).lineSpacing(3).foregroundStyle(Color.on).padding(.horizontal, 15).padding(.top, 10).padding(.bottom, 11).fixedSize(horizontal: false, vertical: true)
+        Text(text).type(16.5, .medium).lineSpacing(3).foregroundStyle(mine ? tone.myInk : tone.yourInk).padding(.horizontal, 15).padding(.top, 10).padding(.bottom, 11).fixedSize(horizontal: false, vertical: true)
     }
 }
 struct BubbleBody: View {
@@ -259,7 +260,7 @@ struct BubbleBody: View {
             }
             .frame(width: 300, height: min(380, 300 / message.ratio)).clipShape(RoundedRectangle(cornerRadius: 24))
         } else {
-            Cap(width: 268) { BubbleText(text: message.text ?? "") }.background(tone.bubble(message.mine), in: BubbleShape(mine: message.mine, first: first))
+            Cap(width: 268) { BubbleText(text: message.text ?? "", mine: message.mine) }.background(tone.bubble(message.mine), in: BubbleShape(mine: message.mine, first: first))
         }
     }
 }

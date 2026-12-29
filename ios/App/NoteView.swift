@@ -21,8 +21,9 @@ private struct Marker: ViewModifier {
     @Environment(\.tone) private var tone
     @Environment(\.colorScheme) private var scheme
     var aboutMe: Bool
+    private var deep: Bool { (aboutMe ? tone.myInk : tone.yourInk) != .on }
     func body(content: Content) -> some View {
-        content.padding(.horizontal, 6).background(alignment: .bottom) { (aboutMe ? tone.mine : tone.yours).opacity(scheme == .dark ? 0.36 : 0.62).frame(height: 11).offset(y: -10) }.padding(.leading, -6)
+        content.padding(.horizontal, 6).background(alignment: .bottom) { (aboutMe ? tone.mine : tone.yours).opacity(deep ? (scheme == .dark ? 1 : 0.4) : scheme == .dark ? 0.36 : 0.62).frame(height: 11).offset(y: -10) }.padding(.leading, -6)
     }
 }
 extension Store { func padTitle(_ aboutMe: Bool) -> String { aboutMe ? "내 메모" : "\(partner) 메모" } }

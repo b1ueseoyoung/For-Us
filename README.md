@@ -33,6 +33,7 @@ open ios/ForUS.xcodeproj
 | `-ended` | 상대가 연결을 끊은 뒤 |
 | `-glance` | 위젯과 알림까지 켜기 |
 | `-locked` | 화면 잠금을 켠 채로 시작하기 |
+| `-tints navy,charcoal` | 나와 상대의 색을 골라 시작하기 |
 | `-dark` / `-speed 0.2` | 어두운 화면 / 모션 다섯 배 느리게 |
 
 ## 서버 켜기

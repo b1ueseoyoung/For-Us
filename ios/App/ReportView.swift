@@ -20,7 +20,7 @@ struct Report {
         let pictures = await Task.detached { files.map { Shrink.image($0, side).map { UIImage(cgImage: $0) } } }.value
         let shown = Dictionary(zip(picked.map { $0.pic.id }, pictures).compactMap { k, v in v.map { (k, $0) } }) { a, _ in a }
 
-        func person(_ mine: Bool) -> Stage.Person { let c = mine ? me : you; return .init(mine: mine, name: mine ? c.name : store.partner, fill: c.tint.fill, deep: c.tint.deep) }
+        func person(_ mine: Bool) -> Stage.Person { let c = mine ? me : you; return .init(mine: mine, name: mine ? c.name : store.partner, fill: term.season == .autumn || term.season == .winter ? c.tint.lit : c.tint.fill, deep: c.tint.deep, wash: c.tint.wash) }
         var s = Stage(left: person(false), right: person(true), ours: Tint.ours(me.tint, you.tint).fill, together: "\(store.dayNumber)일째", season: term.season, year: term.year, range: term.range)
         s.photos = pictures.compactMap { $0 }
         s.bits = found.map { .init(mine: $0.mine, text: $0.text, photo: shown[$0.id]) }

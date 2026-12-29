@@ -105,6 +105,16 @@ import XCTest
         app.buttons["기억하기"].tap(); see(app.buttons["보기"]); app.buttons["기억함"].tap(); pause(0.6); shot("17-dark-memory")
     }
 
+    /// 딥 블루와 차콜은 어두워서 글자가 희어진다
+    func testCalmColors() {
+        open("chat", "-tints", "navy,charcoal"); see(field); field.tap(); field.typeText("좋아"); shot("92-calm-chat")
+        app.buttons["보내기"].tap(); pause(2.8); app.buttons["내 프로필"].tap(); see(app.textFields["이름"]); app.swipeUp(); pause(0.6); shot("93-calm-me"); back()
+        button("민호", "칼퇴").tap(); see(app.textFields["내가 부르는 이름"]); pause(0.6); shot("94-calm-partner"); back()
+        app.buttons["기억함"].tap(); pause(0.6); shot("95-calm-memory"); app.terminate()
+        open("chat", "-dark", "-tints", "charcoal,sky"); see(field); pause(1); shot("96-calm-dark")
+        button("민호", "칼퇴").tap(); see(app.textFields["내가 부르는 이름"]); pause(0.6); shot("97-calm-dark-partner")
+    }
+
     /// 앱을 켜자마자 꾹 눌러도 메뉴가 열려야 한다. 네 번 새로 켜서 본다
     func testPressRightAfterLaunch() {
         let came = (1...4).map { n in

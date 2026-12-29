@@ -85,7 +85,7 @@ struct MeView: View {
         let me = store.pair.me
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Avatar(name: me.name, color: tone.mine, size: 116).frame(maxWidth: .infinity).padding(.bottom, 20)
+                Avatar(name: me.name, color: tone.mine, size: 116, ink: tone.myInk).frame(maxWidth: .infinity).padding(.bottom, 20)
                 Panel {
                     Row(title: "이름") { RowField(title: "이름", hint: me.name, most: 10, text: $name) }
                     Rule()
@@ -109,11 +109,11 @@ struct MeView: View {
                 }
                 .padding(.top, 18).padding(.horizontal, 2)
                 head("\(store.partner) 화면에는 이렇게 보여요")
-                HStack(spacing: 9) {
-                    Avatar(name: me.name, color: .white.opacity(0.6), size: 44)
-                    VStack(alignment: .leading, spacing: 1) { Text(me.name).type(16.5, .extrabold, -0.035); if !me.line.isEmpty { Text(me.line).type(13) } }
+                HStack(spacing: 8) {
+                    Avatar(name: me.name, color: .white.opacity(0.6), size: 36)
+                    VStack(alignment: .leading, spacing: 0) { Text(me.name).type(15.5, .extrabold, -0.035); if !me.line.isEmpty { Text(me.line).type(12.5) } }
                 }
-                .foregroundStyle(Color.on).padding(.leading, 7).padding(.trailing, 24).frame(height: 58).background(tone.mine, in: Capsule()).accessibilityElement(children: .combine)
+                .foregroundStyle(tone.myInk).padding(.leading, 5).padding(.trailing, 22).frame(height: 46).background(tone.mine, in: Capsule()).accessibilityElement(children: .combine)
                 Panel {
                     Button { open(.settings) } label: { Row(title: "설정") { Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.sub) } }.buttonStyle(.plain)
                 }
@@ -138,6 +138,8 @@ struct PartnerView: View {
     @Environment(Store.self) private var store
     @Environment(\.tone) private var tone
     @State private var nick = ""
+    /// 시계와 배터리 뒤에 상대의 색이 깔려 있다
+    @State private var under = true
     var open: (Page) -> Void
 
     var body: some View {
@@ -148,7 +150,8 @@ struct PartnerView: View {
                     Text(you.name.prefix(1)).type(110, .heavy).frame(maxHeight: .infinity).accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 4) { Text(store.partner).type(34, .heavy, -0.055); if !you.line.isEmpty { Text(you.line).type(17, .semibold) } }.frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .foregroundStyle(Color.on).padding(20).frame(height: 300).background { tone.yours.padding(.top, -600) }.padding(.horizontal, -16).padding(.bottom, 16)
+                .foregroundStyle(tone.yourInk).padding(20).frame(height: 300).background { tone.yours.padding(.top, -600) }
+                .onGeometryChange(for: Bool.self) { $0.frame(in: .global).maxY > 60 } action: { under = $0 }.padding(.horizontal, -16).padding(.bottom, 16)
                 Panel {
                     Row(title: "내가 부르는 이름", note: "나에게만 이렇게 보여요") { RowField(title: "내가 부르는 이름", hint: you.name, most: 10, text: $nick) }
                     Rule()
@@ -158,7 +161,7 @@ struct PartnerView: View {
             }
             .padding(.horizontal, 16).padding(.bottom, 56)
         }
-        .scrollIndicators(.hidden).scrollDismissesKeyboard(.interactively).page("")
+        .scrollIndicators(.hidden).scrollDismissesKeyboard(.interactively).page("").toolbarColorScheme(under ? (store.pair.you.tint.dark ? .dark : .light) : nil, for: .navigationBar)
         .onAppear { nick = store.pair.nick ?? "" }
         .onChange(of: nick) { let s = nick.trimmingCharacters(in: .whitespaces); if s != store.pair.nick ?? "" { store.edit { $0.nick = s.isEmpty ? nil : s } } }
     }
@@ -179,8 +182,8 @@ struct UsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: -23) {
-                    Avatar(name: store.partner, color: tone.yours, size: 128).padding(5).background(Color.canvas, in: Circle())
-                    Avatar(name: store.pair.me.name, color: tone.mine, size: 128).padding(5).background(Color.canvas, in: Circle())
+                    Avatar(name: store.partner, color: tone.yours, size: 128, ink: tone.yourInk).padding(5).background(Color.canvas, in: Circle())
+                    Avatar(name: store.pair.me.name, color: tone.mine, size: 128, ink: tone.myInk).padding(5).background(Color.canvas, in: Circle())
                 }
                 .frame(maxWidth: .infinity).padding(.top, 6).padding(.bottom, 16)
                 VStack(spacing: 4) {

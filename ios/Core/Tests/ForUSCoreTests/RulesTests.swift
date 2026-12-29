@@ -66,7 +66,9 @@ final class RulesTests: XCTestCase {
     func testColors() {
         let ink = RGB(0x15161A), white = RGB(0xFFFFFF)
         for t in Tint.allCases {
-            XCTAssertGreaterThanOrEqual(ink.contrast(t.fill), 7, t.name)
+            XCTAssertGreaterThanOrEqual(t.fill.ink.contrast(t.fill), 7, t.name); XCTAssertEqual(t.fill.ink, t.dark ? white : ink, t.name)
+            XCTAssertGreaterThanOrEqual(ink.contrast(t.wash), 7, t.name)
+            XCTAssertGreaterThanOrEqual(t.lit.ink.contrast(t.lit), 4.5, t.name); XCTAssertGreaterThanOrEqual(RGB(0x111216).contrast(t.lit), 3, t.name)
             XCTAssertGreaterThanOrEqual(white.contrast(t.deep), 4.5, t.name)
             for u in Tint.allCases where u != t {
                 let mix = Tint.ours(t, u), back = Tint.ours(u, t)

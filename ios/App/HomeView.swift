@@ -196,7 +196,7 @@ private struct FlightView: View {
     @State private var inked = false
 
     var body: some View {
-        BubbleText(text: flight.text).frame(width: to.width, height: to.height)
+        BubbleText(text: flight.text, mine: true).frame(width: to.width, height: to.height)
             .background(inked ? tone.mine : .field, in: BubbleShape(mine: true, first: true))
             .offset(x: up ? to.minX : flight.from.minX, y: up ? to.minY : flight.from.midY - to.height / 2)
             .allowsHitTesting(false).accessibilityHidden(true)
@@ -303,20 +303,20 @@ private struct HeadView: View {
     var tab: HomeView.Tab, news: Bool, spots: Spots, open: (Page) -> Void, go: (HomeView.Tab) -> Void
 
     var body: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: 8) {
             HStack(spacing: 16) {
                 button("채팅", .chat)
                 button("기억함", .memory)
                     .overlay(alignment: .topTrailing) { if news { Circle().fill(tone.ours).frame(width: 8, height: 8).offset(x: 9, y: 7).accessibilityLabel("새 소식 있음") } }
                     .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("home")) } action: { spots.memoryTab = $0 }
                 Spacer()
-                Button { open(.me) } label: { Avatar(name: store.pair.me.name, color: tone.mine, size: 34).padding(3).overlay { Circle().strokeBorder(tone.mine, lineWidth: 2) }.contentShape(Circle()) }
+                Button { open(.me) } label: { Avatar(name: store.pair.me.name, color: tone.mine, size: 34, ink: tone.myInk).padding(3).overlay { Circle().strokeBorder(tone.mine, lineWidth: 2) }.contentShape(Circle()) }
                     .buttonStyle(Press()).accessibilityLabel("내 프로필")
             }
             .frame(height: 40).padding(.horizontal, 2)
             band
         }
-        .padding(.horizontal, 16).padding(.top, 4).padding(.bottom, 12)
+        .padding(.horizontal, 16).padding(.top, 4).padding(.bottom, 10)
         .background(alignment: .bottom) { LinearGradient(colors: [.canvas, .canvas.opacity(0)], startPoint: .top, endPoint: .bottom).frame(height: 16).offset(y: 16) }
         .zIndex(1)
     }
@@ -325,28 +325,29 @@ private struct HeadView: View {
             .buttonStyle(.plain).accessibilityAddTraits(tab == t ? .isSelected : [])
     }
 
+    static let tall: CGFloat = 46
     private var band: some View {
         HStack(spacing: -26) {
-            Button { open(.partner) } label: { HStack(spacing: 9) {
-                Avatar(name: store.partner, color: .white.opacity(0.6), size: 44)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(store.partner).type(16.5, .extrabold, -0.035)
-                    if !store.pair.you.line.isEmpty { Text(store.pair.you.line).type(13, .medium) }
+            Button { open(.partner) } label: { HStack(spacing: 8) {
+                Avatar(name: store.partner, color: .white.opacity(0.6), size: 36)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(store.partner).type(15.5, .extrabold, -0.035)
+                    if !store.pair.you.line.isEmpty { Text(store.pair.you.line).type(12.5, .medium) }
                 }
                 Spacer(minLength: 0)
             }
-            .padding(.leading, 7).padding(.trailing, 32).frame(width: 200, height: 58).background(tone.yours, in: Capsule()) }.buttonStyle(.plain)
-            Button { open(.us) } label: { VStack(alignment: .leading, spacing: 1) {
-                Text("\(store.dayNumber)일째").type(16.5, .extrabold, -0.035).monospacedDigit()
-                Text(next).type(13, .medium).monospacedDigit()
+            .foregroundStyle(tone.yourInk).padding(.leading, 5).padding(.trailing, 30).frame(width: 196, height: Self.tall).background(tone.yours, in: Capsule()) }.buttonStyle(.plain)
+            Button { open(.us) } label: { VStack(alignment: .leading, spacing: 0) {
+                Text("\(store.dayNumber)일째").type(15.5, .extrabold, -0.035).monospacedDigit()
+                Text(next).type(12.5, .medium).monospacedDigit()
             }
-            .padding(.leading, 40).padding(.trailing, 16).frame(maxWidth: .infinity, alignment: .leading).frame(height: 58).background(tone.mine, in: Capsule()) }.buttonStyle(.plain)
+            .foregroundStyle(tone.myInk).padding(.leading, 38).padding(.trailing, 16).frame(maxWidth: .infinity, alignment: .leading).frame(height: Self.tall).background(tone.mine, in: Capsule()) }.buttonStyle(.plain)
         }
-        .lineLimit(1).foregroundStyle(Color.on)
+        .lineLimit(1)
         .overlay(alignment: .leading) { // 두 띠의 둥근 끝이 겹친 자리
-            Path(ellipseIn: CGRect(x: 142, y: 0, width: 58, height: 58)).intersection(Path(ellipseIn: CGRect(x: 174, y: 0, width: 58, height: 58))).fill(tone.ours).allowsHitTesting(false)
+            let h = Self.tall; Path(ellipseIn: CGRect(x: 196 - h, y: 0, width: h, height: h)).intersection(Path(ellipseIn: CGRect(x: 170, y: 0, width: h, height: h))).fill(tone.ours).allowsHitTesting(false)
         }
-        .frame(height: 58)
+        .frame(height: Self.tall)
     }
     private var next: String {
         let today = Calendar.current.startOfDay(for: .now)

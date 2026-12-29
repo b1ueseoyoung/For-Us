@@ -14,16 +14,19 @@ extension Color {
     static let sheet = Color(light: .white, dark: solid(0x141416))
     static let paper = Color(light: solid(0xFBFAF5), dark: solid(0x26262A))
     static let hairline = Color(light: solid(0x15161A).withAlphaComponent(0.09), dark: .white.withAlphaComponent(0.11))
-    /// 두 사람의 색 위에 놓는 글자. 화면 모드와 상관없이 어둡다
+    /// 우리 색 위에 놓는 글자. 화면 모드와 상관없이 어둡다
     static let on = Color(RGB(0x15161A))
 }
 
 /// 이 폰에서 본 두 사람의 색과, 둘이 만난 우리 색
 struct Tone: Equatable {
     var mine, yours, ours, oursDeep: Color
+    /// 내 색과 상대의 색 위에 놓는 글자
+    var myInk, yourInk: Color
     init(me: Tint, you: Tint, dark: Bool) {
         let mix = Tint.ours(me, you)
         mine = Color(me.fill); yours = Color(you.fill); ours = Color(mix.fill)
+        myInk = Color(me.fill.ink); yourInk = Color(you.fill.ink)
         oursDeep = Color(dark ? mix.fill : mix.deep)
     }
     func bubble(_ isMine: Bool) -> Color { isMine ? mine : yours }
@@ -62,9 +65,9 @@ struct Rings: View {
 }
 
 struct Avatar: View {
-    var name: String, color: Color, size: CGFloat
+    var name: String, color: Color, size: CGFloat, ink = Color.on
     var body: some View {
-        Text(name.prefix(1)).type(size * 0.4, .extrabold).foregroundStyle(Color.on)
+        Text(name.prefix(1)).type(size * 0.4, .extrabold).foregroundStyle(ink)
             .frame(width: size, height: size).background(color, in: Circle()).accessibilityHidden(true)
     }
 }

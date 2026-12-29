@@ -79,8 +79,8 @@ extension Slide {
         let f = Paint.clamp(Double(less ? a : b) / Double(a + b), 0.3, 0.7), winner: Bool? = a == b ? nil : (b > a) != less, deep = e.season == .autumn, ink: Color = deep ? .white : dark
         return Slide(id: "quiz", ms: 3800, light: deep, question: lines.joined(separator: " "), say: "\(lines.joined(separator: " ")) \(e.left.name) \(Paint.num(a))\(unit), \(e.right.name) \(Paint.num(b))\(unit)") { g, t, e, st in
             let known = st.pick != nil || e.safe, q = e.safe ? 9e3 : known ? t - st.at : 0, go = known ? Paint.pop(on(q, 250, 1200)) : 0, half = e.H * 0.54, edge = mix(half, e.H * mix(0.75, 0.33, (f - 0.3) / 0.4), go)
-            let low = deep ? e.right.deep : e.right.fill
-            e.fill(g, deep ? e.left.deep : e.left.fill)
+            let low = deep ? e.right.deep : e.right.wash
+            e.fill(g, deep ? e.left.deep : e.left.wash)
             switch e.season {
             case .spring: g.fill(Shapes.circle(C, edge + 1700 + sine(t / 700) * 10, 1700), low)
             case .summer: g.fill(e.hill(edge + 24, 24 * (known ? 1 + 2.2 * (1 - on(q, 300, 1500)) : 1), 700, t / 420), low)
@@ -117,7 +117,7 @@ extension Slide {
             var ink = Color.white
             switch e.season {
             case .spring, .summer:
-                e.fill(g, e.season == .spring ? e.left.fill : e.right.fill)
+                e.fill(g, e.season == .spring ? e.left.wash : e.right.wash)
                 for (i, im) in order.enumerated() {
                     let p = on(t, 1500 + Double(i) * step, 1100); if p == 0 || (i < order.count - 1 && on(t, 1500 + Double(i + 1) * step, 1100) == 1) { continue } // 다음 사진에 다 가린 것은 그리지 않는다
                     var h = g
@@ -205,7 +205,7 @@ extension Slide {
             let p = Paint.pop(on(t, 2350, 620))
             if p > 0 {
                 var h = g; h.translateBy(x: root, y: y + bh); h.scaleBy(x: p, y: p); h.translateBy(x: -root, y: -y - bh)
-                h.fill(Shapes.bubble(box(x, y, w, bh), mine: mine, 72), who.fill); for (i, l) in lines.enumerated() { h.put(l, x + f * 0.7, y + f * 1.41 + Double(i) * lh, f, INK, .extrabold) }
+                h.fill(Shapes.bubble(box(x, y, w, bh), mine: mine, 72), who.fill); for (i, l) in lines.enumerated() { h.put(l, x + f * 0.7, y + f * 1.41 + Double(i) * lh, f, who.fill.ink, .extrabold) }
             }
             e.air(g, t, 12, Color.white); e.ask(g, t, ["우리 봄의", "첫마디"], dark); e.rise(g, "\(Say.short(said.at)), \(ga(who)) 먼저", mine ? W - X : X, y - 44, 50, dark, on(t, 3000, 700), .bold, mine ? .right : .left)
         }
@@ -254,7 +254,7 @@ extension Slide {
         let total = d.giggle.count; if total < 3 { return nil }
         let all = d.giggle.prefix(220).map(String.init)
         return Slide(id: "laugh", light: false, say: "\(d.laughs) \(Paint.num(total))개") { g, t, e, _ in
-            let who = d.funny.map { e.person(!$0) } ?? e.right; e.fill(g, who.fill); e.air(g, t, 8)
+            let who = d.funny.map { e.person(!$0) } ?? e.right; e.fill(g, who.wash); e.air(g, t, 8)
             let top = e.top + 190, room = e.bottom - 430 - top; var c = 4; while (Double(all.count) / Double(c)).rounded(.up) * (IN / Double(c)) * 1.02 > room { c += 1 }
             let cell = IN / Double(c), step = min(120, 1900 / Double(all.count)) // 탄산처럼 아래에서 솟아 물 위에 떠 있는다
             for (i, ch) in all.enumerated() {
@@ -275,7 +275,7 @@ extension Slide {
             e.fill(g, Paint.night); let n = min(26, d.nights), gap = min(260, 3000 / Double(n)), y0 = e.top + 470, y1 = e.bottom - 240; var seen = 0
             for i in 0..<n { // 밤 하나가 불꽃 하나
                 let k = Double(i), at = 1500 + k * gap, x = 130 + (0.5 + k * 0.7549).truncatingRemainder(dividingBy: 1) * (W - 260), y = mix(y0, y1, (0.3 + k * 0.5698).truncatingRemainder(dividingBy: 1)), up = on(t, at, 420), b = on(t, at + 420, 900)
-                let r = (74 + Paint.rnd(i, 4) * 96) * Paint.out(b), color = e.people[i % 2].fill
+                let r = (74 + Paint.rnd(i, 4) * 96) * Paint.out(b), color = e.people[i % 2].wash
                 if up > 0 && b == 0 { let y = mix(e.H, y, Paint.out(up)); g.line(Path { p in p.move(to: pt(x, y + 90 * (1 - up))); p.addLine(to: pt(x, y)) }, color, 7) }
                 if b == 0 { continue }; seen += 1
                 var h = g, long = Path(), short = Path(); let rays = 12 + i % 3 * 3; h.opacity *= Paint.clamp(0.55 + 0.45 * (1 - on(t, at + 1300, 900)) + 0.12 * sine(t / 240 + k))
@@ -325,7 +325,7 @@ extension Slide {
                 let loose = (1 - p) * (1 - p), k = Double(i), card = box(-q.w / 2, -q.h / 2, q.w, q.h), shape = Shapes.bubble(card, mine: q.bit.mine) // 낙엽처럼 좌우로 흔들리며 내려앉는다
                 var h = g; h.translateBy(x: q.x + q.w / 2 + sine(p * 9 + k) * 190 * loose, y: mix(-q.h, q.y, 1 - loose) + q.h / 2); h.rotate(by: .radians(sine(p * 8 + k * 2) * 0.85 * loose))
                 h.fill(shape, e.person(q.bit.mine).fill)
-                if let pic = q.bit.photo { h.clip(to: Path(roundedRect: card, cornerRadius: q.h * 0.42)); h.cover(pic, card) } else if !e.safe && !q.text.isEmpty { h.put(q.text, 0, q.size * 0.35, q.size, INK, .semibold, .center) }
+                if let pic = q.bit.photo { h.clip(to: Path(roundedRect: card, cornerRadius: q.h * 0.42)); h.cover(pic, card) } else if !e.safe && !q.text.isEmpty { h.put(q.text, 0, q.size * 0.35, q.size, e.person(q.bit.mine).fill.ink, .semibold, .center) }
             }
             e.ask(g, t, ["낙엽처럼", "쌓인 말"], e.ink); if landed > 0 { e.count(g, Int((Double(landed) / n * Double(d.count)).rounded()), of: d.count, e.top + 370, e.ink, on(t, 1900, 700)) }
         }
@@ -376,7 +376,7 @@ extension Slide {
                 let x = mix(a[i].x, b[i].x, k), y = mix(a[i].y, b[i].y, k), r = ball.r, color = ball.topic.map { colors[$0] } ?? Paint.white
                 g.fill(Shapes.circle(x, y, r), color); g.line(Path { p in p.move(to: pt(x, y - r * 0.94)); p.addQuadCurve(to: pt(x + r * 0.2, y - r * 1.17), control: pt(x + r * 0.05, y - r * 1.12)) }, color, r * 0.09)
                 guard let n = ball.topic else { g.put(ball.word, x, y + 16, g.fit(ball.word, r * 1.55, 46), INK, .extrabold, .center); continue }
-                g.put(d.topics[n].label, x, y + r * 0.02, g.fit(d.topics[n].label, r * 1.62, r * 0.42), INK, .heavy, .center); g.put("\(d.topics[n].n)번", x, y + r * 0.36, r * 0.24, INK, .bold, .center)
+                g.put(d.topics[n].label, x, y + r * 0.02, g.fit(d.topics[n].label, r * 1.62, r * 0.42), color.ink, .heavy, .center); g.put("\(d.topics[n].n)번", x, y + r * 0.36, r * 0.24, color.ink, .bold, .center)
             }
             e.ask(g, t, ["가을에 제일 많이", "거둔 얘기"], e.ink, until: 1200); e.rise(g, win.label, X - 6, e.top + 330, g.fit(win.label, IN, 200), e.ink, on(t, 4300, 1000)); e.rise(g, "\(Paint.num(win.n))번이나 나왔어요", X, e.top + 410, 48, e.ink, on(t, 4700, 700), .bold)
         }
@@ -436,7 +436,7 @@ extension Slide {
             for (i, w) in d.warm.prefix(11).enumerated() {
                 let bw = g.width(w, s, .extrabold) + 100; if x + bw > W - X { x = X; y += bh + 20 }; if y + bh > e.bottom - 90 { break }
                 let p = Paint.out(on(t, 1500 + Double(i) * 110, 800)), melt = on(t, 2700 + (1 - (y - e.top) / (e.bottom - e.top)) * 1500, 700), mine = i % 2 == 0, y0 = y - (1 - p) * 60
-                h = g; h.opacity = p; h.fill(Shapes.bubble(box(x, y0, bw, bh), mine: mine), RGB(0x3B3F4A).blend(e.person(mine).fill, melt)); h.put(w, x + bw / 2, y0 + bh * 0.62, s, RGB(0xB9C0CC).blend(INK, melt), .extrabold, .center)
+                h = g; h.opacity = p; h.fill(Shapes.bubble(box(x, y0, bw, bh), mine: mine), RGB(0x3B3F4A).blend(e.person(mine).fill, melt)); h.put(w, x + bw / 2, y0 + bh * 0.62, s, RGB(0xB9C0CC).blend(e.person(mine).fill.ink, melt), .extrabold, .center)
                 x += bw + 18
             }
             e.ask(g, t, ["추울 때 건넨", "따뜻한 말"], e.ink); e.count(g, Int((Double(all) * Paint.out(on(t, 1700, 1400))).rounded()), of: all, e.top + 370, e.ink, on(t, 1700, 700), "번"); e.rise(g, "한마디씩 온도가 올라갔어요", X, e.bottom, 50, e.ink, on(t, 4300, 800), .bold)
@@ -451,7 +451,7 @@ extension Slide {
             let p = Paint.out(on(t, 1600, 1000)), k = Paint.pop(on(t, 2700, 460)); var h = g
             if k > 0 { h.opacity = Paint.clamp(k) * (0.42 + 0.07 * sine(t / 500)); h.glow(x + w / 2, y + bh / 2, 900, who.fill, e.size) }
             e.air(g, t, 30)
-            if p > 0 { h = g; h.opacity = p; h.translateBy(x: 0, y: -(1 - p) * 90); h.fill(Shapes.bubble(box(x, y, w, bh), mine: mine, 72), who.fill); for (i, l) in lines.enumerated() { h.put(l, x + pad, y + f * 1.41 + Double(i) * lh, f, INK, .extrabold) } }
+            if p > 0 { h = g; h.opacity = p; h.translateBy(x: 0, y: -(1 - p) * 90); h.fill(Shapes.bubble(box(x, y, w, bh), mine: mine, 72), who.fill); for (i, l) in lines.enumerated() { h.put(l, x + pad, y + f * 1.41 + Double(i) * lh, f, who.fill.ink, .extrabold) } }
             if k > 0, let emoji = said.emoji { h = g; h.translateBy(x: mine ? x + 30 : x + w - 30, y: y + bh + 6); h.scaleBy(x: k, y: k); h.fill(Shapes.circle(0, 0, 78), Paint.white); h.put(emoji, 0, 31, 84, INK, .medium, .center) }
             e.ask(g, t, ["마음을 제일", "많이 받은 말"], e.ink); e.rise(g, "\(ga(who)) 한 말", X, e.bottom, 50, e.ink, on(t, 2900, 700), .bold)
         }

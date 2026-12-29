@@ -41,7 +41,7 @@ struct GlanceMedium: View {
             .frame(width: 104, alignment: .leading)
             VStack(alignment: .leading, spacing: 8) {
                 Spacer(minLength: 0)
-                Text(glance.last?.text ?? "아직 받은 말이 없어요").type(14.5).lineSpacing(2).lineLimit(3).foregroundStyle(Color.on).privacySensitive()
+                Text(glance.last?.text ?? "아직 받은 말이 없어요").type(14.5).lineSpacing(2).lineLimit(3).foregroundStyle(tone.yourInk).privacySensitive()
                     .padding(.horizontal, 13).padding(.vertical, 9).background(tone.yours, in: UnevenRoundedRectangle(topLeadingRadius: 5, bottomLeadingRadius: 17, bottomTrailingRadius: 17, topTrailingRadius: 17))
                 if let p = glance.next(now) {
                     HStack(spacing: 7) { Circle().fill(tone.ours).frame(width: 9, height: 9); Text(GlanceSay.plan(p, now)).type(13.5, .semibold).lineLimit(1) }.padding(.leading, 2)

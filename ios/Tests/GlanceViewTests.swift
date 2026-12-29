@@ -12,11 +12,12 @@ import XCTest
     func testPictures() throws {
         let full = Glance(partner: "민호", me: .apricot, you: .lilac, start: day(-284), last: .init(text: "토요일 7시에 성수역에서 볼까?", at: now), plans: [.init(name: "성수역", when: When(at: day(2, 19), hasTime: true))])
         let long = Glance(partner: "우리집귀여운곰돌이", me: .sky, you: .lemon, start: day(-1284), last: .init(text: String(repeating: "오늘 네가 데리러 와 줘서 정말 고마웠어. ", count: 5), at: now), plans: [.init(name: "제주도 가족 여행 비행기 타러 가기", when: When(at: day(0, 19), hasTime: true))])
+        let calm = Glance(partner: "민호", me: .navy, you: .charcoal, start: day(-284), last: .init(text: "토요일 7시에 성수역에서 볼까?", at: now))
         let new = Glance(partner: "민호", me: .mint, you: .lime, start: day(0))
         func card(_ w: CGFloat, _ h: CGFloat, _ v: some View) -> some View { v.padding(16).frame(width: w, height: h).background(Color.canvas, in: RoundedRectangle(cornerRadius: 24)) }
         for scheme in [ColorScheme.light, .dark] {
             let sheet = VStack(alignment: .leading, spacing: 14) {
-                ForEach(Array([full, long, new].enumerated()), id: \.offset) { _, g in
+                ForEach(Array([full, long, new, calm].enumerated()), id: \.offset) { _, g in
                     HStack(spacing: 14) { card(158, 158, GlanceSmall(glance: g, now: self.now)); card(338, 158, GlanceMedium(glance: g, now: self.now)); GlanceLock(glance: g, now: self.now).frame(width: 160, height: 72).foregroundStyle(.white).padding(10).background(Color.indigo) }
                 }
                 card(158, 158, GlanceEmpty())

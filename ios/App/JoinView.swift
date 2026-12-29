@@ -103,7 +103,7 @@ private struct NameView: View {
     private var trimmed: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
 }
 
-/// 여섯 가지 색. 가입할 때와 내 프로필에서 쓴다
+/// 여덟 가지 색. 가입할 때와 내 프로필에서 쓴다
 struct Swatches: View {
     @Binding var tint: Tint
     var body: some View {
@@ -111,9 +111,9 @@ struct Swatches: View {
             ForEach(Tint.allCases, id: \.self) { t in
                 Button { tint = t } label: {
                     VStack(spacing: 7) {
-                        Circle().fill(Color(t.fill)).frame(width: 44).padding(5)
+                        Circle().fill(Color(t.fill)).aspectRatio(1, contentMode: .fit).frame(maxWidth: 44).padding(4)
                             .overlay { if t == tint { Circle().strokeBorder(Color.ink, lineWidth: 2.5) } }
-                        Text(t.name).type(13, t == tint ? .extrabold : .semibold).foregroundStyle(t == tint ? Color.ink : .sub)
+                        Text(t.name).type(12.5, t == tint ? .extrabold : .semibold, -0.04).lineLimit(1).minimumScaleFactor(0.7).foregroundStyle(t == tint ? Color.ink : .sub)
                     }
                     .frame(maxWidth: .infinity)
                 }
@@ -152,7 +152,7 @@ private struct CodeView: View {
                     }
                     Button { UIPasteboard.general.string = mine; copied = true } label: { Text(copied ? "복사했어요" : "코드 복사").foregroundStyle(Color.ink).padding(.horizontal, 17).frame(height: 40).background(Color.field, in: RoundedRectangle(cornerRadius: 14)) }
                 }
-                .buttonStyle(Press()).type(14.5, .bold).foregroundStyle(Color.on).padding(.top, 14).disabled(mine == nil)
+                .buttonStyle(Press()).type(14.5, .bold).foregroundStyle(tone.myInk).padding(.top, 14).disabled(mine == nil)
             }
             Spacer(minLength: 12)
             Text("코드를 받았다면").type(16, .bold)

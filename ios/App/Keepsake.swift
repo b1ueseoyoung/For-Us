@@ -81,11 +81,11 @@ extension Stage {
         }
         for op in ops { op(h, PH) }
         h.fill(Path(box(0, S, half, STUB)), left.fill); h.fill(Path(box(half, S, half, STUB)), right.fill)
-        let dots = StrokeStyle(lineWidth: 7, lineCap: .round, dash: [0, 20])
-        h.stroke(Path { p in p.move(to: pt(N + 24, S)); p.addLine(to: pt(TW - N - 20, S)); p.move(to: pt(half, S + 24)); p.addLine(to: pt(half, TH - 14)) }, with: .color(Color(Self.INK).opacity(0.5)), style: dots)
+        let hole = left.fill.ink == right.fill.ink ? left.fill.ink : Self.INK, dots = StrokeStyle(lineWidth: 7, lineCap: .round, dash: [0, 20])
+        h.stroke(Path { p in p.move(to: pt(N + 24, S)); p.addLine(to: pt(TW - N - 20, S)); p.move(to: pt(half, S + 24)); p.addLine(to: pt(half, TH - 14)) }, with: .color(Color(hole).opacity(0.5)), style: dots)
         h.fill(Shapes.circle(half, S + STUB / 2 + 4, 82), ours); h.put(together, half, S + STUB / 2 + 18, h.fit(together, 140, 38), Self.INK, .heavy, .center)
         for (p, x, side) in [(left, PAD, G.Side.left), (right, TW - PAD, G.Side.right)] {
-            h.put("보관용", x, S + 96, 28, Self.INK, .semibold, side); h.put(h.cut(p.name, half - PAD - 100, 60, .heavy), x, S + 170, 60, Self.INK, .heavy, side)
+            h.put("보관용", x, S + 96, 28, p.fill.ink, .semibold, side); h.put(h.cut(p.name, half - PAD - 100, 60, .heavy), x, S + 170, 60, p.fill.ink, .heavy, side)
         }
         g.put("ForUS", Paint.C, Y0 + TH + 76, 36, pic == nil ? Self.faint : Color.white.opacity(0.82), .bold, .center)
     }
@@ -177,7 +177,7 @@ extension Stage {
         var c = g; c.translateBy(x: mine ? 1000 : 80, y: 1130); c.rotate(by: .radians(mine ? 0.05 : -0.05))
         var shade = c; shade.addFilter(.shadow(color: Color(RGB(0x30241C)).opacity(0.36), radius: 10, y: 8)); shade.fill(Shapes.bubble(box(x - 11, -11, w + 22, h + 22), mine: mine, 48), Paint.white)
         c.fill(Shapes.bubble(box(x, 0, w, h), mine: mine, 38), color)
-        for (n, l) in lines.enumerated() { c.put(l, x + 36, 68 + Double(n) * 62, 46, Self.INK, .bold) }
+        for (n, l) in lines.enumerated() { c.put(l, x + 36, 68 + Double(n) * 62, 46, color.ink, .bold) }
     }
 }
 

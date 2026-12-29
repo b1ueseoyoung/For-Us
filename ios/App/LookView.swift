@@ -46,7 +46,7 @@ struct LookView: View {
         .chatSize().frame(maxWidth: .infinity).frame(height: 216).accessibilityHidden(true)
     }
     private func said(_ text: String, mine: Bool) -> some View {
-        BubbleText(text: text).background(tone.bubble(mine), in: BubbleShape(mine: mine, first: true)).frame(maxWidth: 300, alignment: mine ? .trailing : .leading)
+        BubbleText(text: text, mine: mine).background(tone.bubble(mine), in: BubbleShape(mine: mine, first: true)).frame(maxWidth: 300, alignment: mine ? .trailing : .leading)
             .frame(maxWidth: .infinity, alignment: mine ? .trailing : .leading)
     }
 }

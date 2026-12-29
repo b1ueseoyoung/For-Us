@@ -66,8 +66,9 @@ actor DemoRelay: Relay {
         var no = Launch.flag("locked") // 처음 한 번은 그만둔 것처럼 해서 잠긴 화면을 보여 준다
         Lock.check = { try? await Task.sleep(for: .seconds(0.4)); defer { no = false }; return !no }
         if no { s.prefer { $0.lock = true }; s.shut = true }
-        if step == "code" || step == "chat" { s.introduce(name: "지우", tint: .apricot) }
-        if step == "chat" { s.edit { $0.start = start; $0.you = Card(name: "민호", tint: .lilac, line: "오늘은 칼퇴"); $0.ended = Launch.flag("ended") ? true : nil } }
+        let tints = (Launch.value("tints") ?? "").split(separator: ",").compactMap { Tint(rawValue: String($0)) } // 나, 상대
+        if step == "code" || step == "chat" { s.introduce(name: "지우", tint: tints.first ?? .apricot) }
+        if step == "chat" { s.edit { $0.start = start; $0.you = Card(name: "민호", tint: tints.last ?? .lilac, line: "오늘은 칼퇴"); $0.ended = Launch.flag("ended") ? true : nil } }
         return s
     }
 
