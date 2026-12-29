@@ -63,6 +63,7 @@ actor DemoRelay: Relay {
         if step == "chat" { talk(box.mainContext); if full { past(box.mainContext, since: start) } }
         let s = Store(relay: DemoRelay(linked: step == "chat" && !Launch.flag("ended") ? start : nil, thinks: Launch.flag("ai")), container: box, door: DemoDoor(), shop: DemoShop(), live: Launch.flag("glance"))
         if step != "hello" { s.edit { $0.signed = true } }
+        if Launch.flag("dark") { s.prefer { $0.shade = .dark } }
         var no = Launch.flag("locked") // 처음 한 번은 그만둔 것처럼 해서 잠긴 화면을 보여 준다
         Lock.check = { try? await Task.sleep(for: .seconds(0.4)); defer { no = false }; return !no }
         if no { s.prefer { $0.lock = true }; s.shut = true }

@@ -8,7 +8,7 @@ import SwiftUI
     init() { let s = Launch.store(); _store = State(initialValue: s); Notify.store = s }
 
     var body: some Scene {
-        WindowGroup { RootView().environment(store).preferredColorScheme(Launch.dark ? .dark : nil) }
+        WindowGroup { RootView().environment(store) }
     }
 }
 
@@ -55,14 +55,12 @@ struct RootView: View {
         return a.firstIndex(of: "-" + name).flatMap { a.indices.contains($0 + 1) ? a[$0 + 1] : nil }
     }
     nonisolated static func flag(_ name: String) -> Bool { ProcessInfo.processInfo.arguments.contains("-" + name) }
-    nonisolated static let dark = flag("dark")
     /// 1 보다 작으면 모션을 느리게 돌린다. 눈으로 확인할 때만 쓴다
     nonisolated static let speed = value("speed").flatMap(Double.init) ?? 1
     /// 배너로 볼 계절. 계절이 바뀐 직후가 아니어도 확인할 수 있게 한다
     nonisolated static let season = value("season").flatMap { name in Season.allCases.first { "\($0)" == name } }
     private static let sandbox = true
     #else
-    nonisolated static let dark = false
     nonisolated static let speed = 1.0
     nonisolated static let season: Season? = nil
     private static let sandbox = false
