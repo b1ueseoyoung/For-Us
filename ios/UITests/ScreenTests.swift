@@ -102,8 +102,8 @@ import XCTest
         func at(_ y: Double) -> XCUICoordinate { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: y)) }
         at(0.4).press(forDuration: 0.05, thenDragTo: at(0.85)); XCTAssertTrue(big.waitForNonExistence(timeout: 5), "아래로 당겨도 닫히지 않는다"); see(field); pause(0.5)
         mine.press(forDuration: 0.8); see(app.buttons["저장"]); see(app.buttons["공유"]); XCTAssertFalse(big.exists); pause(0.5); shot("103-photo-press")
-        app.buttons["닫기"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.02)).tap(); pause(0.6)
-        app.buttons["기억함"].tap(); if Calendar.current.component(.day, from: .now) > 1 { text("사진 1장").tap(); pause(0.5); button("크게 보기").tap(); see(big); app.buttons["닫기"].tap(); XCTAssertTrue(big.waitForNonExistence(timeout: 5)) }
+        app.buttons["닫기"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.95)).tap(); XCTAssertTrue(app.buttons["공유"].waitForNonExistence(timeout: 3), "빈 곳을 눌러도 메뉴가 닫히지 않는다")
+        app.buttons["기억함"].tap(); pause(0.6); shot("103-photo-memory"); if Calendar.current.component(.day, from: .now) > 1 { text("사진 1장").tap(); pause(0.5); button("크게 보기").tap(); see(big); app.buttons["닫기"].tap(); XCTAssertTrue(big.waitForNonExistence(timeout: 5)) }
     }
 
     /// 리턴은 줄을 바꾸고, 보내기를 눌러야 간다
