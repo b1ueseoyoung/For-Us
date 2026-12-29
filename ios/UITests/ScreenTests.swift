@@ -145,7 +145,7 @@ import XCTest
         open("chat"); let band = button("민호", "칼퇴"), last = text("토요일 7시에 성수역에서 볼까?"); see(band); let low = last.frame.minY
         field.tap(); XCTAssertTrue(band.waitForNonExistence(timeout: 5), "글을 쓰는데 띠가 접히지 않는다"); field.typeText("그때 우동도 먹자"); pause(0.6); shot("113-folded"); XCTAssertLessThan(last.frame.minY, low)
         app.buttons["보내기"].tap(); pause(1.5); XCTAssertFalse(band.exists, "보낸 뒤에도 키보드가 있으면 접혀 있어야 한다")
-        last.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.98))); see(band); XCTAssertFalse(app.keyboards.firstMatch.exists); pause(0.6); shot("114-unfolded")
+        lower(); see(band); XCTAssertFalse(app.keyboards.firstMatch.exists); pause(0.6); shot("114-unfolded")
         field.tap(); XCTAssertTrue(band.waitForNonExistence(timeout: 5)); app.buttons["기억함"].tap(); see(band); app.buttons["채팅"].tap(); see(field); see(band) // 다른 탭에 다녀와도 펴져 있다
         app.buttons["내 프로필"].tap(); let line = app.textFields["한마디"]; see(line); line.tap(); line.typeText("집\n"); back(); see(band)
     }
@@ -186,6 +186,7 @@ import XCTest
     func testCalmColors() {
         open("chat", "-tints", "navy,charcoal"); see(field); field.tap(); field.typeText("좋아"); shot("92-calm-chat")
         app.buttons["보내기"].tap(); pause(2.8); app.buttons["내 프로필"].tap(); see(app.textFields["이름"]); app.swipeUp(); pause(0.6); shot("93-calm-me"); back()
+        pause(0.8); shot("93-calm-back"); XCTAssertNotEqual(button("민호", "칼퇴").exists, app.keyboards.firstMatch.exists, "띠는 키보드가 없을 때만 보인다"); lower()
         button("민호", "칼퇴").tap(); see(app.textFields["내가 부르는 이름"]); pause(0.6); shot("94-calm-partner"); back()
         app.buttons["기억함"].tap(); pause(0.6); shot("95-calm-memory"); app.terminate()
         open("chat", "-dark", "-tints", "charcoal,sky"); see(field); pause(1); shot("96-calm-dark")
@@ -203,6 +204,11 @@ import XCTest
     }
 
     private func button(_ parts: String...) -> XCUIElement { app.buttons.matching(NSCompoundPredicate(andPredicateWithSubpredicates: parts.map { NSPredicate(format: "label CONTAINS %@", $0) })).firstMatch }
+    /// 대화를 끌어내려 키보드를 내린다
+    private func lower() {
+        guard app.keyboards.firstMatch.exists else { return }
+        text("토요일 7시에 성수역에서 볼까?").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.98))); pause(0.8)
+    }
     private func back() { app.navigationBars.buttons.firstMatch.tap(); pause(0.7) }
 
     func testProfile() {

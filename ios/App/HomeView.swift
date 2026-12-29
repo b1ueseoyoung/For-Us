@@ -366,8 +366,8 @@ private struct HeadView: View {
                     .buttonStyle(Press()).accessibilityLabel("내 프로필")
             }
             .frame(height: 40).padding(.horizontal, 2)
-            // 접을 때는 탭 줄 밑으로 밀려 올라가며 사라진다
-            band.frame(height: folded ? 0 : Self.tall, alignment: .bottom).clipped().opacity(folded ? 0 : 1).allowsHitTesting(!folded).accessibilityHidden(folded)
+            // 접을 때는 탭 줄 밑으로 밀려 올라가며 사라진다. 숨기기만 하면 화면을 읽어 주는 기능에는 단추가 남는다
+            ZStack(alignment: .bottom) { if !folded { band.transition(.opacity) } }.frame(maxWidth: .infinity).frame(height: folded ? 0 : Self.tall, alignment: .bottom).clipped()
         }
         .padding(.horizontal, 16).padding(.top, 4).padding(.bottom, 10)
         .background(alignment: .bottom) { LinearGradient(colors: [.canvas, .canvas.opacity(0)], startPoint: .top, endPoint: .bottom).frame(height: 16).offset(y: 16) }
