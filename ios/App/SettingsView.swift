@@ -52,7 +52,7 @@ struct SettingsView: View {
             Button(a.rawValue, role: .destructive) { run(a) }
             Button("취소", role: .cancel) {}
         } message: { Text($0.say(store.partner)) }
-        .alert("지금은 할 수 없어요. 인터넷을 확인하고 다시 해 주세요.", isPresented: $failed) {}
+        .alert("지금은 할 수 없어요. 인터넷이 끊겼을 수 있어요.", isPresented: $failed) {}
     }
     private var note: String {
         if store.pair.ai != true { return "꺼 두면 이 휴대폰 안에서만 정리해요" }
@@ -156,7 +156,7 @@ struct ProView: View {
         busy = true
         Task {
             defer { busy = false }
-            do { if let until = try await work() { withAnimation(.out(0.25)) { store.bought(until: until) } } else { says = none() } } catch { says = "App Store에 연결하지 못했어요. 잠시 뒤에 다시 해 주세요." }
+            do { if let until = try await work() { withAnimation(.out(0.25)) { store.bought(until: until) } } else { says = none() } } catch { says = "App Store에 연결하지 못했어요. 잠시 뒤에 다시 해 볼까요?" }
         }
     }
 }

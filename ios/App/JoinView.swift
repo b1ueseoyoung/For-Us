@@ -39,7 +39,7 @@ private struct HelloView: View {
         VStack(alignment: .leading, spacing: 0) {
             Text("ForUS").type(21, .heavy, -0.045).padding(.bottom, 8)
             Text("둘만의\n메신저").type(40, .heavy, -0.06)
-            Text("얘기만 하세요.\n취향과 약속은 알아서 모아 둘게요.").type(16.5).foregroundStyle(Color.sub).lineSpacing(4).padding(.top, 12)
+            Text("얘기만 하면 돼요.\n취향과 약속은 알아서 모아 둘게요.").type(16.5).foregroundStyle(Color.sub).lineSpacing(4).padding(.top, 12)
             Spacer(minLength: 0)
             Group {
                 WideButton(title: "Apple로 계속하기", fill: .ink, text: .canvas, icon: "apple.logo") { sign(.apple) }
@@ -53,7 +53,7 @@ private struct HelloView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .background { rings.accessibilityHidden(true) }
         .alert("아직 로그인할 수 없는 빌드예요", isPresented: $closed) {}
-        .alert("로그인하지 못했어요. 잠시 뒤에 다시 해 주세요.", isPresented: $failed) {}
+        .alert("로그인하지 못했어요. 잠시 뒤에 다시 해 볼까요?", isPresented: $failed) {}
         .sheet(isPresented: $reading) { NavigationStack { PrivacyView() } }
         .onAppear { withAnimation(calm ? nil : .timingCurve(0.2, 0.8, 0.2, 1, duration: 1.1)) { met = true } }
     }
@@ -86,7 +86,7 @@ private struct NameView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("이름과 색을\n정해 주세요").type(40, .heavy, -0.06)
+            Text("이름과 색을\n정해 볼까요?").type(40, .heavy, -0.06)
             Text("고른 색이 내 말풍선이 돼요.").type(16.5).foregroundStyle(Color.sub).padding(.top, 12)
             TextField("이름", text: $name).type(20, .bold).focused($typing).submitLabel(.done).autocorrectionDisabled()
                 .padding(.horizontal, 20).frame(height: 60).background(Color.field, in: RoundedRectangle(cornerRadius: 19))
@@ -137,7 +137,7 @@ private struct CodeView: View {
         VStack(alignment: .leading, spacing: 0) {
             // 키보드가 올라오면 그림과 복사 단추를 접어서 제목과 숫자가 잘리지 않게 한다
             if !typing { Rings(waiting: true).frame(width: 132).padding(.bottom, 26) }
-            Text("연인에게\n이 코드를 보내세요").type(40, .heavy, -0.06).fixedSize(horizontal: false, vertical: true)
+            Text("연인에게 보낼\n초대 코드예요").type(40, .heavy, -0.06).fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 0) {
                 ForEach(Array((mine ?? "······").enumerated()), id: \.offset) { i, n in
                     if i > 0 { Spacer(minLength: 0) }
@@ -195,11 +195,11 @@ private struct CodeView: View {
     }
     private static func say(_ e: Error) -> String {
         switch e as? RelayError {
-        case .notFound: "코드가 맞지 않아요. 상대 화면의 숫자를 다시 확인해 주세요."
-        case .own: "내 코드예요. 상대에게 받은 코드를 넣어 주세요."
-        case .tooMany: "여러 번 틀렸어요. 한 시간 뒤에 다시 넣어 주세요."
-        case .alreadyLinked: "이미 연결됐어요. 잠시만 기다려 주세요."
-        default: "연결이 끊겼어요. 인터넷을 확인해 주세요."
+        case .notFound: "코드가 맞지 않아요. 상대 화면에 있는 숫자 6개를 넣으면 돼요."
+        case .own: "내 코드예요. 상대에게 받은 코드를 넣으면 돼요."
+        case .tooMany: "여러 번 틀렸어요. 한 시간 뒤에 다시 넣을 수 있어요."
+        case .alreadyLinked: "이미 연결됐어요. 곧 대화가 열려요."
+        default: "연결하지 못했어요. 인터넷이 끊겼을 수 있어요."
         }
     }
 }

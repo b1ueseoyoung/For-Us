@@ -36,7 +36,7 @@ struct ChatView: View {
         VStack(spacing: 6) {
             Rings().frame(width: 168).padding(.bottom, 18)
             Text("\(Remember.josa(store.partner, "과", "와")) 연결됐어요").type(22, .extrabold, -0.04)
-            Text("첫 메시지를 보내 보세요.").type(15.5).foregroundStyle(Color.sub)
+            Text("첫 메시지를 보내 볼까요?").type(15.5).foregroundStyle(Color.sub)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }

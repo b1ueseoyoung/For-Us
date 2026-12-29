@@ -205,12 +205,12 @@ import XCTest
         button("ForUS Pro").tap(); see(button("1년")); pause(0.5); shot("65-pro"); app.buttons["구독하기"].tap(); see(text("구독 중")); pause(0.4); shot("66-pro-on")
         app.buttons["개인정보 처리방침"].firstMatch.tap(); see(text("모으는 것과 쓰는 까닭")); pause(0.5); shot("67-privacy"); back(); back(); see(text("마음껏"))
         button("연결 끊기").tap(); see(text("되돌릴 수 없어요")); pause(0.5); shot("68-unlink")
-        app.alerts.buttons["연결 끊기"].tap(); see(text("이 코드를 보내세요")); pause(0.6); shot("69-unlinked")
+        app.alerts.buttons["연결 끊기"].tap(); see(text("초대 코드예요")); pause(0.6); shot("69-unlinked")
     }
 
     func testEnded() {
         open("chat", "-ended"); see(app.buttons["새로 연결하기"]); see(text("연결을 끊었어요")); pause(0.6); shot("70-ended")
-        app.buttons["새로 연결하기"].tap(); see(app.alerts.buttons["지우고 연결하기"]); pause(0.4); shot("71-ended-ask"); app.alerts.buttons["지우고 연결하기"].tap(); see(text("이 코드를 보내세요"))
+        app.buttons["새로 연결하기"].tap(); see(app.alerts.buttons["지우고 연결하기"]); pause(0.4); shot("71-ended-ask"); app.alerts.buttons["지우고 연결하기"].tap(); see(text("초대 코드예요"))
     }
 
     /// 앱 밖에서 보이는 알림과 위젯. 맥이 알림을 계속 보내 주는 동안에만 돌린다

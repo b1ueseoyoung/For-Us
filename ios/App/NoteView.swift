@@ -36,7 +36,7 @@ struct PadView: View {
         let topics = store.pad(aboutMe: aboutMe)
         Paper(aboutMe: aboutMe) {
             Text(store.padTitle(aboutMe)).type(24, .extrabold, -0.045).frame(height: 36)
-            if topics.isEmpty { Text("좋아하는 거, 못 먹는 거, 가고 싶은 곳을 적어 보세요").type(16).foregroundStyle(Color.sub).frame(maxWidth: .infinity, minHeight: 36, alignment: .leading) }
+            if topics.isEmpty { Text("좋아하는 거, 못 먹는 거, 가고 싶은 곳을 적어 두는 곳이에요").type(16).foregroundStyle(Color.sub).frame(maxWidth: .infinity, minHeight: 36, alignment: .leading) }
             ForEach(topics, id: \.name) { t in
                 Text(t.name).type(17, .bold).frame(height: 36).modifier(Marker(aboutMe: aboutMe)).padding(.top, t.name == topics.first?.name ? 0 : 18)
                 ForEach(Array(t.lines.enumerated()), id: \.element.id) { i, l in

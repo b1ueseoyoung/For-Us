@@ -36,6 +36,6 @@ struct GlanceEntryView: View {
             case .accessoryRectangular: GlanceLock(glance: g, now: entry.date)
             default: GlanceSmall(glance: g, now: entry.date)
             }
-        } else if family == .accessoryRectangular { Text("앱을 열어 연결해 주세요").type(13.5, .semibold) } else { GlanceEmpty() }
+        } else if family == .accessoryRectangular { Text("앱에서 연결하면 보여요").type(13.5, .semibold) } else { GlanceEmpty() }
     }
 }

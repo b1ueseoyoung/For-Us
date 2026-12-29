@@ -70,7 +70,7 @@ struct GlanceLock: View {
 /// 아직 이어지지 않았을 때
 struct GlanceEmpty: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) { Rings(waiting: true).frame(width: 62); Text("앱을 열어\n연결해 주세요").type(14.5, .semibold).foregroundStyle(Color.sub) }
+        VStack(alignment: .leading, spacing: 8) { Rings(waiting: true).frame(width: 62); Text("앱에서\n연결하면 보여요").type(14.5, .semibold).foregroundStyle(Color.sub) }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 }

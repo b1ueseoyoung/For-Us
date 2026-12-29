@@ -99,7 +99,7 @@ extension Slide {
                 g.put(unit, W - X, y, s * 0.42, ink, .heavy, .right); g.put(Paint.num(now), W - X - g.width(unit, s * 0.42) - 8, y, s, ink, .heavy, .right)
             }
             side(e.left, a, up, 500); side(e.right, b, min(edge + 290, e.bottom - (known ? 200 : 110)), 620)
-            if !known { e.rise(g, "누구일지 눌러 보세요", X, e.bottom, 46, ink, on(t, 1000, 700), .semibold); return }
+            if !known { e.rise(g, "눌러서 맞혀 볼까요?", X, e.bottom, 46, ink, on(t, 1000, 700), .semibold); return }
             let gap = abs(a - b), one = winner.map { tell(e.person($0), gap) } ?? "둘이 똑같아요"
             let two = winner == nil ? same : Double(gap) <= Double(a + b) * 0.06 ? "거의 무승부예요" : e.safe ? "" : st.pick == winner ? "바로 맞혔어요" : "생각이랑 달랐죠?"
             e.rise(g, one, X, e.bottom - (two.isEmpty ? 0 : 74), g.fit(one, IN, 62), ink, on(q, 1300, 700)); if !two.isEmpty { e.rise(g, two, X, e.bottom, 46, ink, on(q, 1450, 700), .semibold) }
