@@ -68,7 +68,7 @@ jobs:
         working-directory: ios
         run: |
           set -o pipefail
-          xcodebuild build-for-testing -project ForUS.xcodeproj -scheme ForUS -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual CODE_SIGNING_REQUIRED=NO 2>&1 | grep -E "error:|warning:|\*\* " | grep -v appintents | sort -u | tee "$RUNNER_TEMP/screens/build.log"
+          xcodebuild build-for-testing -project ForUS.xcodeproj -scheme ForUS -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" -IDEBuildingContinueBuildingAfterErrors=YES CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual CODE_SIGNING_REQUIRED=NO 2>&1 | grep -E "error:|warning:|\*\* " | grep -v appintents | sort -u | tee "$RUNNER_TEMP/screens/build.log"
           codesign -d --entitlements - "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/ForUS.app" 2>&1 | tail -20 >> "$RUNNER_TEMP/screens/build.log" || true
           ls "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/ForUS.app/PlugIns" | tee -a "$RUNNER_TEMP/screens/build.log"
           xcrun simctl bootstatus "$UDID" >/dev/null

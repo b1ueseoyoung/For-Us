@@ -144,7 +144,9 @@ struct Topic: Identifiable, Equatable {
     /// 진짜 서버에 붙어 있는지. 그럴 때만 알림을 받고 위젯을 채운다
     @ObservationIgnored let live: Bool
     @ObservationIgnored private var glanced: Glance??
-    @ObservationIgnored private var checked = false, tied = false, developing = false
+    @ObservationIgnored private var checked = false
+    @ObservationIgnored private var tied = false
+    @ObservationIgnored private var developing = false
     @ObservationIgnored private var room = 90
     @ObservationIgnored private var round: Task<Void, Never>?
     @ObservationIgnored private var again = false
@@ -275,7 +277,8 @@ struct Topic: Identifiable, Equatable {
 
     /// 그 기간에 오간 사진. 글이 없는 말이 사진이다
     func photos(from: Date, to: Date) -> [Message] {
-        (try? context.fetch(FetchDescriptor<Message>(predicate: #Predicate { $0.text == nil && !$0.missing && !$0.lost && $0.at >= from && $0.at < to }, sortBy: [SortDescriptor(\.at)]))) ?? []
+        let all = try? context.fetch(FetchDescriptor<Message>(predicate: #Predicate { $0.text == nil && $0.at >= from && $0.at < to }, sortBy: [SortDescriptor(\.at)]))
+        return (all ?? []).filter { !$0.missing && !$0.lost }
     }
 
     // MARK: 계절 리포트가 읽는 것
@@ -287,8 +290,7 @@ struct Topic: Identifiable, Equatable {
     func count(in term: Term) -> (all: Int, photos: Int) {
         let from = term.from, to = term.to
         let all = try? context.fetchCount(FetchDescriptor<Message>(predicate: #Predicate { $0.at >= from && $0.at < to }))
-        let photos = try? context.fetchCount(FetchDescriptor<Message>(predicate: #Predicate { $0.text == nil && !$0.missing && !$0.lost && $0.at >= from && $0.at < to }))
-        return (all ?? 0, photos ?? 0)
+        return (all ?? 0, photos(from: from, to: to).count)
     }
     /// 직접 올린 사진, 나중에 올린 것부터
     func prints(in term: Term) -> [Print] {
