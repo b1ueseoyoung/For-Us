@@ -53,7 +53,12 @@ jobs:
   ios:
     # 맥이 모자라 배정받지 못할 때가 많아서 두 종류에 함께 신청한다. 하나만 돌아도 된다
     # 검사는 두 묶음으로 나눠 함께 돌린다. 2 는 아래에 적은 것, 1 은 나머지 모두라서 새로 만든 검사도 빠지지 않는다
-    strategy: { fail-fast: false, matrix: { os: [macos-26, macos-26-intel], part: [1, 2] } }
+    # 맥이 끊겨서 한 묶음만 다시 돌릴 때는 커밋 제목에 [묶음 1] 이나 [묶음 2] 를 적는다
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-26-intel]
+        part: ${{ fromJSON(contains(github.event.head_commit.message, '[묶음 1]') && '[1]' || contains(github.event.head_commit.message, '[묶음 2]') && '[2]' || '[1, 2]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     env: { SECOND: "testReport testKeyboardStays testMemo testDark testDarkPages testWritePlan testPressRightAfterLaunch testSettings testEnded" }
