@@ -203,7 +203,7 @@ import XCTest
         let ai = app.switches["AI로 정리하기"].firstMatch; see(ai); see(text("이번 달 11번")); pause(0.5); shot("64-settings")
         ai.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap(); see(text("이 휴대폰 안에서만")); ai.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap(); see(agree); agree.tap(); see(text("이번 달 11번"))
         button("ForUS Pro").tap(); see(button("1년")); pause(0.5); shot("65-pro"); app.buttons["구독하기"].tap(); see(text("구독 중")); pause(0.4); shot("66-pro-on")
-        app.buttons["개인정보 처리방침"].tap(); see(text("모으는 것과 쓰는 까닭")); pause(0.5); shot("67-privacy"); back(); back(); see(text("마음껏"))
+        app.buttons["개인정보 처리방침"].firstMatch.tap(); see(text("모으는 것과 쓰는 까닭")); pause(0.5); shot("67-privacy"); back(); back(); see(text("마음껏"))
         button("연결 끊기").tap(); see(text("되돌릴 수 없어요")); pause(0.5); shot("68-unlink")
         app.buttons.matching(identifier: "연결 끊기").allElementsBoundByIndex.last?.tap(); see(text("이 코드를 보내세요")); pause(0.6); shot("69-unlinked")
     }

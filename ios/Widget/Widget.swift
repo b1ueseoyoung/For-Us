@@ -14,21 +14,21 @@ struct GlanceWidget: Widget {
     }
 }
 
-struct Entry: TimelineEntry { var date: Date, glance: Glance? }
+struct Moment: TimelineEntry { var date: Date, glance: Glance? }
 
 struct Provider: TimelineProvider {
     private static let sample = Glance(partner: "민호", me: .apricot, you: .lilac, start: Calendar.current.date(byAdding: .day, value: -284, to: .now)!, last: .init(text: "집 도착했어. 잘 자", at: .now))
-    func placeholder(in _: Context) -> Entry { Entry(date: .now, glance: Self.sample) }
-    func getSnapshot(in c: Context, completion: @escaping (Entry) -> Void) { completion(Entry(date: .now, glance: Glance.load() ?? (c.isPreview ? Self.sample : nil))) }
-    func getTimeline(in _: Context, completion: @escaping (Timeline<Entry>) -> Void) {
-        guard let g = Glance.load() else { completion(Timeline(entries: [Entry(date: .now, glance: nil)], policy: .never)); return } // 이어지면 앱이 다시 그리게 한다
-        completion(Timeline(entries: g.moments(.now).map { Entry(date: $0, glance: g) }, policy: .atEnd))
+    func placeholder(in _: Context) -> Moment { Moment(date: .now, glance: Self.sample) }
+    func getSnapshot(in c: Context, completion: @escaping (Moment) -> Void) { completion(Moment(date: .now, glance: Glance.load() ?? (c.isPreview ? Self.sample : nil))) }
+    func getTimeline(in _: Context, completion: @escaping (Timeline<Moment>) -> Void) {
+        guard let g = Glance.load() else { completion(Timeline(entries: [Moment(date: .now, glance: nil)], policy: .never)); return } // 이어지면 앱이 다시 그리게 한다
+        completion(Timeline(entries: g.moments(.now).map { Moment(date: $0, glance: g) }, policy: .atEnd))
     }
 }
 
 struct GlanceEntryView: View {
     @Environment(\.widgetFamily) private var family
-    var entry: Entry
+    var entry: Moment
     var body: some View {
         if let g = entry.glance {
             switch family {

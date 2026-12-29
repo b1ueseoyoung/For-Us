@@ -109,7 +109,7 @@ public enum Remember {
             let f = DateFormatter(); f.calendar = cal; f.timeZone = cal.timeZone; f.locale = Locale(identifier: "en_US_POSIX")
             f.dateFormat = "yyyy-MM-dd"; let day = t.date.flatMap { f.date(from: $0) }
             f.dateFormat = "yyyy-MM-dd HH:mm"; let time = day == nil ? nil : t.time.flatMap { f.date(from: "\(t.date!) \($0)") }
-            guard let when = (time ?? day).map({ When(at: $0, hasTime: time != nil) }) ?? x.when else { return x }
+            guard let when = (time ?? day).map({ When(at: $0, hasTime: time != nil) }) ?? Dates.read(text, from: base, calendar: cal) else { return x }
             return Item(kind: .plan, list: nil, title: short(text), aboutListener: false, when: when, place: t.place?.trimmed.nonEmpty ?? x.place, label: title)
         }
         x.kind = ["가고 싶은 곳", "갖고 싶은 거", "먹고 싶은 거"].contains(t.list) ? .wish : .taste

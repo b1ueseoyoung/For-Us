@@ -331,7 +331,11 @@ struct Topic: Identifiable, Equatable {
         } catch RelayError.usedUp { plus.left = 0 } catch {}
         return nil
     }
-    func count() async { if let p = try? await relay.plus() { plus = p } }
+    func count() async {
+        guard var p = try? await relay.plus() else { return }
+        if p.until == nil, let until = plus.until, until > .now { p = plus } // 막 샀으면 결제 소식이 서버에 닿기 전일 수 있다
+        plus = p
+    }
     func bought(until: Date) { plus = Plus(left: nil, until: until) }
 
     /// 메시지 하나를 기억함에 넣는다. 약속이면 상대의 달력에도 들어간다

@@ -22,11 +22,11 @@ struct Offer: Identifiable, Equatable { var id: String, name: String, price: Str
     func leave() { Task { _ = try? await Purchases.shared.logOut() } }
     func offers() async throws -> [Offer] {
         packages = try await Purchases.shared.offerings().current?.availablePackages ?? []
-        return packages.compactMap { p in
+        return packages.compactMap { p -> Offer? in
             switch p.packageType {
-            case .monthly: Offer(id: p.identifier, name: "한 달", price: p.storeProduct.localizedPriceString, note: nil)
-            case .annual: Offer(id: p.identifier, name: "1년", price: p.storeProduct.localizedPriceString, note: p.storeProduct.localizedPricePerMonth.map { "한 달에 \($0)" })
-            default: nil
+            case .monthly: return Offer(id: p.identifier, name: "한 달", price: p.storeProduct.localizedPriceString, note: nil)
+            case .annual: return Offer(id: p.identifier, name: "1년", price: p.storeProduct.localizedPriceString, note: p.storeProduct.localizedPricePerMonth.map { "한 달에 \($0)" })
+            default: return nil
             }
         }
     }

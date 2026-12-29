@@ -22,7 +22,7 @@ enum Way: String { case apple, kakao, google }
     init(url: URL, key: String, server: Server, defaults: UserDefaults) { self.url = url; self.key = key; self.server = server; self.defaults = defaults }
 
     func enter(_ way: Way) async throws -> UUID? {
-        guard let s = try await quiet({ way == .apple ? try await self.apple() : try await self.web(way) }) else { return nil }
+        guard let s = try await quiet({ try await way == .apple ? self.apple() : self.web(way) }) else { return nil }
         defaults.set(way.rawValue, forKey: "way"); await server.enter(s)
         return s.user
     }
@@ -64,7 +64,8 @@ enum Way: String { case apple, kakao, google }
         page = nil
         let items = URLComponents(url: back, resolvingAgainstBaseURL: false)?.queryItems ?? []
         guard let code = items.first(where: { $0.name == "code" })?.value else {
-            throw items.contains { $0.name == "error" && $0.value == "access_denied" } ? CancellationError() : RelayError.broken
+            if items.contains(where: { $0.name == "error" && $0.value == "access_denied" }) { throw CancellationError() }
+            throw RelayError.broken
         }
         return try await Server.token(url: url, key: key, grant: "pkce", ["auth_code": code, "code_verifier": secret])
     }
