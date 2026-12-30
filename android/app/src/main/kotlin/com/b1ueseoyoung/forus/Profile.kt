@@ -50,7 +50,7 @@ fun MeView(back: () -> Unit, open: (Page) -> Unit) {
             Line("생일", Modifier.tap(sink = false) { picking = true }) { Value(me.birth?.let { Say.full(it.day()) } ?: "적어 두기") }
         }
         Panel(Modifier.padding(top = 12.dp)) {
-            val names = remember(store.messages) { store.pastTerms.filter { store.count(it) > 0 }.take(3).joinToString(", ") { it.season.label } }
+            val names = remember(store.messages) { store.pastTerms.take(3).joinToString(", ") { it.season.label } }
             Line("지난 리포트", Modifier.tap(sink = false) { open(Page.Past) }) { Value(names.ifEmpty { "아직 없어요" }, true) }
         }
         Heading("내 색")
