@@ -190,7 +190,7 @@ class ScreenTest {
 
     @Test fun ladder() {
         open("chat"); say("설거지 누가 할래?"); see("사다리로 정하기"); pause(0.8); shot("120-ladder-ask"); tap("사다리로 정하기")
-        listOf("설거지", "빨래", "장보기", "청소", "운전").forEach { tap("$it 넣기") }; pause(0.5); shot("121-ladder-sheet"); reach("사다리 타기", true); tap("사다리 타기")
+        listOf("설거지", "빨래", "장보기", "청소", "운전").forEach { tap("$it 넣기"); see("$it 빼기", true); pause(0.4) }; shot("121-ladder-sheet"); reach("사다리 타기", true); tap("사다리 타기")
         see("나, 사다리를 탔어요"); see("한 번 더 타기"); pause(0.8); shot("123-ladder-five")
     }
 

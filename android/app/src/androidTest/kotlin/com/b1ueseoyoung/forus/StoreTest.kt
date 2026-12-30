@@ -211,7 +211,7 @@ class StoreTest {
         val s = open()
         assertEquals(a.pair, s.pair); assertEquals(listOf(null, "나 고수 못 먹어"), s.messages.map { it.text }); assertContentEquals(byteArrayOf(1, 2, 3), s.photo(s.messages[0].id).readBytes()); assertEquals(listOf("고수"), s.memories.map { it.title })
         assertEquals(1, s.photos(now().minusSeconds(60), now().plusSeconds(60)).size)
-        s.sync(); b.sync(); assertEquals(listOf<String?>("나 고수 못 먹어"), b.messages.map { it.text }, "꺼지기 전에 못 보낸 말도 다시 켜면 간다")
+        s.sync(); b.sync(); assertEquals(listOf("나 고수 못 먹어"), b.messages.mapNotNull { it.text }, "꺼지기 전에 못 보낸 말도 다시 켜면 간다") // 사진은 따로 올라가므로 먼저 올 수도 나중에 올 수도 있다
         app.deleteDatabase("test.db"); app.deleteSharedPreferences("test-pair")
     }
 
