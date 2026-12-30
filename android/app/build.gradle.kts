@@ -9,7 +9,7 @@ fun given(name: String): String = "\"${providers.gradleProperty(name).orNull.orE
 
 android {
     namespace = "com.b1ueseoyoung.forus"
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 1 } }
     defaultConfig {
         applicationId = "com.b1ueseoyoung.forus"
         minSdk = 29
@@ -25,7 +25,7 @@ android {
     buildFeatures { compose = true; buildConfig = true }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     // 개인정보 처리방침은 아이폰 앱과 같은 파일을 담는다
-    sourceSets { getByName("main") { assets.srcDir("../../legal") } }
+    sourceSets { getByName("main") { assets.directories.add("../../legal") } }
     lint { checkReleaseBuilds = false }
 }
 kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
