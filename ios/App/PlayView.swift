@@ -257,8 +257,8 @@ struct PlayCard: View {
 
     @ViewBuilder private var wheel: some View {
         ZStack {
-            Wheel(items: play.items, tone: tone)
-            Wheel(items: play.items, tone: tone, keep: play.pick).opacity(landed ? 1 : 0)
+            Wheel(items: play.items, tone: tone, turn: play.turn ?? 0)
+            Wheel(items: play.items, tone: tone, turn: play.turn ?? 0, keep: play.pick).opacity(landed ? 1 : 0)
         }
         .rotationEffect(.degrees(ran * (6 - (play.turn ?? 0)) * 360))
         .overlay { Circle().fill(Color.field).frame(width: 34, height: 34) }
@@ -303,7 +303,7 @@ struct PlayCard: View {
 
 /// 룰렛 판. keep 이 있으면 그 칸만 남기고 흐리게 덮는다
 private struct Wheel: View {
-    var items: [String], tone: Tone, keep: Int? = nil
+    var items: [String], tone: Tone, turn: Double, keep: Int? = nil
     var body: some View {
         Canvas { g, size in
             let n = items.count, r = size.width / 2, c = CGPoint(x: r, y: r), one = 360 / Double(n)
@@ -311,8 +311,9 @@ private struct Wheel: View {
                 var p = Path(); p.move(to: c); p.addArc(center: c, radius: r, startAngle: .degrees(one * Double(i) - 90), endAngle: .degrees(one * Double(i + 1) - 90), clockwise: false); p.closeSubpath()
                 if keep != nil { g.fill(p, with: .color(.field.opacity(0.7))); continue }
                 let (fill, ink) = paint(i, n); g.fill(p, with: .color(fill)); g.stroke(p, with: .color(.field), lineWidth: 2)
-                // 멈췄을 때 맨 위에 온 칸의 글자가 바로 서도록 둘레를 따라 적는다
-                var h = g; h.translateBy(x: c.x, y: c.y); h.rotate(by: .degrees(one * (Double(i) + 0.5))); h.translateBy(x: 0, y: -r * 0.7)
+                // 둘레를 따라 적되, 멈췄을 때 아래쪽에 오는 글자는 거꾸로 읽히지 않게 돌려 적는다
+                let at = one * (Double(i) + 0.5), low = cos((at - turn * 360) * .pi / 180) < -0.01
+                var h = g; h.translateBy(x: c.x, y: c.y); h.rotate(by: .degrees(at)); h.translateBy(x: 0, y: -r * 0.7); if low { h.rotate(by: .degrees(180)) }
                 let room = 1.4 * r * sin(.pi / Double(n)) * 0.84, most = max(2, Int(room / 10)), x = items[i]
                 let t = h.resolve(Text(x.count > most ? String(x.prefix(most - 1)) + "…" : x).font(.custom("SUITE-ExtraBold", fixedSize: 18)).foregroundStyle(ink)), k = min(1, room / max(1, t.measure(in: CGSize(width: 1000, height: 100)).width))
                 h.scaleBy(x: k, y: k); h.draw(t, at: .zero)

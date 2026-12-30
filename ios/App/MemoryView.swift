@@ -9,13 +9,14 @@ struct MemoryView: View {
     var open: (Page) -> Void, detail: (UUID) -> Void, enlarge: (Message) -> Void, added: (UUID) -> Void, report: (Term) -> Void, dismissed: (Term) -> Void
 
     var body: some View {
+        VStack(spacing: 0) {
+        HStack(spacing: 10) { // 아래로 내려도 어디인지 보이게 스크롤 밖에 둔다
+            pick(.calendar, "달력", "약속, 기념일, 그날 사진")
+            pick(.notes, "메모장", "좋아하는 거, 가고 싶은 곳")
+        }
+        .padding(.horizontal, 16).padding(.top, 16)
         ScrollViewReader { scroll in ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: 10) {
-                    pick(.calendar, "달력", "약속, 기념일, 그날 사진")
-                    pick(.notes, "메모장", "좋아하는 거, 가고 싶은 곳")
-                }
-                .padding(.top, 6).padding(.bottom, 22)
                 switch place {
                 case .calendar:
                     if let news = store.news {
@@ -30,9 +31,10 @@ struct MemoryView: View {
                 case .notes: VStack(spacing: 16) { ForEach([false, true], id: \.self) { me in PadView(aboutMe: me) { open(.memo(aboutMe: me)) } } }
                 }
             }
-            .padding(.horizontal, 16).padding(.top, 10).padding(.bottom, 50)
+            .padding(.horizontal, 16).padding(.top, 22).padding(.bottom, 50)
         }
         .scrollIndicators(.hidden) }
+        }
     }
     private func pick(_ p: HomeView.Place, _ name: String, _ what: String) -> some View {
         Button { place = p } label: {

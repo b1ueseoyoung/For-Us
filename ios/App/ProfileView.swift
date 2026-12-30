@@ -102,7 +102,7 @@ struct MeView: View {
                 }
                 .padding(.top, 12)
                 head("내 색")
-                Swatches(tint: Binding { me.tint } set: { t in withAnimation(.out(0.2)) { store.edit { $0.me.tint = t } } })
+                Swatches(tint: Binding { me.tint } set: { t in withAnimation(.out(0.2)) { store.edit { $0.me.tint = t } } }, columns: 4)
                 HStack(spacing: 16) {
                     Rings().frame(width: 86)
                     let same = me.tint == store.pair.you.tint
@@ -146,10 +146,10 @@ struct PartnerView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 VStack(spacing: 6) {
-                    Text(you.name.prefix(1)).type(110, .heavy).frame(maxHeight: .infinity).accessibilityHidden(true)
+                    Text(you.name.prefix(1)).type(64, .heavy).frame(maxHeight: .infinity).accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 4) { Text(store.partner).type(34, .heavy, -0.055); if !you.line.isEmpty { Text(you.line).type(17, .semibold) } }.frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .foregroundStyle(tone.yourInk).padding(20).frame(height: 300).background { tone.yours.padding(.top, -600) }.padding(.horizontal, -16).padding(.bottom, 16)
+                .foregroundStyle(tone.yourInk).padding(20).frame(height: 196).background { tone.yours.padding(.top, -600) }.padding(.horizontal, -16).padding(.bottom, 16)
                 Panel {
                     Row(title: "내가 부르는 이름", note: "나에게만 이렇게 보여요") { RowField(title: "내가 부르는 이름", hint: you.name, most: 10, text: $nick) }
                     Rule()

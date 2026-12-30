@@ -152,16 +152,16 @@ fun Field(
 
 /** 여덟 가지 색. 가입할 때와 내 프로필에서 쓴다 */
 @Composable
-fun Swatches(tint: Tint, pick: (Tint) -> Unit) {
+fun Swatches(tint: Tint, columns: Int = Tint.entries.size, pick: (Tint) -> Unit) {
     val ink = Hue.ink
-    Row(Modifier.fillMaxWidth()) {
-        Tint.entries.forEach { t ->
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { Tint.entries.chunked(columns).forEach { line -> Row(Modifier.fillMaxWidth()) {
+        line.forEach { t ->
             Column(Modifier.weight(1f).tap(sink = false) { pick(t) }.semantics { selected = t == tint }, Arrangement.spacedBy(7.dp), Alignment.CenterHorizontally) {
                 Box(Modifier.widthIn(max = 44.dp).aspectRatio(1f).then(if (t == tint) Modifier.border(2.5.dp, ink, CircleShape) else Modifier).padding(4.dp).background(t.fill.c, CircleShape))
                 Txt(t.label, type(12.5, if (t == tint) Suite.EXTRABOLD else Suite.SEMIBOLD, -0.04, color = if (t == tint) Hue.ink else Hue.sub), lines = 1, least = 0.7f)
             }
         }
-    }
+    } } }
 }
 
 @Composable

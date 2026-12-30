@@ -74,11 +74,12 @@ fun MemoryView(place: Place, move: (Place) -> Unit, open: (Page) -> Unit, detail
             Txt(name, type(21, Suite.EXTRABOLD, -0.05, color = if (on) Hue.ink else Hue.sub)); Txt(what, type(13, Suite.SEMIBOLD, -0.035, color = Hue.sub), lines = 1, least = 0.8f)
         }
     }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 50.dp)) {
-        Row(Modifier.padding(bottom = 22.dp), Arrangement.spacedBy(10.dp)) {
+    Column(Modifier.fillMaxSize()) {
+        Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp), Arrangement.spacedBy(10.dp)) { // 아래로 내려도 어디인지 보이게 스크롤 밖에 둔다
             Pick(Place.CALENDAR, "달력", "약속, 기념일, 그날 사진")
             Pick(Place.NOTES, "메모장", "좋아하는 거, 가고 싶은 곳")
         }
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 22.dp, bottom = 50.dp)) {
         when (place) {
             Place.CALENDAR -> {
                 store.news?.let { t ->
@@ -90,6 +91,7 @@ fun MemoryView(place: Place, move: (Place) -> Unit, open: (Page) -> Unit, detail
                 MonthView(detail, enlarge, added)
             }
             Place.NOTES -> Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { listOf(false, true).forEach { me -> PadView(me) { open(Page.Memo(me)) } } }
+        }
         }
     }
 }

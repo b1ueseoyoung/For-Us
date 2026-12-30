@@ -106,11 +106,12 @@ private struct NameView: View {
     private var trimmed: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
 }
 
-/// 여덟 가지 색. 가입할 때와 내 프로필에서 쓴다
+/// 여덟 가지 색. 가입할 때는 자판 위에 다 보이도록 한 줄로, 내 프로필에서는 넉넉하게 두 줄로 놓는다
 struct Swatches: View {
     @Binding var tint: Tint
+    var columns = 8
     var body: some View {
-        HStack(spacing: 0) {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: columns), spacing: 16) {
             ForEach(Tint.allCases, id: \.self) { t in
                 Button { tint = t } label: {
                     VStack(spacing: 7) {

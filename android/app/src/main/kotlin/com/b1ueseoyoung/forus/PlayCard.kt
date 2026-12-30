@@ -55,6 +55,7 @@ import com.b1ueseoyoung.forus.core.cut
 import com.b1ueseoyoung.forus.core.day
 import com.b1ueseoyoung.forus.core.letters
 import kotlin.math.PI
+import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
@@ -114,13 +115,14 @@ private fun Wheel(play: Play, ran: Animatable<Float, *>, landed: Boolean) {
                 for (i in 0 until n) {
                     val (fill, on) = paint(i)
                     drawArc(fill, one * i - 90, one, true, style = Fill); drawArc(field, one * i - 90, one, true, style = Stroke(2.dp.toPx()))
-                    // 멈췄을 때 맨 위에 온 칸의 글자가 바로 서도록 둘레를 따라 적는다
+                    // 둘레를 따라 적되, 멈췄을 때 아래쪽에 오는 글자는 거꾸로 읽히지 않게 돌려 적는다
+                    val low = cos((one * (i + 0.5) / 360 - (play.turn ?: 0.0)) * 2 * PI) < -0.01
                     val room = 1.4f * r * sin(PI / n).toFloat() * 0.84f
                     val most = max(2, (room / 10.dp.toPx()).toInt())
                     val x = play.items[i]
                     val t = pen.measure(if (x.letters > most) x.cut(most - 1) + "…" else x, base.copy(fontSize = 18.dp.toSp(), color = on), softWrap = false, maxLines = 1)
                     val k = min(1f, room / max(1, t.size.width))
-                    withTransform({ rotate(one * (i + 0.5f), center); translate(center.x, center.y - r * 0.7f); scale(k, k, Offset.Zero) }) { drawText(t, topLeft = Offset(-t.size.width / 2f, -t.size.height / 2f)) }
+                    withTransform({ rotate(one * (i + 0.5f), center); translate(center.x, center.y - r * 0.7f); scale(k, k, Offset.Zero); if (low) rotate(180f, Offset.Zero) }) { drawText(t, topLeft = Offset(-t.size.width / 2f, -t.size.height / 2f)) }
                 }
                 if (fog > 0) for (i in 0 until n) if (i != play.pick) drawArc(field, one * i - 90, one, true, alpha = fog)
             }

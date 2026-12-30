@@ -128,7 +128,7 @@ private fun Stage.polaroid(g: Pen, d: Recap) {
         g.put(l, x, y - 14, big, pencil, Suite.BOLD); y += RULE
     }
     g.put(facts.joinToString(", "), x, y - 18, 46.0, pencil, Suite.MEDIUM)
-    val foot = RGB(0x6A6B74); g.put("${left.name} & ${right.name}, $together", x, H - 62, 34.0, foot, Suite.BOLD); g.put("ForUS", W - x, H - 62, 34.0, foot, Suite.BOLD, Side.RIGHT)
+    val foot = RGB(0x3C3E47); g.put("${left.name} & ${right.name}, $together", x, H - 60, 40.0, foot, Suite.BOLD); g.put("ForUS", W - x, H - 60, 40.0, foot, Suite.BOLD, Side.RIGHT)
     daylight(g, 0.08) // 사진과 글씨 위에도 같은 빛이 옅게 걸린다
 }
 

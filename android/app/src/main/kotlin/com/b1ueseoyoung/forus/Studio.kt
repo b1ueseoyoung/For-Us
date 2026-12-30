@@ -87,7 +87,7 @@ fun StudioView(term: Term, close: () -> Unit) {
         }
     }
     @Composable fun Chip(name: String, on: Boolean, enabled: Boolean = true, plain: Boolean = false, run: () -> Unit) = Box(
-        Modifier.tap(enabled, sink = false, run = run).semantics { selected = on }.alpha(if (enabled) 1f else 0.35f).heightIn(38.dp).background(if (on) white else if (plain) Color.Transparent else white.copy(alpha = 0.13f), CircleShape).padding(horizontal = 14.dp), Alignment.Center,
+        Modifier.tap(enabled, sink = false, run = run).semantics { selected = on }.alpha(if (enabled) 1f else 0.35f).heightIn(38.dp).background(if (on) white else if (plain) Color.Transparent else white.copy(alpha = 0.13f), CircleShape).padding(horizontal = if (plain) 14.dp else 11.dp), Alignment.Center,
     ) { Txt(name, type(14, Suite.SEMIBOLD, color = if (on) Hue.on else white), lines = 1) }
 
     Column(Modifier.fillMaxSize().background(Color(0xFF0B0C0F)).wall().safeDrawingPadding().padding(if (large) 0.dp else 18.dp), Arrangement.spacedBy(14.dp)) {
@@ -101,7 +101,10 @@ fun StudioView(term: Term, close: () -> Unit) {
             if (b == null) Busy(color = white) else Image(remember(b) { b.asImageBitmap() }, null, Modifier.aspectRatio(9f / 16, true).clip(RoundedCornerShape(if (large) 0.dp else 24.dp)))
         }
         if (large) return@Column
-        Row(Modifier.background(white.copy(alpha = 0.14f), CircleShape).padding(3.dp)) { Format.entries.forEach { f -> Chip(f.label, format == f, f != Format.POLAROID || report?.stage?.photos?.isNotEmpty() == true, true) { format = f } } }
+        Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+            Row(Modifier.background(white.copy(alpha = 0.14f), CircleShape).padding(3.dp)) { Format.entries.forEach { f -> Chip(f.label, format == f, f != Format.POLAROID || report?.stage?.photos?.isNotEmpty() == true, true) { format = f } } }
+            Chip("오늘만", today) { if (!today && store.count(Term.today(now())) == 0) notice = "오늘 주고받은 메시지가 없어요" else today = !today }
+        }
         Row(Modifier.fillMaxWidth().height(56.dp).horizontalScroll(rememberScrollState()).padding(horizontal = 3.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
             Row(Modifier.tap { album.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }.height(46.dp).background(white.copy(alpha = 0.14f), RoundedCornerShape(13.dp)).padding(horizontal = 14.dp), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) {
                 Icon(Icons.photo, 19, color = white); Txt("사진 올리기", type(14, Suite.SEMIBOLD, color = white), lines = 1)
@@ -116,7 +119,6 @@ fun StudioView(term: Term, close: () -> Unit) {
             }
         }
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), Arrangement.spacedBy(6.dp)) {
-            Chip("오늘만", today) { if (!today && store.count(Term.today(now())) == 0) notice = "오늘 주고받은 메시지가 없어요" else today = !today }
             Part.entries.forEach { p -> Chip(p.label, p in show) { show = if (p in show) show - p else show + p } }
         }
         BasicTextField(

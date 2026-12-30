@@ -54,7 +54,7 @@ fun MeView(back: () -> Unit, open: (Page) -> Unit) {
             Line("지난 리포트", Modifier.tap(sink = false) { open(Page.Past) }) { Value(names.ifEmpty { "아직 없어요" }, true) }
         }
         Heading("내 색")
-        Swatches(me.tint) { t -> store.edit { copy(me = this.me.copy(tint = t)) } }
+        Swatches(me.tint, columns = 4) { t -> store.edit { copy(me = this.me.copy(tint = t)) } }
         Row(Modifier.padding(start = 2.dp, end = 2.dp, top = 18.dp), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
             Rings(Modifier.width(86.dp))
             val you = store.pair.you.tint
@@ -82,8 +82,8 @@ fun PartnerView(back: () -> Unit, open: (Page) -> Unit) {
     var nick by remember { mutableStateOf(store.pair.nick ?: "") }
     Bars(tone.yourInk == Hue.on) // 시계와 배터리가 상대의 색 위에 놓인다
     PageFrame("", back, tone.yours, tone.yourInk) {
-        Column(Modifier.bleedTop().fillMaxWidth().background(tone.yours).padding(20.dp).height(210.dp), Arrangement.SpaceBetween) {
-            Box(Modifier.fillMaxWidth().weight(1f).clearAndSetSemantics {}, Alignment.Center) { Txt(you.name.take(1), type(110, Suite.HEAVY, color = tone.yourInk), lines = 1) }
+        Column(Modifier.bleedTop().fillMaxWidth().background(tone.yours).padding(20.dp).height(130.dp), Arrangement.SpaceBetween) {
+            Box(Modifier.fillMaxWidth().weight(1f).clearAndSetSemantics {}, Alignment.Center) { Txt(you.name.take(1), type(64, Suite.HEAVY, color = tone.yourInk), lines = 1) }
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) { Txt(store.partner, type(34, Suite.HEAVY, -0.055, color = tone.yourInk)); if (you.line.isNotEmpty()) Txt(you.line, type(17, Suite.SEMIBOLD, color = tone.yourInk)) }
         }
         Spacer(Modifier.height(16.dp))

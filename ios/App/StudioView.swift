@@ -57,14 +57,17 @@ struct StudioView: View {
     }
 
     @ViewBuilder private var choices: some View {
-        HStack(spacing: 0) {
+        HStack(spacing: 8) { HStack(spacing: 0) {
             ForEach(Format.allCases) { l in
                 let off = l == .polaroid && report?.stage.photos.isEmpty != false
                 Button { format = l } label: { Text(l.rawValue).type(14.5, .semibold).foregroundStyle(format == l ? Color.on : Color.white).padding(.horizontal, 13).frame(height: 36).background(format == l ? Color.white : Color.clear, in: Capsule()) }
                     .buttonStyle(.plain).disabled(off).opacity(off ? 0.35 : 1).accessibilityAddTraits(format == l ? .isSelected : [])
             }
         }
-        .padding(3).background(.white.opacity(0.14), in: Capsule()).frame(maxWidth: .infinity, alignment: .leading)
+        .padding(3).background(.white.opacity(0.14), in: Capsule())
+            Spacer(minLength: 0)
+            chip("오늘만", today) { if !today && store.count(in: Term.today(.now)).all == 0 { notice = "오늘 주고받은 메시지가 없어요" } else { today.toggle() } }
+        }
         ScrollView(.horizontal) {
             LazyHStack(spacing: 8) {
                 PhotosPicker(selection: $picked, matching: .images) {
@@ -78,7 +81,6 @@ struct StudioView: View {
         .scrollIndicators(.hidden).frame(height: 56).padding(.trailing, -18)
         ScrollView(.horizontal) {
             HStack(spacing: 6) {
-                chip("오늘만", today) { if !today && store.count(in: Term.today(.now)).all == 0 { notice = "오늘 주고받은 메시지가 없어요" } else { today.toggle() } }
                 ForEach(Part.allCases) { p in chip(p.rawValue, show.contains(p)) { if show.remove(p) == nil { show.insert(p) } } }
             }
             .padding(.horizontal, 18)
@@ -90,7 +92,7 @@ struct StudioView: View {
         WideButton(title: "이미지로 공유", fill: .white, text: .on) { if let image { Share.open(image) } }.disabled(image == nil)
     }
     private func chip(_ name: String, _ on: Bool, _ tap: @escaping () -> Void) -> some View {
-        Button(action: tap) { Text(name).type(14, .semibold).foregroundStyle(on ? Color.on : Color.white.opacity(0.78)).padding(.horizontal, 14).frame(height: 36).background(on ? Color.white : Color.white.opacity(0.13), in: Capsule()) }
+        Button(action: tap) { Text(name).type(14, .semibold).foregroundStyle(on ? Color.on : Color.white.opacity(0.78)).padding(.horizontal, 11).frame(height: 36).background(on ? Color.white : Color.white.opacity(0.13), in: Capsule()) }
             .buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : [])
     }
     private func photo(_ i: Int, _ p: Report.Pic) -> some View {

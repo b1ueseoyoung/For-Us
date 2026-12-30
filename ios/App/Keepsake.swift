@@ -129,7 +129,7 @@ extension Stage {
             g.put(l, X, y - 14, big, RGB(0x23262E), .bold); y += Self.RULE
         }
         g.put(facts.joined(separator: ", "), X, y - 18, 46, RGB(0x23262E), .medium)
-        let foot = Color(RGB(0x6A6B74)); g.put("\(left.name) & \(right.name), \(together)", X, H - 62, 34, foot, .bold); g.put("ForUS", Paint.W - X, H - 62, 34, foot, .bold, .right)
+        let foot = Color(RGB(0x3C3E47)); g.put("\(left.name) & \(right.name), \(together)", X, H - 60, 40, foot, .bold); g.put("ForUS", Paint.W - X, H - 60, 40, foot, .bold, .right)
         daylight(g, 0.08) // 사진과 글씨 위에도 같은 빛이 옅게 걸린다
     }
 
