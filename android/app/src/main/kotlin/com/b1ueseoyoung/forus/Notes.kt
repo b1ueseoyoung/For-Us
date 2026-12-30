@@ -187,7 +187,7 @@ fun MemoView(aboutMe: Boolean, back: () -> Unit, detail: (UUID) -> Unit) {
         }
         Txt("새 제목", type(15, color = Hue.sub), Modifier.padding(horizontal = 2.dp))
         Wrap(8.dp, Modifier.padding(top = 10.dp, bottom = 24.dp)) {
-            Remember.lists.filter { n -> topics.none { it.name == n } }.forEach { n -> Chip(n) { start(n) } }
+            Remember.lists.filter { n -> topics.none { it.name == n } }.forEach { n -> key(n) { Chip(n) { start(n) } } }
             Chip("제목 직접 쓰기") { start("") }
         }
         Row(Modifier.padding(horizontal = 2.dp)) { Txt("${store.partner}에게는 보이지 않아요. ✦ 표시는 대화에서 가져온 말이에요.", type(15, gap = 5, color = Hue.sub)) }

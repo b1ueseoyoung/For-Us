@@ -30,6 +30,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -106,9 +107,11 @@ fun StudioView(term: Term, close: () -> Unit) {
                 Icon(Icons.photo, 19, color = white); Txt("사진 올리기", type(14, Suite.SEMIBOLD, color = white), lines = 1)
             }
             report?.pics.orEmpty().take(60).forEachIndexed { i, p ->
-                Box {
-                    Box(Modifier.size(50.dp).tap { store.edit { copy(cover = p.id) } }.semantics { contentDescription = "${i + 1}번째 사진을 맨 앞에 쓰기"; selected = i == 0 }.then(if (i == 0) Modifier.border(2.dp, white, RoundedCornerShape(16.dp)) else Modifier).padding(3.dp)) { PhotoView(p.id, Modifier.fillMaxSize().clip(RoundedCornerShape(13.dp)), 160) }
-                    if (p.own && i == 0) Box(Modifier.align(Alignment.TopEnd).offset(6.dp, (-3).dp).size(24.dp).tap { store.dropPrint(p.id); added += 1 }.background(white, CircleShape).semantics { contentDescription = "올린 사진 빼기" }, Alignment.Center) { Icon(Icons.close, 13, color = Hue.on) }
+                key(p.id) {
+                    Box {
+                        Box(Modifier.size(50.dp).tap { store.edit { copy(cover = p.id) } }.semantics { contentDescription = "${i + 1}번째 사진을 맨 앞에 쓰기"; selected = i == 0 }.then(if (i == 0) Modifier.border(2.dp, white, RoundedCornerShape(16.dp)) else Modifier).padding(3.dp)) { PhotoView(p.id, Modifier.fillMaxSize().clip(RoundedCornerShape(13.dp)), 160) }
+                        if (p.own && i == 0) Box(Modifier.align(Alignment.TopEnd).offset(6.dp, (-3).dp).size(24.dp).tap { store.dropPrint(p.id); added += 1 }.background(white, CircleShape).semantics { contentDescription = "올린 사진 빼기" }, Alignment.Center) { Icon(Icons.close, 13, color = Hue.on) }
+                    }
                 }
             }
         }

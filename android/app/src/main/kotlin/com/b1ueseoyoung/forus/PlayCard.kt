@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -182,19 +183,21 @@ fun CourseList(stops: List<Course.Stop>, up: ((Int) -> Unit)? = null) {
     val tone = LocalTone.current
     Column(Modifier.fillMaxWidth()) {
         stops.forEachIndexed { i, s ->
-            val next = stops.getOrNull(i + 1)
-            Row(Modifier.fillMaxWidth().drawBehind {
-                val r = 6.5.dp.toPx(); val top = 2.dp.toPx() // 점과, 다음 곳까지 잇는 줄
-                drawCircle(tone.ours, r, Offset(r, top + r))
-                if (next != null) { val w = 3.dp.toPx(); val y = top + 2 * r + 4.dp.toPx(); drawRoundRect(tone.ours, Offset(r - w / 2, y), Size(w, (size.height - y).coerceAtLeast(0f)), CornerRadius(w), alpha = 0.45f) }
-            }.padding(start = 25.dp), Arrangement.spacedBy(8.dp)) {
-                Column(Modifier.weight(1f).padding(bottom = if (next == null) 0.dp else 18.dp).semantics(true) {}, Arrangement.spacedBy(2.dp)) {
-                    Txt(Say.clock(s.at), type(13, Suite.BOLD, digits = true, color = Hue.sub))
-                    Txt(s.name, type(17.5, Suite.EXTRABOLD, -0.04))
-                    s.tip?.let { Txt(it, type(14, color = Hue.sub)) }
-                    next?.move?.let { Txt("${if (next.walk == true) "걸어서" else "차나 지하철로"} ${it}분쯤", type(13, Suite.SEMIBOLD, digits = true, color = tone.oursDeep), Modifier.padding(top = 9.dp)) }
+            key(s.name) {
+                val next = stops.getOrNull(i + 1)
+                Row(Modifier.fillMaxWidth().drawBehind {
+                    val r = 6.5.dp.toPx(); val top = 2.dp.toPx() // 점과, 다음 곳까지 잇는 줄
+                    drawCircle(tone.ours, r, Offset(r, top + r))
+                    if (next != null) { val w = 3.dp.toPx(); val y = top + 2 * r + 4.dp.toPx(); drawRoundRect(tone.ours, Offset(r - w / 2, y), Size(w, (size.height - y).coerceAtLeast(0f)), CornerRadius(w), alpha = 0.45f) }
+                }.padding(start = 25.dp), Arrangement.spacedBy(8.dp)) {
+                    Column(Modifier.weight(1f).padding(bottom = if (next == null) 0.dp else 18.dp).semantics(true) {}, Arrangement.spacedBy(2.dp)) {
+                        Txt(Say.clock(s.at), type(13, Suite.BOLD, digits = true, color = Hue.sub))
+                        Txt(s.name, type(17.5, Suite.EXTRABOLD, -0.04))
+                        s.tip?.let { Txt(it, type(14, color = Hue.sub)) }
+                        next?.move?.let { Txt("${if (next.walk == true) "걸어서" else "차나 지하철로"} ${it}분쯤", type(13, Suite.SEMIBOLD, digits = true, color = tone.oursDeep), Modifier.padding(top = 9.dp)) }
+                    }
+                    if (up != null && i > 0) Box(Modifier.size(38.dp).tap { up(i) }.background(Hue.canvas, CircleShape).semantics { contentDescription = "${s.name} 앞으로 옮기기" }, Alignment.Center) { Icon(Icons.up, 18) }
                 }
-                if (up != null && i > 0) Box(Modifier.size(38.dp).tap { up(i) }.background(Hue.canvas, CircleShape).semantics { contentDescription = "${s.name} 앞으로 옮기기" }, Alignment.Center) { Icon(Icons.up, 18) }
             }
         }
     }

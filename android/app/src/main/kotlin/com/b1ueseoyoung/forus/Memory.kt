@@ -26,6 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -139,7 +140,7 @@ private fun MonthView(show: (UUID) -> Unit, enlarge: (Message) -> Unit, added: (
             if (here.isNotEmpty()) Plans(here, Modifier.padding(top = 10.dp), show)
             val photos = shots[d.date].orEmpty()
             if (photos.isNotEmpty()) Row(Modifier.padding(top = 10.dp).bleed().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), Arrangement.spacedBy(8.dp)) {
-                photos.forEachIndexed { i, s -> Box(Modifier.tap { enlarge(s) }.size(132.dp).clip(RoundedCornerShape(20.dp)).semantics { contentDescription = "그날 사진 ${photos.size}장 중 ${i + 1}번째, 크게 보기" }) { PhotoView(s.id, Modifier.fillMaxSize(), 420) } }
+                photos.forEachIndexed { i, s -> key(s.id) { Box(Modifier.tap { enlarge(s) }.size(132.dp).clip(RoundedCornerShape(20.dp)).semantics { contentDescription = "그날 사진 ${photos.size}장 중 ${i + 1}번째, 크게 보기" }) { PhotoView(s.id, Modifier.fillMaxSize(), 420) } } }
             }
         }
     }
@@ -181,15 +182,17 @@ private fun DayCell(d: Dates.Day, shots: List<Message>, plan: Memory?, chosen: B
 private fun Plans(xs: List<Memory>, modifier: Modifier, show: (UUID) -> Unit) = Panel(modifier) {
     val tone = LocalTone.current
     xs.forEachIndexed { i, x ->
-        val at = x.time!!.at
-        val left = Say.left(at)
-        val about = listOfNotNull(if (left < 0) null else Say.soon(left), if (x.time.hasTime) Say.clock(at) else null, x.place?.takeIf { it !in x.name }).joinToString(", ")
-        Row(Modifier.fillMaxWidth().tap(sink = false) { show(x.id) }.padding(horizontal = 12.dp, vertical = 11.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-            Column(Modifier.size(48.dp).background(tone.ours, CircleShape), Arrangement.Center, Alignment.CenterHorizontally) {
-                Txt(Say.week1(at.day()), type(11, Suite.SEMIBOLD, color = Hue.on), lines = 1); Txt("${at.day().dayOfMonth}", type(20, Suite.HEAVY, -0.045, digits = true, color = Hue.on), lines = 1)
+        key(x.id) {
+            val at = x.time!!.at
+            val left = Say.left(at)
+            val about = listOfNotNull(if (left < 0) null else Say.soon(left), if (x.time.hasTime) Say.clock(at) else null, x.place?.takeIf { it !in x.name }).joinToString(", ")
+            Row(Modifier.fillMaxWidth().tap(sink = false) { show(x.id) }.padding(horizontal = 12.dp, vertical = 11.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+                Column(Modifier.size(48.dp).background(tone.ours, CircleShape), Arrangement.Center, Alignment.CenterHorizontally) {
+                    Txt(Say.week1(at.day()), type(11, Suite.SEMIBOLD, color = Hue.on), lines = 1); Txt("${at.day().dayOfMonth}", type(20, Suite.HEAVY, -0.045, digits = true, color = Hue.on), lines = 1)
+                }
+                Column(Modifier.weight(1f), Arrangement.spacedBy(1.dp)) { Txt(x.name, type(17, Suite.BOLD)); if (about.isNotEmpty()) Txt(about, type(13, digits = true, color = Hue.sub)) }
             }
-            Column(Modifier.weight(1f), Arrangement.spacedBy(1.dp)) { Txt(x.name, type(17, Suite.BOLD)); if (about.isNotEmpty()) Txt(about, type(13, digits = true, color = Hue.sub)) }
+            if (i < xs.lastIndex) Box(Modifier.padding(start = 72.dp).fillMaxWidth().height(1.dp).background(Hue.hairline))
         }
-        if (i < xs.lastIndex) Box(Modifier.padding(start = 72.dp).fillMaxWidth().height(1.dp).background(Hue.hairline))
     }
 }

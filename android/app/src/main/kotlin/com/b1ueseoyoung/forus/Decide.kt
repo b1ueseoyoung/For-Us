@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -144,9 +145,11 @@ private fun Ideas(title: String, words: List<String>, items: List<String>, most:
     val full = items.size >= most
     Txt(title, type(14, Suite.SEMIBOLD, color = Hue.sub), Modifier.padding(start = 4.dp, end = 4.dp, top = 26.dp, bottom = 10.dp))
     Wrap(7.dp, Modifier.alpha(if (full) 0.35f else 1f)) {
-        left.forEach { w ->
-            Row(Modifier.tap(!full) { put(items + w) }.semantics { contentDescription = "$w 넣기" }.heightIn(38.dp).border(1.5.dp, Hue.hairline, CircleShape).padding(start = 11.dp, end = 14.dp), Arrangement.spacedBy(5.dp), Alignment.CenterVertically) {
-                Icon(Icons.plus, 13, color = Hue.sub); Txt(w, type(15, Suite.SEMIBOLD))
+        left.forEach { w -> // 하나가 빠져 나머지가 당겨져도, 읽어 주는 기능이 옆의 것을 누르지 않게 저마다 이름을 붙인다
+            key(w) {
+                Row(Modifier.tap(!full) { put(items + w) }.semantics { contentDescription = "$w 넣기" }.heightIn(38.dp).border(1.5.dp, Hue.hairline, CircleShape).padding(start = 11.dp, end = 14.dp), Arrangement.spacedBy(5.dp), Alignment.CenterVertically) {
+                    Icon(Icons.plus, 13, color = Hue.sub); Txt(w, type(15, Suite.SEMIBOLD))
+                }
             }
         }
     }
@@ -166,8 +169,10 @@ private fun Picks(items: List<String>, hint: String, most: Int, longest: Int = P
         }
         if (items.isNotEmpty()) Wrap(7.dp) {
             items.forEach { x ->
-                Row(Modifier.tap { put(items - x) }.semantics { contentDescription = "$x 빼기" }.heightIn(40.dp).background(tone.ours, CircleShape).padding(start = 15.dp, end = 12.dp), Arrangement.spacedBy(7.dp), Alignment.CenterVertically) {
-                    Txt(x, type(15.5, Suite.BOLD, color = Hue.on)); Icon(Icons.close, 13, Modifier.alpha(0.6f), Hue.on)
+                key(x) {
+                    Row(Modifier.tap { put(items - x) }.semantics { contentDescription = "$x 빼기" }.heightIn(40.dp).background(tone.ours, CircleShape).padding(start = 15.dp, end = 12.dp), Arrangement.spacedBy(7.dp), Alignment.CenterVertically) {
+                        Txt(x, type(15.5, Suite.BOLD, color = Hue.on)); Icon(Icons.close, 13, Modifier.alpha(0.6f), Hue.on)
+                    }
                 }
             }
         }
