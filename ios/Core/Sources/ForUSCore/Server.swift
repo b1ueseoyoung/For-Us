@@ -176,6 +176,15 @@ public actor Server: Relay {
         } catch RelayError.broken { throw RelayError.signedOut } // 표가 틀렸거나 이미 쓴 것이다. 다시 로그인해야 한다
     }
 
+    /// 서버에 켜 둔 로그인. "kakao", "google" 처럼 적혀 있다
+    public static func ways(url: URL, key: String) async throws -> Set<String> {
+        struct Answer: Decodable { var external: [String: Bool] }
+        var r = URLRequest(url: url.appending(path: "auth/v1/settings"), timeoutInterval: 15)
+        r.setValue(key, forHTTPHeaderField: "apikey")
+        guard let a = try? JSONDecoder().decode(Answer.self, from: await load(r)) else { throw RelayError.offline }
+        return Set(a.external.filter(\.value).keys)
+    }
+
     static func post<T: Decodable>(_ url: URL, key: String, bearer: String?, _ args: some Encodable) async throws -> T {
         var r = URLRequest(url: url, timeoutInterval: 15)
         r.httpMethod = "POST"

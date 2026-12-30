@@ -23,6 +23,8 @@ final class ServerTests: XCTestCase {
         do { try await work(); XCTFail("실패해야 한다", line: line) } catch { XCTAssertEqual(error as? RelayError, want, line: line) }
     }
 
+    func testKnowsWhichWaysAreOpen() async throws { let w = try await Server.ways(url: url, key: key); XCTAssertTrue(w.contains("email")); XCTAssertFalse(w.contains("kakao")) }
+
     func testTwoPeople() async throws {
         let a = try await someone(), b = try await someone(), c = try await someone()
         let before = try await a.linked(); XCTAssertNil(before)
