@@ -50,7 +50,7 @@ struct HomeView: View {
         .fullScreenCover(item: $report) { ReportView(term: $0) }
         .fullScreenCover(item: $photo) { PhotoPage(shot: $0) }
         .sheet(item: $deciding, onDismiss: { let run = after; after = nil; run?() }) { w in DecideSheet(way: w) { p in after = { play(p) }; deciding = nil } }
-        .sheet(item: $asking, onDismiss: { let run = after; after = nil; run?() }) { m in ConsentSheet { yes in store.edit { $0.ai = yes }; after = { remember(m) }; asking = nil } }
+        .sheet(item: $asking, onDismiss: { let run = after; after = nil; run?() }) { m in ConsentSheet { after = { remember(m) }; asking = nil } }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in if tab == .chat && path.isEmpty { fold(true) } }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in fold(false) }
         .onChange(of: store.knocks) { path = []; report = nil; photo = nil; shown = nil; event = nil; deciding = nil; toast = nil; go(.chat) }
@@ -97,7 +97,7 @@ struct HomeView: View {
                 VStack(spacing: 0) {
                     HeadView(tab: tab, news: news, folded: typing && tab == .chat, spots: spots, open: { hush(); toast = nil; path.append($0) }) { go($0) }
                     switch tab {
-                    case .chat: ChatView(draft: $draft, jump: $jump, covered: !path.isEmpty, spots: spots, hidden: hidden, flying: flight?.id, shining: shining, working: working, send: send, landed: landed, lift: lift, nudge: nudge, enlarge: enlarge, decide: decide).chatSize()
+                    case .chat: ChatView(draft: $draft, jump: $jump, spots: spots, hidden: hidden, flying: flight?.id, shining: shining, working: working, send: send, landed: landed, lift: lift, nudge: nudge, enlarge: enlarge, decide: decide).chatSize()
                         .environment(\.covered, !path.isEmpty || report != nil || photo != nil || deciding != nil || store.shut)
                     case .memory: MemoryView(place: $place, open: { toast = nil; path.append($0) }, detail: detail, enlarge: enlarge, added: added, report: { toast = nil; report = $0 }, dismissed: dismissed)
                     }
@@ -172,6 +172,7 @@ struct HomeView: View {
         case .react(let e): withAnimation(.forus) { store.react(m, e) }
         case .copy: UIPasteboard.general.string = store.result(m) ?? m.text; show("복사했어요")
         case .remember: remember(m)
+        case .book: nudge(.book, m)
         case .find(let x): find(x)
         case .save:
             guard let data = m.photo else { return }
@@ -198,7 +199,7 @@ struct HomeView: View {
         working = m.id; toast = nil
         Task {
             defer { working = nil }
-            let ai = store.thinks && store.pair.ai == true
+            let ai = store.sends
             var item: Remember.Item?
             if ai {
                 if calm { show("정리하고 있어요") }
@@ -230,7 +231,7 @@ struct HomeView: View {
 struct Flight { var id: UUID, text: String, from: CGRect; var to: CGRect? }
 struct Spark { let id = UUID(); var from: CGPoint, to: CGPoint }
 struct Focus {
-    enum Action { case none, react(String), copy, remember, find(Memory), save, share }
+    enum Action { case none, react(String), copy, remember, book, find(Memory), save, share }
     var message: Message, frame: CGRect
 }
 struct Toast { struct Action { var title: String, run: () -> Void }; let id = UUID(); var text: String; var action: Action? }
@@ -286,8 +287,8 @@ private struct FocusView: View {
 
     var body: some View {
         let m = focus.message, r = focus.frame, mine = m.mine
-        let note = saved == nil ? goes : nil, menu = !m.isPhoto || m.hasPhoto
-        let menuHeight: CGFloat = !menu ? 0 : m.game != nil ? 89 : note == nil ? 135 : 151, floor = size.height - 8
+        let note = saved == nil && m.game == nil ? goes : nil, menu = !m.isPhoto || m.hasPhoto
+        let menuHeight: CGFloat = !menu ? 0 : m.game != nil && m.play?.way != .course ? 89 : note == nil ? 135 : 151, floor = size.height - 8
         let y = max(76, min(r.minY, floor - menuHeight - 12 - r.height))
         let left = { (w: CGFloat) in min(max(mine ? r.maxX - w : r.minX, 10), size.width - w - 10) }
         ZStack(alignment: .topLeading) {
@@ -312,7 +313,8 @@ private struct FocusView: View {
                     if m.isPhoto {
                         item("저장", "square.and.arrow.down", .save); item("공유", "square.and.arrow.up", .share)
                     } else {
-                        if m.game != nil {} else if let saved { item(saved.day != nil ? "달력에서 보기" : "메모장에서 보기", "bookmark", .find(saved)) } else { item("기억하기", nil, .remember, note) }
+                        if let saved { item(saved.day != nil ? "달력에서 보기" : "메모장에서 보기", "bookmark", .find(saved)) }
+                        else if m.play?.way == .course { item("두 사람 달력에 넣기", "calendar", .book) } else if m.game == nil { item("기억하기", nil, .remember, note) }
                         item("복사", "square.on.square", .copy)
                     }
                     Text("\(Say.stamp(m.at)) \(Say.clock(m.at))").type(12.5).foregroundStyle(Color.sub).padding(.horizontal, 13).frame(height: 31)

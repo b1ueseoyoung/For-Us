@@ -232,7 +232,9 @@ import XCTest
         let m = s.send(text: "토요일 7시에 성수역에서 봐. 내 번호 010-1234-5678")
         XCTAssertTrue(s.shouldAsk); var x = await s.think(m); XCTAssertNil(x)
         s.edit { $0.ai = false }; XCTAssertFalse(s.shouldAsk); x = await s.think(m); XCTAssertNil(x); var said = await post.said; XCTAssertEqual(said, [], "동의하기 전에는 보내지 않는다")
-        s.edit { $0.ai = true }; x = await s.think(m); said = await post.said; XCTAssertEqual(said.count, 1); XCTAssertFalse(said[0].contains("1234")); XCTAssertEqual(s.plus.left, 0)
+        s.edit { $0.ai = true }; x = await s.think(m); XCTAssertNil(x); XCTAssertNil(s.adult); s.edit { $0.grown = .now.addingTimeInterval(86_400) }; XCTAssertEqual(s.adult, false); XCTAssertFalse(s.sends)
+        x = await s.think(m); XCTAssertNil(x); let (_, by) = await s.route(["서울숲", "우동집"], from: .now); XCTAssertEqual(by, .off); said = await post.said; XCTAssertEqual(said, [], "만 18세가 되기 전에는 보내지 않는다")
+        s.edit { $0.grown = .now }; XCTAssertTrue(s.sends); x = await s.think(m); said = await post.said; XCTAssertEqual(said.count, 1); XCTAssertFalse(said[0].contains("1234")); XCTAssertEqual(s.plus.left, 0)
         let plan = try XCTUnwrap(s.remember(m, as: x)); XCTAssertEqual(plan.name, "성수 데이트"); XCTAssertNotNil(plan.day); XCTAssertEqual(plan.place, "성수역")
         x = await s.think(s.send(text: "나 고수 못 먹어")); XCTAssertNil(x, "다 쓰면 휴대폰의 규칙으로"); XCTAssertEqual(s.plus.left, 0)
     }
@@ -240,8 +242,12 @@ import XCTest
     func testCourseIsMade() async throws {
         let s = try make(0, "지우", .apricot, ai: true), start = Calendar.current.date(byAdding: .day, value: 2, to: .now)!; await s.sync()
         var (xs, by) = await s.route(["서울숲", "우동집"], from: start); XCTAssertEqual(by, .off, "동의하기 전에는 보내지 않는다"); XCTAssertEqual(xs.map(\.name), ["서울숲", "우동집"])
-        s.edit { $0.ai = true }; (xs, by) = await s.route(["서울숲", "우리 집 010-1234-5678"], from: start); XCTAssertEqual(by, .ai); XCTAssertEqual(xs.map(\.name), ["우리 집 010-1234-5678", "서울숲"], "보여 주는 이름은 적은 그대로")
+        s.edit { $0.ai = true; $0.grown = .distantPast }; (xs, by) = await s.route(["서울숲", "우리 집 010-1234-5678"], from: start); XCTAssertEqual(by, .ai); XCTAssertEqual(xs.map(\.name), ["우리 집 010-1234-5678", "서울숲"], "보여 주는 이름은 적은 그대로")
         let said = await post.said; XCTAssertFalse(said.joined().contains("1234"), "번호는 가려서 보낸다"); (xs, by) = await s.route(["가", "나"], from: start); XCTAssertEqual(by, .used); XCTAssertEqual(xs.map(\.name), ["가", "나"])
+    }
+    func testGrownOnTheEighteenthBirthday() {
+        let cal = Calendar.current; func day(_ y: Int, _ m: Int, _ d: Int) -> Date { cal.date(from: DateComponents(year: y, month: m, day: d))! }
+        XCTAssertEqual(Dates.grown(day(2008, 12, 30).addingTimeInterval(50_000)), day(2026, 12, 30)); XCTAssertEqual(Dates.grown(day(2008, 2, 29)), day(2026, 3, 1)); XCTAssertEqual(Dates.grown(day(2010, 3, 1)), day(2028, 3, 1))
     }
     func testCourseGoesOnBothCalendars() async throws {
         let m = a.send(play: .course(Course.build([.init("서울숲"), .init("우동집")], from: .now.addingTimeInterval(200_000)))); await settle()
@@ -272,7 +278,7 @@ import XCTest
 
 /// 서버와 같은 규칙으로 움직이는 우체국. 줄을 끊거나 지웠다는 답을 잃어버릴 수 있다
 actor Post {
-    private var day: Date?, box: [(to: Int, mail: Envelope)] = [], down = false, deaf = false, album: [UUID: Data] = [:], gone = false, left = 1
+    private var day: Date?, box: [(to: Int, mail: Envelope)] = [], down = false, deaf = false, album: [UUID: Data] = [:], gone = false, left = 1, adult = false
     var said: [String] = []
     /// 알림을 받는 휴대폰과 내용을 보일지
     private(set) var phones: [String: Bool] = [:]
@@ -297,6 +303,7 @@ actor Post {
         func drop(_ id: UUID) async throws { await post.toss(id) }
         func leave() async throws { try await post.part() }
         func device(_ token: String, shows: Bool?) async throws { try await post.phone(token, shows) }
+        func grown() async throws { await post.vouch() }
         func think(_ text: String, at: Date) async throws -> (Thought, left: Int?) { try await post.think(text) }
         func route(_ places: [String], _ gaps: [[Int]], at: Date) async throws -> ([Course.Leg], left: Int?) { let (_, left) = try await post.think(places.joined(separator: " ")); return (places.indices.reversed().map { .init(i: $0, stay: 60, tip: nil) }, left) }
     }
@@ -305,7 +312,9 @@ actor Post {
     private func phone(_ token: String, _ shows: Bool?) throws { try line(); phones[token] = shows }
     private func toss(_ id: UUID) { album[id] = nil }
     private func part() throws { try line(); day = nil; box = [] }
+    private func vouch() { adult = true }
     private func think(_ text: String) throws -> (Thought, left: Int?) {
+        if !adult { throw RelayError.age }
         if left == 0 { throw RelayError.usedUp }
         left -= 1; said.append(text); return (Thought(kind: "plan", list: "기억할 것", title: "성수 데이트", about: "speaker", place: "성수역"), left)
     }

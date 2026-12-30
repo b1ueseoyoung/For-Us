@@ -86,6 +86,8 @@ public enum RelayError: String, Error, Equatable, Sendable {
     case own, tooMany = "too_many", alreadyLinked = "already_linked", notLinked = "not_linked"
     /// 이번 달 AI 를 다 썼다
     case usedUp = "used_up"
+    /// 만 18세 이상이라고 확인하지 않은 계정이다
+    case age
     case signedOut, offline, broken
 }
 
@@ -122,6 +124,8 @@ public protocol Relay: Sendable {
     func drop(_ id: UUID) async throws
     /// AI 를 쓸 수 있는 우체부인지
     var thinks: Bool { get }
+    /// 만 18세 이상이라고 휴대폰에서 확인했다. 생일은 보내지 않는다
+    func grown() async throws
     func think(_ text: String, at: Date) async throws -> (Thought, left: Int?)
     /// 데이트 코스의 순서를 묻는다. gaps 는 장소 사이의 이동 시간이고 위치는 보내지 않는다
     func route(_ places: [String], _ gaps: [[Int]], at: Date) async throws -> ([Course.Leg], left: Int?)
@@ -140,6 +144,7 @@ public extension Relay {
     func fetch(_ id: UUID) async throws -> Data { throw RelayError.notFound }
     func drop(_ id: UUID) async throws {}
     var thinks: Bool { false }
+    func grown() async throws {}
     func think(_ text: String, at: Date) async throws -> (Thought, left: Int?) { throw RelayError.offline }
     func route(_ places: [String], _ gaps: [[Int]], at: Date) async throws -> ([Course.Leg], left: Int?) { throw RelayError.offline }
     func plus() async throws -> Plus { Plus(left: nil, until: nil) }

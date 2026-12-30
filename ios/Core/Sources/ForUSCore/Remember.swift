@@ -122,9 +122,16 @@ public enum Remember {
     private static let masked = Rx(#"\[[^\]]+\]"#)
     private static let dayWord = Rx(#"(?:(?:이번|다음)\s?주\s?)?[일월화수목금토]요일(?:에|날)?|오늘|내일|모레|\d{4}[-.]\d{1,2}[-.]\d{1,2}|\d{1,2}월\s?\d{1,2}일(?:에)?"#)
     private static let timeWord = Rx(#"(?:오전|오후|아침|점심|저녁|밤)?\s?\d{1,2}시(?!간)\s?(?:\d{1,2}분|반)?(?:쯤)?(?:에)?"#)
+    private static let digital = Rx(#"(?:오전|오후|아침|점심|저녁|밤)?\s?\d{1,2}:\d{2}"#)
     private static let ask = Rx(#"\s*(?:에서|으로|로|에)?\s*(?:(?:보|먹으|하|마시|놀)러)?\s*(?:갈까|가자|볼까|보자|봐|만날까|만나자|만나|어때|할까|하자|먹을까|먹자)?\s*[?!.~]*\s*$"#)
     private static let gaps = Rx(#"\s+"#)
 
+    /// 시각을 뺀 이름: "영화 7시" → "영화". 시각뿐이면 그대로 둔다
+    static func timeless(_ raw: String) -> String {
+        let t = [digital, timeWord].reduce(raw.precomposedStringWithCanonicalMapping) { $1.replace($0, " ") }
+        let s = gaps.replace(t, " ").trimmed
+        return s.isEmpty ? raw : s
+    }
     /// "내일 5시에 한강 야경 보러 갈까?" → "한강 야경"
     public static func brief(_ raw: String) -> String {
         var t = raw.precomposedStringWithCanonicalMapping

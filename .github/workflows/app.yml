@@ -61,7 +61,7 @@ jobs:
         part: ${{ fromJSON(contains(github.event.head_commit.message, '[묶음 1]') && '[1]' || contains(github.event.head_commit.message, '[묶음 2]') && '[2]' || '[1, 2]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
-    env: { SECOND: "testReport testKeyboardStays testMemo testDark testDarkPages testWritePlan testPressRightAfterLaunch testSettings testEnded testWheel testLadder testCourseWithoutAI" }
+    env: { SECOND: "testReport testKeyboardStays testMemo testDark testDarkPages testWritePlan testPressRightAfterLaunch testSettings testEnded testWheel testLadder testCourseWithoutAI testYoung" }
     steps:
       - uses: actions/checkout@v7
       - name: 준비

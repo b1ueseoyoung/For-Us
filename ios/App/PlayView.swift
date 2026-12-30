@@ -29,7 +29,7 @@ struct DecideSheet: View {
         }
         .scrollIndicators(.hidden).scrollDismissesKeyboard(.interactively)
         .safeAreaInset(edge: .bottom) { buttons.padding(.horizontal, 16).padding(.vertical, 10).background(Color.sheet) }
-        .sheet(isPresented: $asking) { ConsentSheet { yes in store.edit { $0.ai = yes }; asking = false; arrange() } }
+        .sheet(isPresented: $asking) { ConsentSheet { asking = false; arrange() } }
         .foregroundStyle(Color.ink).presentationDetents([.large]).presentationCornerRadius(28).presentationBackground(Color.sheet)
     }
 
@@ -237,7 +237,7 @@ struct PlayCard: View {
             default: wheel
             }
         }
-        .padding(.horizontal, 16).padding(.top, 13).padding(.bottom, 17).frame(maxWidth: 272)
+        .padding(.horizontal, 16).padding(.top, 13).padding(.bottom, 17).frame(maxWidth: play.way == .ladder && play.items.count > 4 ? 330 : 272)
         .background(Color.field, in: RoundedRectangle(cornerRadius: 24))
         .task(id: covered) { await run() }
     }
@@ -274,14 +274,14 @@ struct PlayCard: View {
             ZStack {
                 Rails(play: play).stroke(Color.sub.opacity(0.32), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
                 ForEach(owners.indices, id: \.self) { i in
-                    Trail(play: play, lane: i).trim(from: 0, to: ran).stroke(tone.bubble(owners[i] == message.mine), style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
+                    Trail(play: play, lane: i).trim(from: 0, to: ran).stroke(tone.line(owners[i] == message.mine), style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
                 }
             }
             .frame(height: 172)
             HStack(alignment: .top, spacing: 4) {
                 ForEach(Array(play.items.enumerated()), id: \.offset) { i, x in
                     let isMine = ends.firstIndex(of: i).map { owners[$0] == message.mine } ?? true
-                    Text(x).type(13.5, .bold).lineLimit(2).minimumScaleFactor(0.7).multilineTextAlignment(.center).foregroundStyle(landed ? (isMine ? tone.myInk : tone.yourInk) : .ink)
+                    Text(x).type(13.5, .bold).lineLimit(x.count > 5 || x.contains(" ") ? 2 : 1).minimumScaleFactor(0.7).multilineTextAlignment(.center).foregroundStyle(landed ? (isMine ? tone.myInk : tone.yourInk) : .ink)
                         .padding(.horizontal, 3).padding(.vertical, 6).frame(maxWidth: .infinity).background(landed ? tone.bubble(isMine) : .canvas, in: RoundedRectangle(cornerRadius: 11))
                 }
             }

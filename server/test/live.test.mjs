@@ -41,7 +41,8 @@ test("결제 소식은 열쇠가 있어야 받고, 둘이 함께 쓴다", async 
   const [a, b] = await pair(), event = { type: "INITIAL_PURCHASE", app_user_id: a.id, entitlement_ids: ["pro"], expiration_at_ms: Date.now() + 1e9, event_timestamp_ms: Date.now() };
   assert.equal((await post("functions/v1/pro", { event }, "wrong")).status, 401); assert.equal((await post("rest/v1/rpc/pro", {}, b.token)).body, null);
   assert.equal((await post("functions/v1/pro", { event }, "local-pro")).status, 200);
-  assert.equal((await post("rest/v1/rpc/pro", {}, b.token)).body, event.expiration_at_ms); assert.equal((await post("rest/v1/rpc/spend", {}, b.token)).body, null);
+  assert.equal((await post("rest/v1/rpc/pro", {}, b.token)).body, event.expiration_at_ms); 
+  assert.equal((await post("rest/v1/rpc/spend", {}, b.token)).body, -2, "구독해도 나이를 확인하지 않으면 쓸 수 없다"); assert.ok((await post("rest/v1/rpc/grown", {}, b.token)).status < 300); assert.equal((await post("rest/v1/rpc/spend", {}, b.token)).body, null);
   await post("functions/v1/pro", { event: { ...event, type: "EXPIRATION", expiration_at_ms: Date.now() - 1, event_timestamp_ms: event.event_timestamp_ms - 5 } }, "local-pro"); // 늦게 온 옛 소식
   assert.equal((await post("rest/v1/rpc/pro", {}, a.token)).body, event.expiration_at_ms);
 });

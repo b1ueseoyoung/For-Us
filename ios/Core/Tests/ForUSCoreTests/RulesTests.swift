@@ -78,6 +78,7 @@ final class RulesTests: XCTestCase {
             XCTAssertGreaterThanOrEqual(ink.contrast(t.wash), 7, t.name)
             XCTAssertGreaterThanOrEqual(t.lit.ink.contrast(t.lit), 4.5, t.name); XCTAssertGreaterThanOrEqual(RGB(0x111216).contrast(t.lit), 3, t.name)
             XCTAssertGreaterThanOrEqual(white.contrast(t.deep), 4.5, t.name)
+            XCTAssertGreaterThanOrEqual(RGB(0xF3F3F1).contrast(t.deep), 3, t.name); XCTAssertGreaterThanOrEqual(RGB(0x1C1C1E).contrast(t.lit), 3, "\(t.name): 회색 판 위의 사다리 선")
             for u in Tint.allCases where u != t {
                 let mix = Tint.ours(t, u), back = Tint.ours(u, t)
                 XCTAssertGreaterThanOrEqual(ink.contrast(mix.fill), 4.5, "\(t.name)+\(u.name)")

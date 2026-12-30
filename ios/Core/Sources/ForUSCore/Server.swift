@@ -60,6 +60,7 @@ public actor Server: Relay {
     // MARK: 함수
 
     public nonisolated var thinks: Bool { true }
+    public func grown() async throws { let _: Nothing = try await call("grown") }
     public func think(_ text: String, at: Date) async throws -> (Thought, left: Int?) {
         struct Answer: Decodable { var item: Thought, left: Int? }
         let a: Answer = try await function("remember", ["text": text, "at": Self.spoken(at)])

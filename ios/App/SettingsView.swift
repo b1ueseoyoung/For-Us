@@ -38,10 +38,10 @@ struct SettingsView: View {
                     toggle("알림과 위젯에 내용 보이기", "꺼 두면 ‘메시지를 보냈어요’라고만 보여요", store.prefs.shows) { notify(store.prefs.bell, $0) }
                 }
                 if store.thinks {
-                    Panel { toggle("AI로 정리하기", note, store.pair.ai == true) { on in if on { consent = true } else { store.edit { $0.ai = false } } } }
+                    Panel { toggle("AI로 정리하기", note, store.sends) { on in if on { consent = true } else { store.edit { $0.ai = false } } } }.disabled(store.adult == false)
                 }
                 Panel {
-                    if store.shop != nil { line("ForUS Pro", store.plus.until == nil ? "" : "구독 중") { open(.pro) }; Rule() }
+                    if store.shop != nil && (store.adult != false || store.plus.until != nil) { line("ForUS Pro", store.plus.until == nil ? "" : "구독 중") { open(.pro) }; Rule() }
                     line("개인정보 처리방침") { open(.privacy) }
                 }
                 Panel {
@@ -57,7 +57,7 @@ struct SettingsView: View {
         .scrollIndicators(.hidden).page("설정").overlay { if busy { ProgressView() } }
         .task { await store.count() }
         .task(id: phase) { if store.live { blocked = await Notify.blocked() } } // 아이폰 설정에서 바꾸고 돌아올 수 있다
-        .sheet(isPresented: $consent) { ConsentSheet { yes in store.edit { $0.ai = yes }; consent = false } }
+        .sheet(isPresented: $consent) { ConsentSheet { consent = false } }
         .alert(asking?.rawValue ?? "", isPresented: Binding { asking != nil } set: { if !$0 { asking = nil } }, presenting: asking) { a in
             Button(a.rawValue, role: .destructive) { run(a) }
             Button("취소", role: .cancel) {}
@@ -82,7 +82,8 @@ struct SettingsView: View {
     }
     private func notify(_ bell: Bool, _ shows: Bool) { Task { do { try await store.notify(bell: bell, shows: shows) } catch { failed = true } } }
     private var note: String {
-        if store.pair.ai != true { return "꺼 두면 이 휴대폰 안에서만 정리해요" }
+        if store.adult == false { return "만 18세부터 쓸 수 있어요. 지금은 이 휴대폰 안에서 정리해요" }
+        if !store.sends { return "꺼 두면 이 휴대폰 안에서만 정리해요" }
         if store.plus.until != nil { return "구독 중이라 마음껏 쓸 수 있어요" }
         return store.plus.left.map { "이번 달 \($0)번 남았어요" } ?? "고른 메시지와 장소만 Google AI로 보내요"
     }
@@ -105,10 +106,46 @@ struct SettingsView: View {
     }
 }
 
-/// AI 로 보내도 되는지 묻는다. 처음 ✦ 기억하기를 누를 때와, 설정에서 켤 때 뜬다
+/// AI 로 보내도 되는지 묻고, 동의하면 쓸 수 있는 나이인지 확인한다. 처음 ✦ 기억하기를 누를 때와, 설정에서 켤 때 뜬다
 struct ConsentSheet: View {
-    var done: (Bool) -> Void
+    private enum Step { case ask, age, young }
+    @Environment(Store.self) private var store
+    @State private var step = Step.ask
+    /// 태어난 날. 고르기 전에는 비워 두어 처음 보이는 날짜로 그냥 넘어가지 않게 한다
+    @State private var born: Date?
+    var done: () -> Void
+
     var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            switch step {
+            case .ask: ask
+            case .age: age
+            case .young:
+                Text("만 18세부터 쓸 수 있어요").type(23, .extrabold, -0.05)
+                Text("그때까지는 AI 없이 이 휴대폰 안에서 정리해 드려요. 다른 기능은 그대로 쓸 수 있어요.").type(16).lineSpacing(4).foregroundStyle(Color.sub).padding(.top, 10).padding(.bottom, 22)
+                WideButton(title: "확인", fill: .ink, text: .canvas, action: done)
+            }
+        }
+        .padding(.horizontal, 4).sheetStyle()
+        .onAppear { born = store.pair.me.birth }
+    }
+    @ViewBuilder private var age: some View {
+        Text("언제 태어났어요?").type(23, .extrabold, -0.05)
+        Text("AI로 정리하기를 쓸 수 있는 나이인지 확인할게요. 여기에 적은 날짜는 이 휴대폰에만 남아요.").type(16).lineSpacing(4).foregroundStyle(Color.sub).padding(.top, 10)
+        DatePicker("태어난 날", selection: Binding { born ?? .now } set: { born = $0 }, in: DaySheet.past...Date.now, displayedComponents: .date)
+            .datePickerStyle(.wheel).labelsHidden().environment(\.locale, Locale(identifier: "ko_KR")).frame(maxWidth: .infinity).padding(.vertical, 8)
+        WideButton(title: born.map { "\(Say.full($0))이에요" } ?? "확인", fill: .ink, text: .canvas) { check() }.disabled(born == nil).opacity(born == nil ? 0.35 : 1)
+    }
+    private func check() {
+        guard let born else { return }
+        let day = Dates.grown(born); store.edit { $0.grown = day; $0.ai = day <= .now }
+        if store.sends { done() } else { step = .young }
+    }
+    private func answer(_ yes: Bool) {
+        if yes && store.adult != true { step = store.adult == nil ? .age : .young; return }
+        store.edit { $0.ai = yes }; done()
+    }
+    private var ask: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text("AI로 정리할까요?").type(23, .extrabold, -0.05)
             Text("선택한 메시지와 장소만 일회성 분석되며 서버 저장 및 AI 학습에 사용되지 않습니다.").type(16, .semibold).lineSpacing(4).padding(.top, 10)
@@ -119,10 +156,9 @@ struct ConsentSheet: View {
                 point("동의하지 않아도 이 휴대폰 안에서 정리해 드려요. 설정에서 언제든 바꿀 수 있어요.")
             }
             .padding(.top, 16).padding(.bottom, 22)
-            WideButton(title: "동의하고 AI로 정리하기", fill: .ink, text: .canvas) { done(true) }
-            WideButton(title: "AI 없이 정리하기") { done(false) }.padding(.top, 8)
+            WideButton(title: "동의하고 AI로 정리하기", fill: .ink, text: .canvas) { answer(true) }
+            WideButton(title: "AI 없이 정리하기") { answer(false) }.padding(.top, 8)
         }
-        .padding(.horizontal, 4).sheetStyle()
     }
     private func point(_ s: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) { Text("·").accessibilityHidden(true); Text(s).lineSpacing(3).fixedSize(horizontal: false, vertical: true) }.type(14.5).foregroundStyle(Color.sub)
@@ -144,7 +180,7 @@ struct ProView: View {
             VStack(alignment: .leading, spacing: 0) {
                 Rings().frame(width: 104).padding(.bottom, 22)
                 Text("한 사람만 구독하면\n둘 다 쓸 수 있어요").type(30, .heavy, -0.055)
-                Text("AI로 정리하기를 횟수 제한 없이 써요. 구독하지 않으면 한 사람이 한 달에 30번까지 쓸 수 있어요.").type(16).lineSpacing(4).foregroundStyle(Color.sub).padding(.top, 12).padding(.bottom, 28)
+                Text("AI로 정리하기를 횟수 제한 없이 써요. 구독하지 않으면 한 사람이 한 달에 30번까지 쓸 수 있어요. AI는 만 18세부터 쓸 수 있어요.").type(16).lineSpacing(4).foregroundStyle(Color.sub).padding(.top, 12).padding(.bottom, 28)
                 if let until = store.plus.until {
                     Panel { Row(title: "구독 중") { Text(until == .distantFuture ? "" : "\(Say.full(until))까지").foregroundStyle(Color.sub) } }
                 } else if let offers {

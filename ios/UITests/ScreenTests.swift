@@ -19,6 +19,14 @@ import XCTest
         if !app.buttons["복사"].waitForExistence(timeout: 6) { shot("99-press-missed"); e.press(forDuration: 1.2) }
     }
 
+    /// AI 를 켜고, 나이를 묻는 화면에서 태어난 해를 고른다
+    private func agree(born year: String, _ name: String? = nil) {
+        let yes = app.buttons["동의하고 AI로 정리하기"]; see(yes); pause(0.5); if let name { shot(name) }; yes.tap()
+        see(text("언제 태어났어요?")); XCTAssertFalse(app.buttons["확인"].isEnabled, "고르지 않고도 넘어갈 수 있다")
+        let wheel = app.pickerWheels.matching(NSPredicate(format: "value CONTAINS '년'")).firstMatch; see(wheel); wheel.adjust(toPickerWheelValue: year)
+        let done = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ AND label ENDSWITH '이에요'", year)).firstMatch; see(done); pause(0.5); if let name { shot(name + "-age") }; done.tap()
+    }
+
     private var field: XCUIElement { app.descendants(matching: .any)["field"].firstMatch }
 
     func testJoin() {
@@ -129,10 +137,11 @@ import XCTest
     func testCourse() {
         open("chat", "-ai"); see(field); app.buttons["같이 정하기"].tap(); app.buttons["데이트 코스"].tap(); let box = app.textFields["가고 싶은 곳"]; see(box); XCTAssertFalse(app.buttons["순서 짜기"].isEnabled)
         box.tap(); box.typeText("우동집, 성수 카페, 서울숲, 비밀 장소"); app.buttons["넣기"].tap(); see(app.buttons["비밀 장소 빼기"]); app.buttons["비밀 장소 빼기"].tap(); pause(0.5); shot("125-course-sheet")
-        app.buttons["순서 짜기"].tap(); see(app.buttons["동의하고 AI로 정리하기"]); pause(0.5); shot("126-course-consent"); app.buttons["동의하고 AI로 정리하기"].tap()
+        app.buttons["순서 짜기"].tap(); agree(born: "1998년", "126-course-consent")
         see(app.buttons["대화에 보내기"]); see(text("AI가 정한 순서예요")); pause(0.6); shot("127-course-result")
         app.buttons["우동집 앞으로 옮기기"].tap(); see(text("직접 바꾼 순서예요")); app.buttons["대화에 보내기"].tap()
         let book = app.buttons["두 사람 달력에 넣기"]; see(text("나, 데이트 코스를 짰어요")); see(book); pause(0.8); shot("128-course-chat")
+        lift(text("나, 데이트 코스를 짰어요")); see(app.buttons["복사"]); see(book); XCTAssertFalse(app.buttons["기억하기"].exists); pause(0.5); shot("128-course-menu") // 권하는 단추가 사라진 뒤에도 꾹 눌러 넣을 수 있다
         book.tap(); see(app.buttons["보기"]); XCTAssertFalse(book.exists); shot("129-course-booked"); app.buttons["보기"].tap(); see(text("서울숲 데이트")); pause(0.5); shot("130-course-calendar")
     }
     func testCourseWithoutAI() {
@@ -293,15 +302,22 @@ import XCTest
     /// AI 를 처음 쓸 때 묻고, 설정에서 끄고, 구독하고, 연결을 끊는다
     func testSettings() {
         open("chat", "-ai"); see(field); field.tap(); see(app.keyboards.firstMatch); app.buttons["약속으로 기억하기"].tap()
-        let agree = app.buttons["동의하고 AI로 정리하기"]; see(agree); pause(0.6); shot("61-ai-consent"); agree.tap()
+        agree(born: "1998년", "61-ai-consent")
         pause(1); shot("62-ai-working"); XCTAssertFalse(app.keyboards.firstMatch.exists); XCTAssertTrue(field.isHittable); see(app.buttons["보기"]); app.buttons["보기"].tap(); see(button("성수역에서 저녁 데이트")); pause(0.5); shot("63-ai-plan")
         app.buttons["내 프로필"].tap(); see(app.textFields["이름"]); app.swipeUp(); button("설정").tap()
         let ai = app.switches["AI로 정리하기"].firstMatch; see(ai); see(text("이번 달 11번")); pause(0.5); shot("64-settings")
-        ai.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap(); see(text("이 휴대폰 안에서만")); ai.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap(); see(agree); agree.tap(); see(text("이번 달 11번"))
+        ai.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap(); see(text("이 휴대폰 안에서만")); ai.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap(); let again = app.buttons["동의하고 AI로 정리하기"]; see(again); again.tap(); see(text("이번 달 11번")) // 나이는 한 번만 묻는다
         button("ForUS Pro").tap(); see(button("1년")); pause(0.5); shot("65-pro"); app.buttons["구독하기"].tap(); see(text("구독 중")); pause(0.4); shot("66-pro-on")
         app.buttons["개인정보 처리방침"].firstMatch.tap(); see(text("모으는 것과 쓰는 까닭")); pause(0.5); shot("67-privacy"); back(); back(); see(text("마음껏"))
         button("연결 끊기").tap(); see(text("되돌릴 수 없어요")); pause(0.5); shot("68-unlink")
         app.alerts.buttons["연결 끊기"].tap(); see(text("초대 코드예요")); pause(0.6); shot("69-unlinked")
+    }
+
+    /// 만 18세가 되지 않았으면 AI 없이 정리하고, 켤 수도 구독할 수도 없다
+    func testYoung() {
+        open("chat", "-ai"); see(field); app.buttons["약속으로 기억하기"].tap(); agree(born: "\(Calendar.current.component(.year, from: .now) - 15)년")
+        see(text("만 18세부터 쓸 수 있어요")); pause(0.5); shot("70-young"); app.buttons["확인"].tap(); see(app.buttons["보기"])
+        app.buttons["내 프로필"].tap(); see(app.textFields["이름"]); app.swipeUp(); button("설정").tap(); let ai = app.switches["AI로 정리하기"].firstMatch; see(ai); XCTAssertFalse(ai.isEnabled); see(text("만 18세부터")); XCTAssertFalse(button("ForUS Pro").exists); pause(0.4); shot("71-young-settings")
     }
 
     /// 글자 크기, 밝기, 알림, 화면 잠금

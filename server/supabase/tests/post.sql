@@ -1,5 +1,5 @@
 begin;
-select plan(31);
+select plan(34);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'a@example.com'), ('00000000-0000-0000-0000-00000000000b', 'b@example.com'), ('00000000-0000-0000-0000-00000000000c', 'c@example.com');
@@ -48,6 +48,9 @@ select public.device(repeat('ab', 32), true);
 select is((select count(*)::int from public.devices), 1, '한 휴대폰은 마지막에 로그인한 사람의 것');
 
 -- AI 횟수와 구독
+select is(public.spend(), -2, '나이를 확인하지 않으면 AI 를 쓸 수 없다');
+select is((select count(*)::int from public.uses), 0, '그때는 횟수도 쓰지 않는다');
+select lives_ok($$select public.grown(), public.grown()$$, '만 18세 이상이라고 확인한다. 두 번 해도 된다');
 select is((select min(public.spend()) from generate_series(1, 30)), 0, '한 달에 서른 번');
 select is(public.spend(), -1, '서른한 번째는 안 된다');
 select public.paid('00000000-0000-0000-0000-00000000000a', (extract(epoch from now() + interval '1 day') * 1000)::bigint, 2000);

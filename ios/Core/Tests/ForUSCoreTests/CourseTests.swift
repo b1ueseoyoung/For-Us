@@ -48,4 +48,8 @@ final class CourseTests: XCTestCase {
         for s in ["주말에 어디 갈까?", "데이트 어디로 가지", "토요일에 뭐 하고 놀까"] { XCTAssertEqual(Play.asks(s), .course, s) }
         for s in ["어디야?", "어디 갔어", "데이트 좋았다"] { XCTAssertNil(Play.asks(s), s) }
     }
+
+    func testCalendarNameHasNoTime() {
+        for (raw, name) in [("서울숲", "서울숲 데이트"), ("영화 7시", "영화 데이트"), ("저녁 7시 30분 우동집", "우동집 데이트"), ("영화 19:30", "영화 데이트"), ("실내 데이트", "실내 데이트"), ("7시", "7시 데이트"), ("24시간 카페", "24시간 카페 데이트")] { XCTAssertEqual(Course.title(raw), name) }
+    }
 }

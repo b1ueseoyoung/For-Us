@@ -65,6 +65,7 @@ final class ServerTests: XCTestCase {
     func testThinkingIsCounted() async throws {
         let (a, b) = try await pair()
         let before = try await a.plus(); XCTAssertEqual(before, Plus(left: 30, until: nil))
+        await fails(.age) { _ = try await a.think("나 복숭아 알레르기 있잖아", at: .now) }; await fails(.age) { _ = try await a.route(["서울숲", "우동집"], [[0, 12], [12, 0]], at: .now) }; try await a.grown()
         let (t, left) = try await a.think("나 복숭아 알레르기 있잖아", at: .now); XCTAssertEqual(t.title, "복숭아 (알레르기)"); XCTAssertEqual(left, 29)
         let (legs, rest) = try await a.route(["서울숲", "우동집"], [[0, 12], [12, 0]], at: .now); XCTAssertEqual(legs.map(\.i), [1, 0]); XCTAssertEqual(legs[0].tip, "배부터 채우기 좋아요"); XCTAssertEqual(rest, 28)
         let other = try await b.plus(); XCTAssertEqual(other.left, 30)

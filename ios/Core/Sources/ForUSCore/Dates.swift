@@ -57,6 +57,11 @@ public enum Dates {
         cal.dateComponents([.day], from: cal.startOfDay(for: start), to: cal.startOfDay(for: day)).day! + 1
     }
 
+    /// 만 18세가 되는 날. AI 는 이날부터 쓸 수 있다. 2월 29일에 태어났으면 평년에는 3월 1일이다
+    public static func grown(_ born: Date, calendar cal: Calendar = .current) -> Date {
+        let first = cal.startOfDay(for: born), day = cal.date(byAdding: .year, value: 18, to: first)!
+        return cal.component(.day, from: day) == cal.component(.day, from: first) ? day : cal.date(byAdding: .day, value: 1, to: day)!
+    }
     public struct Birthday: Equatable, Sendable {
         public var label: String, date: Date
         public init(label: String, date: Date) { self.label = label; self.date = date }

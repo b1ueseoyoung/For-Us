@@ -23,18 +23,22 @@ struct Tone: Equatable {
     var mine, yours, ours, oursDeep: Color
     /// 내 색과 상대의 색 위에 놓는 글자
     var myInk, yourInk: Color
+    private var myLine, yourLine: Color
     init(me: Tint, you: Tint, dark: Bool) {
-        let mix = Tint.ours(me, you), other = you.beside(me).fill
+        let mix = Tint.ours(me, you), my = me.look, your = you.beside(me), other = your.fill
         mine = Color(me.fill); yours = Color(other); ours = Color(mix.fill)
         myInk = Color(me.fill.ink); yourInk = Color(other.ink)
         oursDeep = Color(dark ? mix.fill : mix.deep)
+        myLine = Color(dark ? my.lit : my.deep); yourLine = Color(dark ? your.lit : your.deep)
     }
     func bubble(_ isMine: Bool) -> Color { isMine ? mine : yours }
+    /// 회색 판 위에 긋는 선. 말풍선 색 그대로는 밝은 화면에서 묻힌다
+    func line(_ isMine: Bool) -> Color { isMine ? myLine : yourLine }
 }
 
 extension EnvironmentValues {
     @Entry var tone = Tone(me: .apricot, you: .lilac, dark: false)
-    /// 리포트에 가려져 있는 동안 뒤의 움직임을 멈춘다
+    /// 다른 화면에 가려져 있다. 그동안은 움직임을 멈추고, 온 말을 읽은 것으로 치지 않는다
     @Entry var covered = false
 }
 

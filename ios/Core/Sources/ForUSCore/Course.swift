@@ -69,6 +69,11 @@ public enum Course {
         Dates.clock(name).flatMap { $0.hour < 24 ? cal.date(bySettingHour: $0.hour, minute: $0.minute, second: 0, of: start) : nil }
     }
 
+    /// 달력에 적을 이름. 첫 장소에 함께 적은 시각은 뺀다: "영화 7시" → "영화 데이트"
+    public static func title(_ first: String) -> String {
+        let name = Remember.timeless(first)
+        return name.hasSuffix("데이트") ? name : "\(name) 데이트"
+    }
     /// 정한 순서대로 시각을 적는다. 이름에 시각이 있으면 그때까지 기다리고, 나머지는 10분 단위로 올린다
     public static func build(_ xs: [Place], from start: Date, calendar cal: Calendar = .current) -> [Stop] {
         var now = start, last: Place?, out: [Stop] = []

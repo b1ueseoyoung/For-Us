@@ -48,6 +48,8 @@ test("고른 말 하나만 보내고, 기록을 끄고, 횟수를 센다", async
   const sent = JSON.parse(calls[1].body); assert.equal(sent.store, false); assert.match(sent.contents[0].parts[0].text, /복숭아/); assert.equal(calls.length, 2);
   answers["rpc/spend"] = -1; calls = [];
   const over = await remember(ask({ text: "가", at: "x" })); assert.equal(over.status, 429); assert.equal((await over.json()).error, "used_up"); assert.equal(calls.length, 1, "다 썼으면 AI 를 부르지 않는다");
+  answers["rpc/spend"] = -2; calls = [];
+  const young = await remember(ask({ text: "가", at: "x" })); assert.equal(young.status, 403); assert.equal((await young.json()).error, "age"); assert.equal(calls.length, 1, "나이를 확인하지 않은 계정의 글은 AI 로 보내지 않는다");
   answers = { "rpc/spend": 3, generateContent: { promptFeedback: { blockReason: "SAFETY" } } };
   assert.equal((await remember(ask({ text: "가", at: "x" }))).status, 502);
   assert.equal((await remember(ask({ text: "가".repeat(1001), at: "x" }))).status, 400);
@@ -60,7 +62,7 @@ test("데이트 코스: 적은 장소만 순서를 바꿔 돌려주고, 지어�
   const sent = JSON.parse(calls[1].body); assert.equal(sent.store, false); assert.match(sent.contents[0].parts[0].text, /우동집/);
   for (const bad of [[{ i: 0, stay: 60 }], [{ i: 0, stay: 60 }, { i: 0, stay: 60 }], [{ i: 0, stay: 60 }, { i: 7, stay: 60 }], [{ i: 0, stay: 60 }, { i: 1, stay: 60 }, { i: 1, stay: 60 }], null]) { answers.generateContent = say(bad); assert.equal((await course(ask(want))).status, 502); }
   calls = []; for (const bad of [{ ...want, places: ["하나"] }, { ...want, places: ["가", ""] }, { ...want, gaps: [[0, 1]] }, { ...want, gaps: [[0, 1.5], [1, 0]] }, { ...want, places: ["가", "나".repeat(41)] }, { ...want, at: null }]) assert.equal((await course(ask(bad))).status, 400);
-  assert.equal(calls.length, 0, "잘못된 부탁에는 횟수를 쓰지 않는다"); answers["rpc/spend"] = -1; assert.equal((await course(ask(want))).status, 429); assert.equal(calls.length, 1);
+  assert.equal(calls.length, 0, "잘못된 부탁에는 횟수를 쓰지 않는다"); answers["rpc/spend"] = -1; assert.equal((await course(ask(want))).status, 429); assert.equal(calls.length, 1); answers["rpc/spend"] = -2; assert.equal((await course(ask(want))).status, 403); assert.equal(calls.length, 2);
 });
 
 test("실패해도 받은 글을 기록에 남기지 않는다", async () => {

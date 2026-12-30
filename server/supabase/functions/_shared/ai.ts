@@ -1,5 +1,13 @@
 // Google 의 AI 에 한 번 묻는다. 묻는 글과 답은 어디에도 적지 않는다.
-import { env, need, Stop } from "./kit.ts";
+import { env, need, rpc, Stop } from "./kit.ts";
+
+/** AI 를 한 번 쓰고 남은 횟수를 돌려준다. 만 18세 이상이라고 확인한 계정만 쓸 수 있다 */
+export const spend = async (r: Request) => {
+  const left = await rpc(r, "spend");
+  if (left === -2) throw new Stop(403, "age");
+  if (left === -1) throw new Stop(429, "used_up");
+  return left;
+};
 
 /** 열쇠가 있는지 먼저 확인하고, 묻는 함수를 돌려준다. 열쇠가 없는데 횟수를 쓰지 않게 한다 */
 export const gemini = () => {

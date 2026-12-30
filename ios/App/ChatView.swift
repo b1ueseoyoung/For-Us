@@ -5,11 +5,11 @@ import SwiftUI
 struct ChatView: View {
     @Environment(Store.self) private var store
     @Environment(\.tone) private var tone
+    /// 다른 화면에 가려져 있으면 온 말을 읽은 것으로 치지 않는다
+    @Environment(\.covered) private var covered
     @Binding var draft: String
     /// 기억함에서 찾아온 말. 그 자리로 가서 한 번 커졌다 돌아온다
     @Binding var jump: UUID?
-    /// 다른 화면에 가려져 있으면 온 말을 읽은 것으로 치지 않는다
-    var covered = false
     var spots: Spots, hidden: UUID?, flying: UUID?, shining: UUID?, working: UUID?
     var send: (String) -> Void, landed: (UUID, CGRect) -> Void, lift: (Message) -> Void, nudge: (Nudge, Message) -> Void, enlarge: (Message) -> Void, decide: (Play.Way) -> Void
     @State private var picked: PhotosPickerItem?
@@ -23,7 +23,7 @@ struct ChatView: View {
             if store.messages.isEmpty { hello } else { list }
             if store.pair.ended == true { ended } else { dock }
         }
-        .onChange(of: covered || store.shut ? nil : store.messages.first?.id, initial: true) { if !covered { store.see() } }
+        .onChange(of: covered ? nil : store.messages.first?.id, initial: true) { if !covered { store.see() } }
         .onChange(of: picked) { if let picked { Task { await add(picked) } } }
         .alert("이 파일은 사진으로 열 수 없어요", isPresented: $badPhoto) {}
         .alert("새로 연결할까요?", isPresented: $restart) {

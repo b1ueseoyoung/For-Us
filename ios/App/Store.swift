@@ -125,6 +125,8 @@ struct Topic: Identifiable, Equatable {
         var ended: Bool?
         /// AI 로 정리할지. 아직 묻지 않았으면 nil
         var ai: Bool?
+        /// 만 18세가 되는 날. AI 를 켤 때 적은 생일로 셈하고 이 휴대폰에만 둔다
+        var grown: Date?
         /// 알림을 받는 이 휴대폰의 번호
         var phone: String?
     }
@@ -282,7 +284,7 @@ struct Topic: Identifiable, Equatable {
     }
     /// all 이 아니면 로그인과 내 모습은 남긴다
     private func wipe(all: Bool) async {
-        edit { p in let old = p; p = Pair(); if !all { p.signed = old.signed; p.me = old.me; p.user = old.user; p.ai = old.ai; p.phone = old.phone } }
+        edit { p in let old = p; p = Pair(); if !all { p.signed = old.signed; p.me = old.me; p.user = old.user; p.ai = old.ai; p.grown = old.grown; p.phone = old.phone } }
         messages = []; memories = []; hasOlder = false
         try? await Task.sleep(for: .milliseconds(500)) // 대화를 보여 주던 화면이 다 사라진 뒤에 지운다
         func clear<T: PersistentModel>(_: T.Type) { (try? context.fetch(FetchDescriptor<T>()))?.forEach { context.delete($0) } }
@@ -394,12 +396,20 @@ struct Topic: Identifiable, Equatable {
     /// AI 를 쓸 수 있는데 아직 써도 되는지 묻지 않았다
     var shouldAsk: Bool { relay.thinks && pair.ai == nil }
     var thinks: Bool { relay.thinks }
+    /// 만 18세가 되었는지. 아직 묻지 않았으면 nil
+    var adult: Bool? { pair.grown.map { $0 <= .now } }
+    /// AI 로 보내도 되는지. 동의했고 만 18세 이상이어야 한다
+    var sends: Bool { relay.thinks && pair.ai == true && adult == true }
+    /// 서버도 나이를 확인한 계정만 받는다. 이 계정이 처음이면 확인했다고 알리고 다시 묻는다
+    private func asAdult<T>(_ ask: () async throws -> T) async throws -> T {
+        do { return try await ask() } catch RelayError.age { try await relay.grown(); return try await ask() }
+    }
     /// 고른 말 하나를 AI 로 정리한다. 꺼 두었거나, 다 썼거나, 연결이 안 되면 nil 이고 그때는 기기 안의 규칙으로 정리한다
     func think(_ m: Message) async -> Remember.Item? {
-        guard relay.thinks, pair.ai == true, let text = m.text else { return nil }
+        guard sends, let text = m.text else { return nil }
         let safe = Mask.apply(text).text, at = m.at
         do {
-            let (t, left) = try await relay.think(String(safe.prefix(1000)), at: at)
+            let (t, left) = try await asAdult { try await relay.think(String(safe.prefix(1000)), at: at) }
             plus.left = left
             return Remember.item(safe, at: at, thought: t)
         } catch RelayError.usedUp { plus.left = 0 } catch {}
@@ -412,9 +422,9 @@ struct Topic: Identifiable, Equatable {
         let points = Course.settle(await atlas?.find(names.map { Mask.apply($0).found.allSatisfy { $0 == "상세 주소" } ? $0 : "" }) ?? [])
         let xs = names.enumerated().map { Course.Place($1, points.indices.contains($0) ? points[$0] : nil) }
         var by = By.off
-        if relay.thinks, pair.ai == true {
+        if sends {
             do {
-                let (legs, left) = try await relay.route(names.map { Mask.apply($0).text }, Course.gaps(xs), at: start)
+                let (legs, left) = try await asAdult { try await relay.route(names.map { Mask.apply($0).text }, Course.gaps(xs), at: start) }
                 plus.left = left; by = .broken
                 if let done = Course.order(xs, by: legs) { return (done, .ai) }
             } catch RelayError.usedUp { plus.left = 0; by = .used } catch { by = .broken }
@@ -424,7 +434,7 @@ struct Topic: Identifiable, Equatable {
     /// 대화에 있는 코스를 두 사람 달력에 넣는다
     @discardableResult func book(_ m: Message) -> Memory? {
         guard let stops = m.play?.stops, let first = stops.first, memory(of: m) == nil else { return nil }
-        let name = "\(first.name) 데이트"
+        let name = Course.title(first.name)
         let x = insert(Memory(mine: true, from: m.id, title: name, when: When(at: first.at, hasTime: true), place: stops.map(\.name).joined(separator: ", "))); x.label = name
         share(x); commit()
         return x
