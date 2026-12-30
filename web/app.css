@@ -1,0 +1,66 @@
+/* 시제품의 styles.css 위에 얹는다. 휴대폰 틀을 없애고 화면을 꽉 채운다 */
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: #fff; }
+@media (prefers-color-scheme: dark) { html, body { background: #000; } }
+.stage { --k: 1; --top: env(safe-area-inset-top); --low: env(safe-area-inset-bottom); padding: 0; min-height: 0; background: var(--page); }
+.stage .device { position: fixed; left: 0; top: var(--vt, 0px); width: 100vw; height: var(--vh, 100dvh); background: var(--canvas); }
+.stage .phone { inset: 0; width: 100%; height: 100%; border-radius: 0; box-shadow: none; transform: none; }
+.stage .phone::after { display: none; }
+@media (min-width: 700px) and (pointer: fine) {
+  .stage .device { left: calc(50vw - 215px); top: max(24px, calc(50dvh - 450px)); width: 430px; height: min(900px, 100dvh - 48px); border-radius: 30px; overflow: hidden; box-shadow: var(--lift); }
+}
+textarea { font: inherit; color: inherit; letter-spacing: inherit; }
+button, a, label { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+
+/* 색: 딥 블루와 차콜 위에는 흰 글자를 얹고, 넓은 띠에는 옅은 색을 깐다 */
+.bubble { color: var(--on-yours); font-size: var(--say, 16.5px); } .mine > .bubble, .bubble.own, .quote.mine .bubble { color: var(--on-mine); background: var(--mine); }
+.send, .mug i, .join .mini { color: var(--on-mine); } .portrait { color: #fff; } .portrait > span { color: var(--on-yours); }
+.date.plan, .item .lead { color: var(--on-ours); }
+.band .you { background: var(--yours-wash); } .band .we, .pill { background: var(--mine-wash); }
+:is(.band, .pill) .av { color: var(--on) !important; }
+.pad { --glue: var(--yours-wash); } .pad.mine { --glue: var(--mine-wash); }
+[data-theme="dark"] .phone { --mine-deep: inherit; } /* 어두울 때의 글자색은 app.js 가 정한다 */
+.bubble.gone { opacity: .62; }
+.shimmer.again::after { animation-iteration-count: infinite; animation-duration: .9s !important; }
+
+/* 위아래 여백: 홈 화면에서 열면 상태 표시줄과 홈 막대만큼 비킨다 */
+.head { padding-top: calc(8px + var(--top)); } .chatlist, .memlist { padding-top: calc(140px + var(--top)); }
+.push > header { padding-top: var(--top); height: calc(52px + var(--top)); } .push .scroll { padding-top: calc(64px + var(--top)); padding-bottom: calc(56px + var(--low)); } .portrait { margin-top: calc(-64px - var(--top)); }
+.bars { top: calc(12px + var(--top)); } .shut { top: calc(20px + var(--top)); } .tools, .ending { bottom: calc(24px + var(--low)); }
+.studio { padding: calc(14px + var(--top)) 18px calc(20px + var(--low)); } .sheet:not(.studio) { padding-bottom: calc(24px + var(--low)); }
+
+/* 쓰는 자리. 줄이 늘면 위로 자라고, 휴대폰에서 쓰는 동안에는 두 사람의 띠를 접는다 */
+.chatPage { display: flex; }
+.dock { padding: 8px 16px calc(12px + var(--low)); } .keys .dock { padding-bottom: 8px; }
+.field { height: auto; min-height: 52px; align-items: flex-end; padding: 6px 6px 6px 16px; }
+.field textarea { flex: 1; min-width: 0; height: 40px; max-height: 132px; resize: none; border: 0; background: none; outline: none; padding: 8px 8px 8px 0; font-size: max(16px, var(--say, 16.5px)); font-weight: 550; line-height: 24px; scrollbar-width: none; user-select: text; -webkit-user-select: text; }
+.field textarea::placeholder { color: var(--sub); opacity: 1; }
+.page:has(> .dock) { display: flex; flex-direction: column; } .page:has(> .dock) .chatlist { position: relative; inset: auto; flex: 1; padding-bottom: 14px; } .page:has(> .dock) .dock { position: relative; inset: auto; flex: none; }
+.band { transition: height .26s cubic-bezier(.2,.8,.2,1), margin .26s cubic-bezier(.2,.8,.2,1), opacity .16s; overflow: hidden; }
+.typing .band { height: 0; margin-top: 0; opacity: 0; pointer-events: none; }
+.over { display: grid; gap: 4px; padding: 4px 2px; } .over p { font-size: 15px; line-height: 1.5; color: var(--sub); }
+.toast { bottom: calc(84px + var(--low)); }
+
+/* 설정 */
+.swatches { grid-template-columns: repeat(4, 1fr); row-gap: 10px; }
+a.act { color: inherit; text-decoration: none; } a.act + .act, .act + a.act { border-top: 1px solid var(--line); }
+.act:disabled { opacity: .4; }
+.slide { display: flex; align-items: center; gap: 14px; padding: 0 17px 16px; font-weight: 600; } .slide input { flex: 1; min-width: 0; height: 28px; accent-color: var(--ours); }
+.sample { height: 216px; display: flex; flex-direction: column; justify-content: center; margin-bottom: 12px; }
+.none.foot { margin-top: 18px; font-size: 13.5px; }
+.points { margin: 10px 4px 0; padding: 0 0 0 14px; font-size: 14.5px; line-height: 1.5; color: var(--sub); } .points li + li { margin-top: 5px; }
+.set input[type="radio"] { flex: none; width: 21px; height: 21px; margin: 0; accent-color: var(--ink); } .set:has([type="radio"]) > span { flex: 1; }
+
+/* 가입 */
+.join > div:last-child { padding: calc(56px + var(--top)) 24px calc(24px + var(--low)); overflow: hidden auto; scrollbar-width: none; } .join > div:last-child > * { flex: none; }
+.join.hi .rings.huge { top: calc(250px + var(--top)); }
+.ways { margin-top: auto; padding-top: 24px; position: relative; } .join .ways .btn.apple { margin-top: 0; }
+.fine { margin-top: 14px; font-size: 13px; text-align: center; color: var(--sub); } .fine a { color: inherit; }
+.join .link { margin: 10px auto 0; text-decoration: underline; text-underline-offset: 3px; }
+.steps { list-style: none; margin: 34px 0 8px; padding: 0; display: grid; gap: 12px; } .steps li { display: flex; align-items: center; gap: 14px; font-size: 17.5px; font-weight: 700; letter-spacing: -.035em; }
+.steps small { display: block; margin-top: 1px; font-size: 14px; font-weight: 550; letter-spacing: -.02em; color: var(--sub); }
+.steps li > :first-child { flex: none; width: 52px; height: 52px; border-radius: 16px; background: var(--field); display: grid; place-items: center; } .steps .rings { padding: 0 9px; }
+.join .btn.last { margin-top: auto; background: none; box-shadow: none; color: var(--sub); font-size: 15px; font-weight: 650; }
+.pass { margin-top: 26px; padding: 18px 20px; border-radius: 19px; background: var(--field); font-size: 17px; font-weight: 650; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; min-height: 54px; } .join .mini.soft { background: var(--field); color: var(--ink); }
+.away { position: fixed; inset: 0; display: grid; place-content: center; gap: 8px; padding: 24px; text-align: center; background: var(--canvas); font-weight: 650; }
+@media (max-height: 700px) { .join h1 { font-size: 34px; } .join > div:last-child { padding-top: calc(32px + var(--top)); } .join .text { margin: 20px 0 18px; } .join .ask { margin-top: 26px; } }

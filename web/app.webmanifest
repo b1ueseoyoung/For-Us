@@ -1,0 +1,11 @@
+{
+  "name": "ForUS",
+  "short_name": "ForUS",
+  "description": "두 사람만 쓰는 메신저",
+  "lang": "ko",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [{ "src": "icon.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any" }]
+}
