@@ -315,12 +315,14 @@ import XCTest
 
     /// 받은 말을 신고한다. 내 말에는 신고가 없고, 신고한 뒤에 연결도 끊을 수 있다
     func testFlag() {
+        // 뒤에 가려진 설정 화면에도 같은 이름의 단추가 있다
+        func front(_ name: String) { let one = app.buttons.matching(identifier: name).allElementsBoundByIndex.first { $0.isHittable && $0.isEnabled }; XCTAssertNotNil(one, "\(name) 를 누를 수 없다"); one?.tap() }
         open("chat"); see(field); let theirs = text("토요일 7시에 성수역에서 볼까?"); see(theirs); lift(theirs); see(app.buttons["신고"]); pause(0.5); shot("72-flag-menu"); app.buttons["신고"].tap()
         let send = app.buttons["신고하기"]; see(send); XCTAssertFalse(send.isEnabled, "이유를 고르지 않고도 보낼 수 있다"); pause(0.5); shot("73-flag"); button("협박하거나 괴롭혀요").tap(); send.tap()
         see(text("신고를 받았어요")); see(text("1366")); pause(0.5); shot("74-flagged"); app.buttons["확인"].tap(); see(field); pause(0.6)
         app.buttons["내 프로필"].tap(); see(app.textFields["이름"]); app.swipeUp(); button("설정").tap(); see(button("신고하기")); button("이용약관").tap(); see(text("하면 안 되는 것")); pause(0.4); shot("75-terms"); back()
-        button("신고하기").tap(); see(text("대화는 보내지 않아요")); pause(0.4); shot("76-flag-person"); button("다른 이유예요").tap(); app.buttons.matching(identifier: "신고하기").allElementsBoundByIndex.last?.tap()
-        see(text("신고를 받았어요")); pause(0.4); app.buttons.matching(identifier: "연결 끊기").allElementsBoundByIndex.last?.tap(); see(app.alerts.buttons["연결 끊기"]); pause(0.4); shot("77-flag-unlink"); app.alerts.buttons["연결 끊기"].tap(); see(text("초대 코드예요"))
+        button("신고하기").tap(); see(text("대화는 보내지 않아요")); pause(0.4); shot("76-flag-person"); button("다른 이유예요").tap(); front("신고하기")
+        see(text("신고를 받았어요")); pause(0.4); front("연결 끊기"); see(app.alerts.buttons["연결 끊기"]); pause(0.4); shot("77-flag-unlink"); app.alerts.buttons["연결 끊기"].tap(); see(text("초대 코드예요"))
     }
 
     /// 만 18세가 되지 않았으면 AI 없이 정리하고, 켤 수도 구독할 수도 없다
