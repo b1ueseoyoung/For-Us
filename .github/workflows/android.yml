@@ -1,0 +1,39 @@
+name: android
+on:
+  push: { branches: [app], paths: ["android/**", "server/**", .github/workflows/android.yml] }
+permissions: { contents: write }
+env: { GH_TOKEN: "${{ github.token }}" }
+# 맥에서 도는 아이폰 검사와 서로 멈추지 않게 따로 묶는다
+concurrency: { group: "android-${{ github.ref }}", cancel-in-progress: true }
+
+jobs:
+  # 규칙과 통신을 진짜 Supabase 에 붙여 검사한다
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: supabase/setup-cli@v3
+        with: { version: latest }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - uses: gradle/actions/setup-gradle@v6
+        with: { gradle-version: 9.9.4 }
+      - name: 서버를 켜는 동안 빌드
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          sh server/test/up.sh > "$RUNNER_TEMP/out/start.log" 2>&1 & up=$!
+          set -o pipefail
+          (cd android && gradle --console=plain :core:testClasses 2>&1) | tee "$RUNNER_TEMP/out/build.log"
+          wait $up
+      - name: 규칙과 통신 검사
+        run: |
+          set -o pipefail
+          eval "$(cd server && supabase status -o env 2>/dev/null | grep -E '^(API_URL|ANON_KEY)=')"
+          node server/test/bell.mjs > /dev/null 2>&1 &
+          (cd android && FORUS_URL="$API_URL" FORUS_KEY="$ANON_KEY" FORUS_BELL=http://127.0.0.1:9998 gradle --console=plain :core:test 2>&1) | tee "$RUNNER_TEMP/out/test.log"
+      - name: 결과 남기기
+        if: ${{ !cancelled() }}
+        run: |
+          grep -hE "^e: |FAILED|went wrong" "$RUNNER_TEMP"/out/*.log | sort -u | head -8 | sed 's/^/::error::/' || true
+          sh ios/ci/publish.sh android-core "$RUNNER_TEMP/out"
