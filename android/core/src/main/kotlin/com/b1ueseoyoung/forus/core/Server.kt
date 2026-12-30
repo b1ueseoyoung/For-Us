@@ -178,6 +178,11 @@ class Server(private val url: String, private val key: String, session: Session?
             val to = "${url.trimEnd('/')}/auth/v1/token".toHttpUrl().newBuilder().addQueryParameter("grant_type", grant).build()
             return enterWith(to, key, args)
         }
+        /** 서버에 켜 둔 로그인. "kakao", "google" 처럼 적혀 있다 */
+        suspend fun ways(url: String, key: String): Set<String> {
+            val a = read(load(Request.Builder().url("${url.trimEnd('/')}/auth/v1/settings").header("apikey", key).build(), quick), JsonObject.serializer())
+            return (a["external"] as? JsonObject).orEmpty().filterValues { (it as? JsonPrimitive)?.content == "true" }.keys
+        }
         internal suspend fun enterWith(to: HttpUrl, key: String, args: Map<String, String>): Session = try {
             val a = read(post(to, key, null, JsonObject(args.mapValues { JsonPrimitive(it.value) })), Token.serializer())
             Session(a.access_token, a.refresh_token, Instant.now().plusSeconds(a.expires_in.toLong()), a.user.id)

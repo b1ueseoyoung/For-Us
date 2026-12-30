@@ -89,7 +89,7 @@ private fun HelloView() {
         val door = store.door ?: run { note = "아직 로그인할 수 없는 빌드예요"; return }
         busy = true
         scope.launch {
-            try { door.enter(way, context)?.let { store.entered(it) } } catch (_: RelayError) { note = "로그인하지 못했어요. 잠시 뒤에 다시 해 볼까요?" } finally { busy = false }
+            try { door.enter(way, context)?.let { store.entered(it) } } catch (e: RelayError) { note = if (e.why == RelayError.Why.NOT_FOUND) "${if (way == Way.KAKAO) "카카오" else "Google"} 로그인은 아직 준비 중이에요" else "로그인하지 못했어요. 잠시 뒤에 다시 해 볼까요?" } finally { busy = false }
         }
     }
     Column(

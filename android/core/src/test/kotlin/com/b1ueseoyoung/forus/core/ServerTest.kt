@@ -32,6 +32,8 @@ class ServerTest {
     private suspend fun pair(): Pair<Server, Server> { val a = someone(); val b = someone(); b.accept(a.invite()); return a to b }
     private suspend fun fails(want: RelayError.Why, work: suspend () -> Unit) { try { work() } catch (e: RelayError) { assertEquals(want, e.why); return }; fail("$want 로 실패해야 한다") }
 
+    @Test fun knowsWhichWaysAreOpen() = live { val w = Server.ways(url, key); assertTrue("email" in w); assertTrue("kakao" !in w) }
+
     @Test fun twoPeople() = live {
         val a = someone(); val b = someone(); val c = someone()
         assertNull(a.linked()); fails(RelayError.Why.NOT_LINKED) { a.send(UUID.randomUUID(), Envelope.Body.text("아직")) }

@@ -27,6 +27,7 @@ class Gate(private val url: String, private val key: String, private val server:
     private var waiting: CompletableDeferred<Uri?>? = null
 
     override suspend fun enter(way: Way, from: Context): UUID? {
+        if (way.key !in Server.ways(url, key)) throw RelayError(RelayError.Why.NOT_FOUND) // 서버에 아직 켜지 않은 로그인
         val secret = random()
         file.edit { putString("secret", secret) } // 로그인하는 동안 앱이 꺼져도 돌아와서 이어 간다
         val to = Uri.parse("$url/auth/v1/authorize").buildUpon().appendQueryParameter("provider", way.key).appendQueryParameter("redirect_to", "forus://auth")
