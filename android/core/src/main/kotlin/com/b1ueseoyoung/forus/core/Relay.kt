@@ -148,6 +148,8 @@ interface Relay {
     suspend fun plus(): Plus = Plus(null, null)
     /** 누르면 코드가 채워진 채로 앱이 열리는 주소 */
     fun link(code: String): String? = null
+    /** 알림을 받을 이 휴대폰. shows 는 알림에 내용을 보일지이고, 알림을 껐으면 null 이다 */
+    suspend fun device(phone: String, shows: Boolean?) {}
     /** 연결 끊기, 계정 지우기 */
     suspend fun leave() {}
     suspend fun erase() {}

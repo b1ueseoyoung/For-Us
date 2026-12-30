@@ -12,6 +12,7 @@ enum class Season(val label: String) { WINTER("겨울"), SPRING("봄"), SUMMER("
 
 /** 계절 하나의 기간. to 는 다음 계절이 시작하는 때이고, 아직 끝나지 않았으면 지금이다 */
 data class Term(val season: Season, val year: Int, val from: Instant, val to: Instant) {
+    val id: String get() = "$year ${season.name.lowercase()}"
     companion object {
         /** 지금 계절에서 back 번 거슬러 올라간 계절 */
         fun at(now: Instant, back: Int = 0, zone: ZoneId = ZoneId.systemDefault()): Term {
