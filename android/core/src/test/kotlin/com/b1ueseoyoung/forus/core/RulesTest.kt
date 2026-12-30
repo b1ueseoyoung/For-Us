@@ -23,7 +23,8 @@ class RulesTest {
     @Test fun masksPersonalInfo() {
         for ((s, kind) in listOf("내 번호 010-1234-5678" to "전화번호", "01012345678 로 해" to "전화번호", "국민 123456-78-901234" to "계좌번호", "1234-5678-9012-3456" to "카드번호",
             "900101-1234567" to "주민등록번호", "성수이로 88 302호로 와" to "상세 주소", "101동 1203호" to "상세 주소",
-            "현관 비번 1234*" to "비밀번호", "현관 비밀번호는 *1234# 이야" to "비밀번호", "와이파이 비번 abc12345" to "비밀번호", "비번이 뭐였지? 0412야" to "비밀번호")) {
+            "현관 비번 1234*" to "비밀번호", "현관 비밀번호는 *1234# 이야" to "비밀번호", "와이파이 비번 abc12345" to "비밀번호", "비번이 뭐였지? 0412야" to "비밀번호",
+            "010/1234/5678" to "전화번호", "공일공 1234 5678이야" to "전화번호", "공동현관 #1234# 누르고 들어와" to "비밀번호", "국민은행 123456 78 901234" to "계좌번호", "앞자리 900101" to "주민등록번호")) {
             val r = Mask.apply(s)
             assertEquals(listOf(kind), r.found, s)
             assertTrue(!Regex("""\d{4}""").containsMatchIn(r.text), r.text)
@@ -32,22 +33,28 @@ class RulesTest {
         for ((s, out) in listOf("서울 강남구 테헤란로 123번길 45로 와" to "[상세 주소 가림]로 와", "서울특별시 성동구 성수이로 88, 3층 302호" to "[상세 주소 가림]", "도착하면 성수이로 88로 와" to "도착하면 [상세 주소 가림]로 와",
             "역삼동 123-45 3층" to "[상세 주소 가림]", "역삼동 123번지야" to "[상세 주소 가림]야", "내 메일은 forus.test@example.com 이야" to "내 메일은 [이메일 가림] 이야")) assertEquals(out, Mask.apply(s).text)
         for (s in listOf("2026-12-25에 보자", "토요일 7시에 만나", "버스로 30분 걸려", "12월 31일 저녁 8시", "제주로 3일 가자", "나 내일 비번이야 3시에 보자", "비번이라 2026-12-25에 쉬어", "비번이니까 2027년에 가자", "나 비번 5일이야",
-            "성수동 3시에 보자", "운동 10-20분만 하자", "활동 3-4시간 했어", "연남동 3-4일에 가자", "이동 1시간 걸려", "을지로 3가에서 봐", "종로 3가역 7시", "친구 2명 더 와", "점수 3-2로 이겼어", "카페 2층에서 봐")) assertEquals(s, Mask.apply(s).text)
+            "성수동 3시에 보자", "운동 10-20분만 하자", "활동 3-4시간 했어", "연남동 3-4일에 가자", "이동 1시간 걸려", "을지로 3가에서 봐", "종로 3가역 7시", "친구 2명 더 와", "점수 3-2로 이겼어", "카페 2층에서 봐", "별로 10점은 아니야", "현관에 20000원 뒀어", "반지 11호 껴", "강의실 302호에서 봐", "2호선 앞에서 봐")) assertEquals(s, Mask.apply(s).text)
     }
 
     @Test fun readsDates() {
         fun read(s: String) = Dates.read(s, base, seoul)
         for ((s, t, time) in listOf(Triple("내일 7시", at(2026, 12, 25, 19), true), Triple("토요일 오전 11시 반", at(2026, 12, 26, 11, 30), true), Triple("다음 주 화요일", at(2026, 12, 29), false),
             Triple("이번 주 일요일", at(2026, 12, 27), false), Triple("1월 3일", at(2027, 1, 3), false), Triple("모레 저녁 8시 20분", at(2026, 12, 26, 20, 20), true),
-            Triple("오늘 24시", at(2026, 12, 25), true), Triple("2027-02-14에 보자", at(2027, 2, 14), false))) assertEquals(When(t, time), read(s), s)
-        for (s in listOf("3시간 걸렸어", "13월 40일", "안녕")) assertNull(read(s), s)
+            Triple("오늘 24시", at(2026, 12, 25), true), Triple("2027-02-14에 보자", at(2027, 2, 14), false),
+            Triple("낼 새벽 5시", at(2026, 12, 25, 5), true), Triple("토욜 저녁 6:30", at(2026, 12, 26, 18, 30), true), Triple("글피 네 시 반", at(2026, 12, 27, 16, 30), true), Triple("오늘 밤 12시", at(2026, 12, 25), true),
+            Triple("28일에", at(2026, 12, 28), false), Triple("3일에", at(2027, 1, 3), false), Triple("다음 달 31일", at(2027, 1, 31), false), Triple("12/30 송년회", at(2026, 12, 30), false), Triple("1.15 결혼식", at(2027, 1, 15), false),
+            Triple("다다음 주 토요일", at(2027, 1, 9), false), Triple("이번 주말", at(2026, 12, 26), false), Triple("크리스마스에", at(2026, 12, 25), false), Triple("설날에", at(2027, 2, 7), false), Triple("오늘 말고 내일 5시 말고 6시", at(2026, 12, 25, 18), true))) assertEquals(When(t, time), read(s), s)
+        for (s in listOf("3시간 걸렸어", "13월 40일", "안녕", "3일 동안", "3일에 한 번", "잠시만", "보낼 거야")) assertNull(read(s), s)
     }
 
     @Test fun detects() {
         fun kind(s: String) = Remember.detect(s, base, seoul)
-        for ((s, k) in listOf("나 복숭아 알레르기 있어" to Remember.Kind.TASTE, "여기 가보고 싶다" to Remember.Kind.WISH, "토요일 7시에 성수역에서 봐" to Remember.Kind.PLAN, "나 고양이 좋아해" to Remember.Kind.TASTE, "나 짜장면 먹고싶어" to Remember.Kind.WISH, "그 영화 보고 싶다" to Remember.Kind.WISH)) assertEquals(k, kind(s), s)
+        for ((s, k) in listOf("나 복숭아 알레르기 있어" to Remember.Kind.TASTE, "여기 가보고 싶다" to Remember.Kind.WISH, "토요일 7시에 성수역에서 봐" to Remember.Kind.PLAN, "나 고양이 좋아해" to Remember.Kind.TASTE, "나 짜장면 먹고싶어" to Remember.Kind.WISH, "그 영화 보고 싶다" to Remember.Kind.WISH,
+            "오늘 말고 내일 저녁에 치킨 먹자" to Remember.Kind.PLAN, "가을이 제일 좋아" to Remember.Kind.TASTE, "언젠가 아이슬란드 가자" to Remember.Kind.WISH)) assertEquals(k, kind(s), s)
         for (s in listOf("ㅋㅋㅋ 알겠어", "싫어", "싫어요", "좋아해", "집에 가고 싶다", "보고 싶다", "나도. 벌써 보고 싶다", "너무 보고싶어", "가고 싶다", "오늘 뭐 해", "")) assertNull(kind(s), s)
-        assertEquals("성수", Remember.item("토요일 7시에 성수역에서 봐", base, seoul).place)
+        // 날마다 주고받는 말에는 기억하기를 권하지 않는다
+        assertEquals(emptyList(), java.io.File("../../eval/chat.txt").readLines().filter { it.isNotBlank() && kind(it) != null })
+        assertEquals("회사 앞", Remember.item("오늘 7시에 회사 앞에서 봐", base, seoul).place); assertEquals("성수", Remember.item("토요일 7시에 성수역에서 봐", base, seoul).place)
     }
 
     @Test fun shortensToOneLine() {
@@ -56,9 +63,10 @@ class RulesTest {
             Case("나 복숭아 알레르기 있잖아", "못 먹는 거", "복숭아 (알레르기)"), Case("나 고수 진짜 못 먹어", "못 먹는 거", "고수"), Case("떡볶이 좋아해", "좋아하는 거", "떡볶이"),
             Case("나 노을 진짜 좋아해", "좋아하는 거", "노을"), Case("난 비 오는 날 걷는 거 좋아해", "좋아하는 거", "비 오는 날 걷는 거"), Case("산미 있는 커피는 싫어", "싫어하는 거", "산미 있는 커피"),
             Case("다음엔 성수에 새로 생긴 카페 가보고 싶다", "가고 싶은 곳", "성수에 새로 생긴 카페"), Case("강릉에 가고 싶다", "가고 싶은 곳", "강릉"), Case("붕어빵 먹고 싶다", "먹고 싶은 거", "붕어빵"),
+            Case("난 단 거 별로 안 좋아해", "싫어하는 거", "단 거"), Case("내 최애는 마라샹궈야", "좋아하는 거", "마라샹궈"), Case("가을이 제일 좋아", "좋아하는 거", "가을"), Case("고양이 너무 좋아", "좋아하는 거", "고양이"),
             Case("너 고양이 좋아하잖아", "좋아하는 거", "고양이", true), Case("여기 가보고 싶다", "가고 싶은 곳", "여기 가보고 싶다"), Case("점심에 복숭아 나왔는데 못 먹었어", "기억할 것", "점심에 복숭아 나왔는데 못 먹었어"),
         )) assertEquals(Remember.Note(c.list, c.title, c.you), Remember.note(c.said), c.said)
-        for ((a, b) in listOf("내일 5시에 한강 야경 보러 갈까?" to "한강 야경", "내일 저녁 7시에 우동 먹으러 가자" to "우동", "토요일 7시에 성수역에서 볼까?" to "성수역", "내일 7시에 보자" to "만난 날", "12월 25일 영화" to "영화")) assertEquals(b, Remember.brief(a))
+        for ((a, b) in listOf("내일 5시에 한강 야경 보러 갈까?" to "한강 야경", "내일 저녁 7시에 우동 먹으러 가자" to "우동", "토요일 7시에 성수역에서 볼까?" to "성수역", "내일 7시에 보자" to "만난 날", "12월 25일 영화" to "영화", "토요일 2시 영화 예매해 놨어" to "영화 예매", "다음 주 월요일부터 출장이야" to "출장")) assertEquals(b, Remember.brief(a))
         assertEquals("지우와", Remember.josa("지우", "과", "와")); assertEquals("민준과", Remember.josa("민준", "과", "와")); assertEquals("Kim가", Remember.josa("Kim", "이", "가"))
         // 여러 줄로 쓴 말도 한 줄로 적는다
         assertEquals("고수", Remember.note("나 고수 진짜 못 먹어\n다음에 꼭 빼 줘").title); assertNull(Remember.detect("오늘 뭐 해?\n저녁에?", base, seoul)); assertEquals(Remember.Kind.PLAN, Remember.detect("오늘 어때?\n7시에 성수역", base, seoul))

@@ -1,1 +1,7 @@
-{}
+{
+  "phone.jsonl/all/rate": 0.9,
+  "suggest/precision": 0.94,
+  "suggest/recall": 0.92,
+  "mask/rate": 0.95,
+  "plain/rate": 0.97
+}

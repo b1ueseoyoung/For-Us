@@ -8,48 +8,90 @@ public struct When: Codable, Equatable, Sendable {
 
 /// 말에서 날짜를 읽고, 사귄 날을 센다.
 public enum Dates {
-    private static let iso = Rx(#"(\d{4})[-.](\d{1,2})[-.](\d{1,2})"#)
+    static let part = "(?:오전|오후|새벽|아침|점심|저녁|밤)"
+    static let not = Rx(#"\S{1,12}\s?말고\s*"#) // "5시 말고 6시"의 앞쪽은 없는 셈 친다
+    private static let full = Rx(#"(\d{4})[-.](\d{1,2})[-.](\d{1,2})"#)
     private static let monthDay = Rx(#"(\d{1,2})월\s?(\d{1,2})일"#)
-    private static let weekday = Rx(#"(이번\s?주|다음\s?주)?\s?([일월화수목금토])요일"#)
-    private static let time = Rx(#"(오전|오후|아침|점심|저녁|밤)?\s?(\d{1,2})시(?!간)\s?(?:(\d{1,2})분|(반))?"#)
+    private static let slash = Rx(#"(?<![\d/.])(\d{1,2})/(\d{1,2})(?=\s|$|에|날|\()"#)
+    private static let dot = Rx(#"^(\d{1,2})\.(\d{1,2})(?=\s|에|\()"#)
+    private static let inMonth = Rx(#"(?:(이번|다음|담)\s?달\s?)(\d{1,2})일|(?<![\d월~-])(\d{1,2})일(?=에(?!\s?(?:한|\d))|날|부터|까지|\s?(?:오전|오후|새벽|아침|점심|저녁|밤))"#)
+    private static let weekday = Rx(#"(이번\s?주|다다음\s?주|다음\s?주|담\s?주)?\s?([일월화수목금토])(?:요일|욜)"#)
+    private static let weekend = Rx(#"(이번|다다음|다음|담)\s?(?:주\s)?주말|주말에"#)
+    private static let tomorrow = Rx(#"내일|(?<![가-힣])낼(?=\s|\d|$|은|도)"#)
+    private static let feasts: [(Rx, Int, Int)] = [
+        (Rx(#"크리스마스\s?이브"#), 12, 24),
+        (Rx(#"크리스마스|성탄절"#), 12, 25),
+        (Rx(#"발렌타인|밸런타인"#), 2, 14),
+        (Rx(#"화이트\s?데이"#), 3, 14),
+        (Rx(#"빼빼로\s?데이"#), 11, 11),
+        (Rx(#"할로윈|핼러윈"#), 10, 31),
+        (Rx(#"어린이날"#), 5, 5),
+        (Rx(#"새해\s?첫날|신정"#), 1, 1),
+    ]
+    // 음력 명절은 해마다 날이 달라 적어 둔다
+    private static let lunar: [(Rx, String)] = [
+        (Rx(#"설날|구정|설\s?연휴"#), "2026-02-17 2027-02-07 2028-01-27 2029-02-13 2030-02-03 2031-01-23 2032-02-11 2033-01-31 2034-02-19 2035-02-08"),
+        (Rx("추석|한가위"), "2026-09-25 2027-09-15 2028-10-03 2029-09-22 2030-09-12 2031-10-01 2032-09-19 2033-09-08 2034-09-27 2035-09-16"),
+    ]
+    private static let time = Rx(#"(?:(오전|오후|새벽|아침|점심|저녁|밤)\s?)?(?:(\d{1,2})시(?!간)|(?<![가-힣])(한|두|세|네|다섯|여섯|일곱|여덟|아홉|열한|열두|열)\s?시(?![간도])|(\d{1,2}):(\d{2})(?!\d))\s?(?:(\d{1,2})분|(반)(?=에|쯤|까|부|이|인|\s|$|[.,!?~]))?"#)
+    private static let hours = ["한", "두", "세", "네", "다섯", "여섯", "일곱", "여덟", "아홉", "열", "열한", "열두"]
 
     public static func read(_ text: String, from base: Date, calendar cal: Calendar = .current) -> When? {
-        let today = cal.startOfDay(for: base)
+        let day = Self.day(text, from: base, calendar: cal)
+        guard let (hour, minute) = clock(text) else { return day.map { When(at: $0, hasTime: false) } }
+        let d = cal.date(byAdding: .day, value: hour / 24, to: day ?? cal.startOfDay(for: base))!
+        return When(at: cal.date(bySettingHour: hour % 24, minute: minute, second: 0, of: d) ?? d, hasTime: true)
+    }
+
+    /// 말에 적힌 날. 해가 없으면 앞으로 올 가장 가까운 날이다
+    static func day(_ raw: String, from base: Date, calendar cal: Calendar = .current) -> Date? {
+        let text = not.replace(raw.precomposedStringWithCanonicalMapping, ""), today = cal.startOfDay(for: base), year = cal.component(.year, from: base)
         func plus(_ n: Int, _ d: Date? = nil) -> Date { cal.date(byAdding: .day, value: n, to: d ?? today)! }
         func make(_ y: Int, _ m: Int, _ d: Int) -> Date? {
             guard (1...12).contains(m), (1...31).contains(d) else { return nil }
             return cal.date(from: DateComponents(year: y, month: m, day: d))
         }
-        var day: Date?
-        if let h = iso.first(text), let d = make(h.int(1)!, h.int(2)!, h.int(3)!) {
-            day = d
-        } else if let h = monthDay.first(text), let d = make(cal.component(.year, from: base), h.int(1)!, h.int(2)!) {
-            day = d < today ? make(cal.component(.year, from: base) + 1, h.int(1)!, h.int(2)!) : d
-        } else if text.contains("모레") { day = plus(2)
-        } else if text.contains("내일") { day = plus(1)
-        } else if text.contains("오늘") { day = today
-        } else if let h = weekday.first(text) {
-            let target = Array("일월화수목금토").firstIndex(of: Character(h[2]!))!
-            let now = cal.component(.weekday, from: today) - 1
-            if let week = h[1] { // 한 주는 월요일에 시작한다
-                day = plus(-((now + 6) % 7) + (target + 6) % 7 + (week.hasPrefix("다음") ? 7 : 0))
-            } else {
-                day = plus((target - now + 7) % 7)
+        func next(_ m: Int, _ d: Int) -> Date? { make(year, m, d).flatMap { $0 < today ? make(year + 1, m, d) : $0 } }
+        if let h = full.first(text), let d = make(h.int(1)!, h.int(2)!, h.int(3)!) { return d }
+        for rx in [monthDay, slash, dot] { if let h = rx.first(text), let d = next(h.int(1)!, h.int(2)!) { return d } }
+        if let h = inMonth.first(text), let d = h.int(2) ?? h.int(3), (1...31).contains(d) {
+            let first = cal.date(from: cal.dateComponents([.year, .month], from: today))!
+            for k in (h[1] != nil && h[1] != "이번" ? 1 : 0)...3 { // 그 날이 없는 달은 건너뛴다
+                let month = cal.date(byAdding: .month, value: k, to: first)!
+                guard cal.range(of: .day, in: .month, for: month)!.contains(d) else { continue }
+                let day = plus(d - 1, month); if day >= today || h[1] != nil { return day }
             }
         }
-        if var (hour, minute) = clock(text) {
-            var d = day ?? today
-            if hour == 24 { d = plus(1, d); hour = 0 }
-            return When(at: cal.date(bySettingHour: hour, minute: minute, second: 0, of: d) ?? d, hasTime: true)
+        if text.contains("글피") { return plus(3) }
+        if text.contains("모레") { return plus(2) }
+        if tomorrow.test(text) { return plus(1) }
+        if text.contains("오늘") { return today }
+        let now = cal.component(.weekday, from: today) - 1, monday = plus(-((now + 6) % 7)) // 한 주는 월요일에 시작한다
+        func week(_ w: String) -> Int { w.hasPrefix("다다음") ? 14 : w.hasPrefix("다") || w.hasPrefix("담") ? 7 : 0 }
+        if let h = weekday.first(text) {
+            let target = Array("일월화수목금토").firstIndex(of: Character(h[2]!))!
+            return h[1].map { plus((target + 6) % 7 + week($0), monday) } ?? plus((target - now + 7) % 7)
         }
-        return day.map { When(at: $0, hasTime: false) }
+        if let h = weekend.first(text) { return max(plus(5 + (h[1].map(week) ?? 0), monday), today) }
+        if let f = feasts.first(where: { $0.0.test(text) }) { return next(f.1, f.2) }
+        return lunar.first { $0.0.test(text) }?.1.split(separator: " ").compactMap { s -> Date? in
+            let p = s.split(separator: "-").compactMap { Int($0) }; return make(p[0], p[1], p[2])
+        }.first { $0 >= today }
     }
 
-    /// 말에 적힌 시각. 오전, 오후가 없으면 1~7시는 오후로 본다
-    static func clock(_ text: String) -> (hour: Int, minute: Int)? {
-        guard let t = time.first(text), let hour = t.int(2), hour <= 24 else { return nil }
-        let pm = t[1].map { "오후점심저녁밤".contains($0) } ?? (1...7).contains(hour)
-        return (hour < 12 && pm ? hour + 12 : hour, t[4] != nil ? 30 : min(t.int(3) ?? 0, 59))
+    /// 말에 적힌 시각. 오전, 오후가 없으면 1~7시는 오후로 본다. 밤 12시부터는 다음 날이라 24가 넘는다
+    static func clock(_ raw: String) -> (hour: Int, minute: Int)? {
+        guard let t = time.first(not.replace(raw.precomposedStringWithCanonicalMapping, "")) else { return nil }
+        let h = t.int(2) ?? t[3].flatMap { hours.firstIndex(of: $0) }.map { $0 + 1 } ?? t.int(4)!
+        guard h <= 24 else { return nil }
+        let hour = switch t[1] {
+        case "새벽", "오전": h % 12 + (h > 12 ? 12 : 0)
+        case "밤": h == 12 ? 24 : h < 5 ? h + 24 : h < 12 ? h + 12 : h
+        case "아침": h
+        case nil: (1...7).contains(h) ? h + 12 : h
+        default: h < 12 ? h + 12 : h
+        }
+        return (hour, t[7] != nil ? 30 : min(t.int(6) ?? t.int(5) ?? 0, 59))
     }
 
     /// 사귄 날이 1일
