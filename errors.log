@@ -1,0 +1,400 @@
+12-30 12:07:22.261  1671  1944 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 12:07:23.548   667  3148 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-30 12:07:23.600  1671  1947 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 12:07:23.723  1671  2003 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:07:23.826  1671  1946 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 12:07:26.610  1671  1944 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 12:07:26.644  1671  2163 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:07:26.747  1671  1959 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 12:07:31.544  1671  1971 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:07:31.544  1671  2003 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:07:31.546  1671  2003 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:07:31.956  1671  1959 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 12:07:32.214  1671  1854 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 12:07:32.215  1671  1946 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 12:07:32.287  1671  5296 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:07:32.314  1671  5296 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:07:32.320  1671  2170 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:07:32.355  1671  1959 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 12:07:33.510  1763  2906 E DatabaseUtils: Writing exception to parcel
+12-30 12:07:33.510  1763  2906 E DatabaseUtils: java.lang.IllegalStateException: Unexpected Latest Media Collection Info: ID/Gen=null/0
+12-30 12:07:33.510  1763  2906 E DatabaseUtils: 	at com.android.providers.media.photopicker.PickerSyncController.getSyncRequestParamsLocked(PickerSyncController.java:1554)
+12-30 12:07:33.510  1763  2906 E DatabaseUtils: 	at com.android.providers.media.photopicker.PickerSyncController.getSyncRequestParams(PickerSyncController.java:1514)
+12-30 12:07:33.510  1763  2906 E DatabaseUtils: 	at com.android.providers.media.photopicker.PickerSyncController.maybeEnableCloudMediaQueries(PickerSyncController.java:355)
+12-30 12:07:33.510  1763  2906 E DatabaseUtils: 	at com.android.providers.media.photopicker.v2.PickerDataLayerV2.ensureProviders(PickerDataLayerV2.java:198)
+12-30 12:07:33.510  1763  2906 E DatabaseUtils: 	at com.android.providers.media.MediaProvider.callInternal(MediaProvider.java:7280)
+12-30 12:07:33.510  1763  2906 E DatabaseUtils: 	at com.android.providers.media.MediaProvider.call(MediaProvider.java:7174)
+12-30 12:07:33.510  1763  2906 E DatabaseUtils: 	at android.content.ContentProvider.call(ContentProvider.java:2709)
+12-30 12:07:33.510  1763  2906 E DatabaseUtils: 	at android.content.ContentProvider$Transport.call(ContentProvider.java:638)
+12-30 12:07:33.510  1763  2906 E DatabaseUtils: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:307)
+12-30 12:07:33.510  1763  2906 E DatabaseUtils: 	at android.os.Binder.execTransactInternal(Binder.java:1421)
+12-30 12:07:33.510  1763  2906 E DatabaseUtils: 	at android.os.Binder.execTransact(Binder.java:1365)
+12-30 12:07:33.510  2973  5471 E MediaProviderClient: Ensure providers failed
+12-30 12:07:33.510  2973  5471 E MediaProviderClient: java.lang.IllegalStateException: Unexpected Latest Media Collection Info: ID/Gen=null/0
+12-30 12:07:33.510  2973  5471 E MediaProviderClient: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3348)
+12-30 12:07:33.510  2973  5471 E MediaProviderClient: 	at android.os.Parcel.createException(Parcel.java:3324)
+12-30 12:07:33.510  2973  5471 E MediaProviderClient: 	at android.os.Parcel.readException(Parcel.java:3307)
+12-30 12:07:33.510  2973  5471 E MediaProviderClient: 	at android.database.DatabaseUtils.readExceptionFromParcel(DatabaseUtils.java:201)
+12-30 12:07:33.510  2973  5471 E MediaProviderClient: 	at android.database.DatabaseUtils.readExceptionFromParcel(DatabaseUtils.java:153)
+12-30 12:07:33.510  2973  5471 E MediaProviderClient: 	at android.content.ContentProviderProxy.call(ContentProviderNative.java:764)
+12-30 12:07:33.510  2973  5471 E MediaProviderClient: 	at android.content.ContentResolver.call(ContentResolver.java:2468)
+12-30 12:07:33.510  2973  5471 E MediaProviderClient: 	at com.android.photopicker.data.DataServiceImpl.ensureProviders(go/retraceme 9d916760896ec3e3078b706e31d8680032bdf2f9fa907182cccdcf251fa860cf:81)
+12-30 12:07:33.510  2973  5471 E MediaProviderClient: 	at com.android.photopicker.MainActivity$onResume$1$1.invokeSuspend(go/retraceme 9d916760896ec3e3078b706e31d8680032bdf2f9fa907182cccdcf251fa860cf:49)
+12-30 12:07:33.510  2973  5471 E MediaProviderClient: 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(go/retraceme 9d916760896ec3e3078b706e31d8680032bdf2f9fa907182cccdcf251fa860cf:8)
+12-30 12:07:33.510  2973  5471 E MediaProviderClient: 	at kotlinx.coroutines.DispatchedTask.run(go/retraceme 9d916760896ec3e3078b706e31d8680032bdf2f9fa907182cccdcf251fa860cf:115)
+12-30 12:07:33.510  2973  5471 E MediaProviderClient: 	at kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(go/retraceme 9d916760896ec3e3078b706e31d8680032bdf2f9fa907182cccdcf251fa860cf:4)
+12-30 12:07:33.510  2973  5471 E MediaProviderClient: 	at kotlinx.coroutines.scheduling.TaskImpl.run(go/retraceme 9d916760896ec3e3078b706e31d8680032bdf2f9fa907182cccdcf251fa860cf:3)
+12-30 12:07:33.510  2973  5471 E MediaProviderClient: 	at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(go/retraceme 9d916760896ec3e3078b706e31d8680032bdf2f9fa907182cccdcf251fa860cf:1)
+12-30 12:07:33.510  2973  5471 E MediaProviderClient: 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(go/retraceme 9d916760896ec3e3078b706e31d8680032bdf2f9fa907182cccdcf251fa860cf:88)
+12-30 12:07:33.579  1763  5483 E PickerSyncController: Failed to sync all media. Reset media and retry: true
+12-30 12:07:33.579  1763  5483 E PickerSyncController: java.lang.IllegalStateException: Unexpected Latest Media Collection Info: ID/Gen=null/0
+12-30 12:07:33.579  1763  5483 E PickerSyncController: 	at com.android.providers.media.photopicker.PickerSyncController.getSyncRequestParamsLocked(PickerSyncController.java:1554)
+12-30 12:07:33.579  1763  5483 E PickerSyncController: 	at com.android.providers.media.photopicker.PickerSyncController.getSyncRequestParams(PickerSyncController.java:1514)
+12-30 12:07:33.579  1763  5483 E PickerSyncController: 	at com.android.providers.media.photopicker.PickerSyncController.syncAllMediaFromProvider(PickerSyncController.java:928)
+12-30 12:07:33.579  1763  5483 E PickerSyncController: 	at com.android.providers.media.photopicker.PickerSyncController.syncAllMediaFromCloudProvider(PickerSyncController.java:419)
+12-30 12:07:33.579  1763  5483 E PickerSyncController: 	at com.android.providers.media.photopicker.sync.ImmediateSyncWorker.doWork(ImmediateSyncWorker.java:90)
+12-30 12:07:33.579  1763  5483 E PickerSyncController: 	at androidx.work.Worker$startWork$1.invoke(Worker.kt:64)
+12-30 12:07:33.579  1763  5483 E PickerSyncController: 	at androidx.work.Worker$startWork$1.invoke(Worker.kt:64)
+12-30 12:07:33.579  1763  5483 E PickerSyncController: 	at androidx.work.WorkerKt.future$lambda$2$lambda$1(Worker.kt:100)
+12-30 12:07:33.579  1763  5483 E PickerSyncController: 	at androidx.work.WorkerKt.$r8$lambda$06LNzu7McnKR6G06fSbfQ2BCegc(Worker.kt:0)
+12-30 12:07:33.579  1763  5483 E PickerSyncController: 	at androidx.work.WorkerKt$$ExternalSyntheticLambda2.run(R8$$SyntheticClass:0)
+12-30 12:07:33.579  1763  5483 E PickerSyncController: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1156)
+12-30 12:07:33.579  1763  5483 E PickerSyncController: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:651)
+12-30 12:07:33.579  1763  5483 E PickerSyncController: 	at java.lang.Thread.run(Thread.java:1119)
+12-30 12:07:33.581  1763  5483 E PickerSyncController: Failed to sync all media. Reset media and retry: false
+12-30 12:07:33.581  1763  5483 E PickerSyncController: java.lang.IllegalStateException: Unexpected Latest Media Collection Info: ID/Gen=null/0
+12-30 12:07:33.581  1763  5483 E PickerSyncController: 	at com.android.providers.media.photopicker.PickerSyncController.getSyncRequestParamsLocked(PickerSyncController.java:1554)
+12-30 12:07:33.581  1763  5483 E PickerSyncController: 	at com.android.providers.media.photopicker.PickerSyncController.getSyncRequestParams(PickerSyncController.java:1514)
+12-30 12:07:33.581  1763  5483 E PickerSyncController: 	at com.android.providers.media.photopicker.PickerSyncController.syncAllMediaFromProvider(PickerSyncController.java:928)
+12-30 12:07:33.581  1763  5483 E PickerSyncController: 	at com.android.providers.media.photopicker.PickerSyncController.syncAllMediaFromProvider(PickerSyncController.java:1015)
+12-30 12:07:33.581  1763  5483 E PickerSyncController: 	at com.android.providers.media.photopicker.PickerSyncController.syncAllMediaFromCloudProvider(PickerSyncController.java:419)
+12-30 12:07:33.581  1763  5483 E PickerSyncController: 	at com.android.providers.media.photopicker.sync.ImmediateSyncWorker.doWork(ImmediateSyncWorker.java:90)
+12-30 12:07:33.581  1763  5483 E PickerSyncController: 	at androidx.work.Worker$startWork$1.invoke(Worker.kt:64)
+12-30 12:07:33.581  1763  5483 E PickerSyncController: 	at androidx.work.Worker$startWork$1.invoke(Worker.kt:64)
+12-30 12:07:33.581  1763  5483 E PickerSyncController: 	at androidx.work.WorkerKt.future$lambda$2$lambda$1(Worker.kt:100)
+12-30 12:07:33.581  1763  5483 E PickerSyncController: 	at androidx.work.WorkerKt.$r8$lambda$06LNzu7McnKR6G06fSbfQ2BCegc(Worker.kt:0)
+12-30 12:07:33.581  1763  5483 E PickerSyncController: 	at androidx.work.WorkerKt$$ExternalSyntheticLambda2.run(R8$$SyntheticClass:0)
+12-30 12:07:33.581  1763  5483 E PickerSyncController: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1156)
+12-30 12:07:33.581  1763  5483 E PickerSyncController: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:651)
+12-30 12:07:33.581  1763  5483 E PickerSyncController: 	at java.lang.Thread.run(Thread.java:1119)
+12-30 12:07:33.582  1763  5483 E PickerSyncController: Failed to fully complete sync with cloud provider - com.google.android.apps.photos.cloudpicker. The cloud provider may have changed during the sync, or only a partial sync was completed.
+12-30 12:07:33.616  1763  5486 E PickerSyncController: Failed to sync all media. Reset media and retry: true
+12-30 12:07:33.616  1763  5486 E PickerSyncController: java.lang.IllegalStateException: Unexpected Latest Media Collection Info: ID/Gen=null/0
+12-30 12:07:33.616  1763  5486 E PickerSyncController: 	at com.android.providers.media.photopicker.PickerSyncController.getSyncRequestParamsLocked(PickerSyncController.java:1554)
+12-30 12:07:33.616  1763  5486 E PickerSyncController: 	at com.android.providers.media.photopicker.PickerSyncController.getSyncRequestParams(PickerSyncController.java:1514)
+12-30 12:07:33.616  1763  5486 E PickerSyncController: 	at com.android.providers.media.photopicker.PickerSyncController.syncAllMediaFromProvider(PickerSyncController.java:928)
+12-30 12:07:33.616  1763  5486 E PickerSyncController: 	at com.android.providers.media.photopicker.PickerSyncController.syncAllMediaFromCloudProvider(PickerSyncController.java:419)
+12-30 12:07:33.616  1763  5486 E PickerSyncController: 	at com.android.providers.media.photopicker.sync.ImmediateSyncWorker.doWork(ImmediateSyncWorker.java:90)
+12-30 12:07:33.616  1763  5486 E PickerSyncController: 	at androidx.work.Worker$startWork$1.invoke(Worker.kt:64)
+12-30 12:07:33.616  1763  5486 E PickerSyncController: 	at androidx.work.Worker$startWork$1.invoke(Worker.kt:64)
+12-30 12:07:33.616  1763  5486 E PickerSyncController: 	at androidx.work.WorkerKt.future$lambda$2$lambda$1(Worker.kt:100)
+12-30 12:07:33.616  1763  5486 E PickerSyncController: 	at androidx.work.WorkerKt.$r8$lambda$06LNzu7McnKR6G06fSbfQ2BCegc(Worker.kt:0)
+12-30 12:07:33.616  1763  5486 E PickerSyncController: 	at androidx.work.WorkerKt$$ExternalSyntheticLambda2.run(R8$$SyntheticClass:0)
+12-30 12:07:33.616  1763  5486 E PickerSyncController: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1156)
+12-30 12:07:33.616  1763  5486 E PickerSyncController: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:651)
+12-30 12:07:33.616  1763  5486 E PickerSyncController: 	at java.lang.Thread.run(Thread.java:1119)
+12-30 12:07:33.619  1763  5486 E PickerSyncController: Failed to sync all media. Reset media and retry: false
+12-30 12:07:33.619  1763  5486 E PickerSyncController: java.lang.IllegalStateException: Unexpected Latest Media Collection Info: ID/Gen=null/0
+12-30 12:07:33.619  1763  5486 E PickerSyncController: 	at com.android.providers.media.photopicker.PickerSyncController.getSyncRequestParamsLocked(PickerSyncController.java:1554)
+12-30 12:07:33.619  1763  5486 E PickerSyncController: 	at com.android.providers.media.photopicker.PickerSyncController.getSyncRequestParams(PickerSyncController.java:1514)
+12-30 12:07:33.619  1763  5486 E PickerSyncController: 	at com.android.providers.media.photopicker.PickerSyncController.syncAllMediaFromProvider(PickerSyncController.java:928)
+12-30 12:07:33.619  1763  5486 E PickerSyncController: 	at com.android.providers.media.photopicker.PickerSyncController.syncAllMediaFromProvider(PickerSyncController.java:1015)
+12-30 12:07:33.619  1763  5486 E PickerSyncController: 	at com.android.providers.media.photopicker.PickerSyncController.syncAllMediaFromCloudProvider(PickerSyncController.java:419)
+12-30 12:07:33.619  1763  5486 E PickerSyncController: 	at com.android.providers.media.photopicker.sync.ImmediateSyncWorker.doWork(ImmediateSyncWorker.java:90)
+12-30 12:07:33.619  1763  5486 E PickerSyncController: 	at androidx.work.Worker$startWork$1.invoke(Worker.kt:64)
+12-30 12:07:33.619  1763  5486 E PickerSyncController: 	at androidx.work.Worker$startWork$1.invoke(Worker.kt:64)
+12-30 12:07:33.619  1763  5486 E PickerSyncController: 	at androidx.work.WorkerKt.future$lambda$2$lambda$1(Worker.kt:100)
+12-30 12:07:33.619  1763  5486 E PickerSyncController: 	at androidx.work.WorkerKt.$r8$lambda$06LNzu7McnKR6G06fSbfQ2BCegc(Worker.kt:0)
+12-30 12:07:33.619  1763  5486 E PickerSyncController: 	at androidx.work.WorkerKt$$ExternalSyntheticLambda2.run(R8$$SyntheticClass:0)
+12-30 12:07:33.619  1763  5486 E PickerSyncController: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1156)
+12-30 12:07:33.619  1763  5486 E PickerSyncController: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:651)
+12-30 12:07:33.619  1763  5486 E PickerSyncController: 	at java.lang.Thread.run(Thread.java:1119)
+12-30 12:07:33.621  1763  5486 E PickerSyncController: Failed to fully complete sync with cloud provider - com.google.android.apps.photos.cloudpicker. The cloud provider may have changed during the sync, or only a partial sync was completed.
+12-30 12:07:34.617  1671  2163 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:07:34.641  1671  5296 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:07:34.641  1671  1971 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:07:34.702  1671  1946 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 12:07:35.162   667  3148 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-30 12:07:36.068   667  1066 E ContentProviderHelper: Unable to check Uri permission because caller is holding WM lock; assuming permission denied
+12-30 12:07:36.068   667  1066 E ContentProviderHelper: java.lang.IllegalStateException: Unable to check Uri permission because caller is holding WM lock; assuming permission denied
+12-30 12:07:36.068   667  1066 E ContentProviderHelper: 	at com.android.server.am.ContentProviderHelper.checkContentProviderUriPermission(ContentProviderHelper.java:1195)
+12-30 12:07:36.068   667  1066 E ContentProviderHelper: 	at com.android.server.am.ActivityManagerService$LocalService.checkContentProviderUriPermission(ActivityManagerService.java:16507)
+12-30 12:07:36.068   667  1066 E ContentProviderHelper: 	at com.android.server.uri.UriGrantsManagerService.checkHoldingPermissionsInternalUnlocked(UriGrantsManagerService.java:1214)
+12-30 12:07:36.068   667  1066 E ContentProviderHelper: 	at com.android.server.uri.UriGrantsManagerService.checkHoldingPermissionsUnlocked(UriGrantsManagerService.java:1124)
+12-30 12:07:36.068   667  1066 E ContentProviderHelper: 	at com.android.server.uri.UriGrantsManagerService.checkContentUriPermissionFullUnlocked(UriGrantsManagerService.java:1511)
+12-30 12:07:36.068   667  1066 E ContentProviderHelper: 	at com.android.server.uri.UriGrantsManagerService.-$$Nest$mcheckContentUriPermissionFullUnlocked(UriGrantsManagerService.java:0)
+12-30 12:07:36.068   667  1066 E ContentProviderHelper: 	at com.android.server.uri.UriGrantsManagerService$LocalService.checkUriPermission(UriGrantsManagerService.java:1721)
+12-30 12:07:36.068   667  1066 E ContentProviderHelper: 	at com.android.server.wm.ActivityCallerState.addContentUriIfUidHasPermission(ActivityCallerState.java:168)
+12-30 12:07:36.068   667  1066 E ContentProviderHelper: 	at com.android.server.wm.ActivityCallerState.computeCallerInfo(ActivityCallerState.java:114)
+12-30 12:07:36.068   667  1066 E ContentProviderHelper: 	at com.android.server.wm.ActivityRecord.computeCallerInfo(ActivityRecord.java:1819)
+12-30 12:07:36.068   667  1066 E ContentProviderHelper: 	at com.android.server.wm.ActivityRecord.finishActivityResults(ActivityRecord.java:3469)
+12-30 12:07:36.068   667  1066 E ContentProviderHelper: 	at com.android.server.wm.ActivityRecord.finishIfPossible(ActivityRecord.java:3607)
+12-30 12:07:36.068   667  1066 E ContentProviderHelper: 	at com.android.server.wm.ActivityClientController.finishActivity(ActivityClientController.java:530)
+12-30 12:07:36.068   667  1066 E ContentProviderHelper: 	at android.app.IActivityClientController$Stub.onTransact(IActivityClientController.java:802)
+12-30 12:07:36.068   667  1066 E ContentProviderHelper: 	at com.android.server.wm.ActivityClientController.onTransact(ActivityClientController.java:170)
+12-30 12:07:36.068   667  1066 E ContentProviderHelper: 	at android.os.Binder.execTransactInternal(Binder.java:1421)
+12-30 12:07:36.068   667  1066 E ContentProviderHelper: 	at android.os.Binder.execTransact(Binder.java:1365)
+12-30 12:07:36.069   667  1066 E ContentProviderHelper: Unable to check Uri permission because caller is holding WM lock; assuming permission denied
+12-30 12:07:36.069   667  1066 E ContentProviderHelper: java.lang.IllegalStateException: Unable to check Uri permission because caller is holding WM lock; assuming permission denied
+12-30 12:07:36.069   667  1066 E ContentProviderHelper: 	at com.android.server.am.ContentProviderHelper.checkContentProviderUriPermission(ContentProviderHelper.java:1195)
+12-30 12:07:36.069   667  1066 E ContentProviderHelper: 	at com.android.server.am.ActivityManagerService$LocalService.checkContentProviderUriPermission(ActivityManagerService.java:16507)
+12-30 12:07:36.069   667  1066 E ContentProviderHelper: 	at com.android.server.uri.UriGrantsManagerService.checkHoldingPermissionsInternalUnlocked(UriGrantsManagerService.java:1214)
+12-30 12:07:36.069   667  1066 E ContentProviderHelper: 	at com.android.server.uri.UriGrantsManagerService.checkHoldingPermissionsUnlocked(UriGrantsManagerService.java:1124)
+12-30 12:07:36.069   667  1066 E ContentProviderHelper: 	at com.android.server.uri.UriGrantsManagerService.checkContentUriPermissionFullUnlocked(UriGrantsManagerService.java:1511)
+12-30 12:07:36.069   667  1066 E ContentProviderHelper: 	at com.android.server.uri.UriGrantsManagerService.-$$Nest$mcheckContentUriPermissionFullUnlocked(UriGrantsManagerService.java:0)
+12-30 12:07:36.069   667  1066 E ContentProviderHelper: 	at com.android.server.uri.UriGrantsManagerService$LocalService.checkUriPermission(UriGrantsManagerService.java:1721)
+12-30 12:07:36.069   667  1066 E ContentProviderHelper: 	at com.android.server.wm.ActivityCallerState.addContentUriIfUidHasPermission(ActivityCallerState.java:168)
+12-30 12:07:36.069   667  1066 E ContentProviderHelper: 	at com.android.server.wm.ActivityCallerState.computeCallerInfo(ActivityCallerState.java:117)
+12-30 12:07:36.069   667  1066 E ContentProviderHelper: 	at com.android.server.wm.ActivityRecord.computeCallerInfo(ActivityRecord.java:1819)
+12-30 12:07:36.069   667  1066 E ContentProviderHelper: 	at com.android.server.wm.ActivityRecord.finishActivityResults(ActivityRecord.java:3469)
+12-30 12:07:36.069   667  1066 E ContentProviderHelper: 	at com.android.server.wm.ActivityRecord.finishIfPossible(ActivityRecord.java:3607)
+12-30 12:07:36.069   667  1066 E ContentProviderHelper: 	at com.android.server.wm.ActivityClientController.finishActivity(ActivityClientController.java:530)
+12-30 12:07:36.069   667  1066 E ContentProviderHelper: 	at android.app.IActivityClientController$Stub.onTransact(IActivityClientController.java:802)
+12-30 12:07:36.069   667  1066 E ContentProviderHelper: 	at com.android.server.wm.ActivityClientController.onTransact(ActivityClientController.java:170)
+12-30 12:07:36.069   667  1066 E ContentProviderHelper: 	at android.os.Binder.execTransactInternal(Binder.java:1421)
+12-30 12:07:36.069   667  1066 E ContentProviderHelper: 	at android.os.Binder.execTransact(Binder.java:1365)
+12-30 12:07:36.351  1671  1854 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 12:07:36.351  1671  1959 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 12:07:36.609  1671  5296 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:07:36.619  1671  5365 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:07:36.634  1671  1970 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:07:36.694  1671  1946 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 12:07:40.751  1671  2001 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:07:40.752  1671  2001 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:07:40.753  1671  2001 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:07:40.982  1671  1946 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 12:07:41.249  1671  1854 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 12:07:41.313  1671  1944 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 12:07:41.422  1671  1971 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:07:41.435  1671  2163 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:07:41.435  1671  2005 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:07:41.469  1671  1944 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 12:07:44.357  1671  1946 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 12:07:44.481  1671  1971 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:07:44.564  1671  1947 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 12:07:44.687   667  3148 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-30 12:07:45.578  1671  1946 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 12:07:45.644  1671  1947 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 12:07:45.743  1671  1971 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:07:45.752  1671  1970 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:07:45.802  1671  1946 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 12:07:51.341  1363  1363 E FrameTracker: force finish cuj, time out: J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-30 12:08:02.542  2452  2647 E TestRunner: failed: wheel(com.b1ueseoyoung.forus.ScreenTest)
+12-30 12:08:02.542  2452  2647 E TestRunner: ----- begin exception -----
+12-30 12:08:02.542  2452  2647 E TestRunner: java.lang.AssertionError: ‘넣기’ 가 보이지 않는다
+12-30 12:08:02.542  2452  2647 E TestRunner: 	at org.junit.Assert.fail(Assert.java:89)
+12-30 12:08:02.542  2452  2647 E TestRunner: 	at kotlin.test.junit.JUnitAsserter.fail(JUnitSupport.kt:56)
+12-30 12:08:02.542  2452  2647 E TestRunner: 	at kotlin.test.AssertionsKt__AssertionsKt.fail(Assertions.kt:1356)
+12-30 12:08:02.542  2452  2647 E TestRunner: 	at kotlin.test.AssertionsKt.fail(Unknown Source:1)
+12-30 12:08:02.542  2452  2647 E TestRunner: 	at com.b1ueseoyoung.forus.ScreenTest.see(ScreenTest.kt:61)
+12-30 12:08:02.542  2452  2647 E TestRunner: 	at com.b1ueseoyoung.forus.ScreenTest.see$default(ScreenTest.kt:61)
+12-30 12:08:02.542  2452  2647 E TestRunner: 	at com.b1ueseoyoung.forus.ScreenTest.tap$lambda$0(ScreenTest.kt:66)
+12-30 12:08:02.542  2452  2647 E TestRunner: 	at com.b1ueseoyoung.forus.ScreenTest$$ExternalSyntheticLambda4.invoke(D8$$SyntheticClass:0)
+12-30 12:08:02.542  2452  2647 E TestRunner: 	at com.b1ueseoyoung.forus.ScreenTest.again(ScreenTest.kt:64)
+12-30 12:08:02.542  2452  2647 E TestRunner: 	at com.b1ueseoyoung.forus.ScreenTest.tap(ScreenTest.kt:66)
+12-30 12:08:02.542  2452  2647 E TestRunner: 	at com.b1ueseoyoung.forus.ScreenTest.wheel(ScreenTest.kt:173)
+12-30 12:08:02.542  2452  2647 E TestRunner: 	at java.lang.reflect.Method.invoke(Native Method)
+12-30 12:08:02.542  2452  2647 E TestRunner: 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+12-30 12:08:02.542  2452  2647 E TestRunner: 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+12-30 12:08:02.542  2452  2647 E TestRunner: 	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+12-30 12:08:02.542  2452  2647 E TestRunner: 	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+12-30 12:08:02.542  2452  2647 E TestRunner: 	at org.junit.rules.TestWatcher$1.evaluate(TestWatcher.java:61)
+12-30 12:08:02.542  2452  2647 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-30 12:08:02.542  2452  2647 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+12-30 12:08:02.542  2452  2647 E TestRunner: 	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+12-30 12:08:02.542  2452  2647 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+12-30 12:08:02.542  2452  2647 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+12-30 12:08:02.542  2452  2647 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-30 12:08:02.542  2452  2647 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-30 12:08:02.542  2452  2647 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-30 12:08:02.542  2452  2647 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-30 12:08:02.542  2452  2647 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-30 12:08:02.542  2452  2647 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-30 12:08:02.542  2452  2647 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-30 12:08:02.542  2452  2647 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:128)
+12-30 12:08:02.542  2452  2647 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:27)
+12-30 12:08:02.542  2452  2647 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-30 12:08:02.542  2452  2647 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-30 12:08:02.542  2452  2647 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-30 12:08:02.542  2452  2647 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-30 12:08:02.542  2452  2647 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-30 12:08:02.542  2452  2647 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-30 12:08:02.542  2452  2647 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-30 12:08:02.542  2452  2647 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+12-30 12:08:02.542  2452  2647 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+12-30 12:08:02.542  2452  2647 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+12-30 12:08:02.542  2452  2647 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+12-30 12:08:02.542  2452  2647 E TestRunner: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:467)
+12-30 12:08:02.542  2452  2647 E TestRunner: 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2597)
+12-30 12:08:02.542  2452  2647 E TestRunner: ----- end exception -----
+12-30 12:08:03.589  1671  2164 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:08:03.601  1363  1363 E ImeBackDispatcher: Ime callback not found. Ignoring unregisterReceivedCallback. callbackId: 192575078
+12-30 12:08:03.774  1671  2003 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:08:03.774  1671  2164 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:08:03.935  1671  1944 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 12:08:04.004  2452  2452 E ImeBackDispatcher: Ime callback not found. Ignoring unregisterReceivedCallback. callbackId: 192575078
+12-30 12:08:04.039  1671  1947 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 12:08:04.042  1671  1854 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 12:08:04.128  1671  2001 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:08:04.321  1671  1970 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:08:04.325  1671  1971 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:08:04.440  1671  1946 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 12:08:05.495  1671  1947 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 12:08:05.548  1671  5296 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:08:05.592  1671  1959 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 12:08:07.174   667  3148 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-30 12:08:09.984  1671  1947 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 12:08:10.061  1671  5297 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:08:10.132  1671  1959 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 12:08:12.859  1671  5297 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:08:13.112  1671  5296 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:08:13.131  1671  2001 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:08:13.232  1671  1959 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 12:08:13.537  1671  1854 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 12:08:13.578  1671  1944 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 12:08:13.675  1671  5296 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:08:13.707  1671  5297 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:08:13.707  1671  5296 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:08:13.761  1671  1959 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 12:08:14.617  1671  1944 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 12:08:14.635  1671  1959 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 12:08:14.770  1671  1971 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:08:14.807  1671  2163 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:08:15.005  1671  1946 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 12:08:16.259   667  3148 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-30 12:08:17.048  1671  1959 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 12:08:17.155  1671  2170 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:08:17.232  1671  1947 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 12:08:20.383  1363  1363 E ImeBackDispatcher: Ime callback not found. Ignoring unregisterReceivedCallback. callbackId: 192575078
+12-30 12:08:20.440  1671  5544 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:08:20.478  1671  2163 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:08:20.478  1671  2170 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:08:20.548  2452  2452 E ImeBackDispatcher: Ime callback not found. Ignoring unregisterReceivedCallback. callbackId: 192575078
+12-30 12:08:20.669  1671  1946 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 12:08:20.681  1671  1944 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 12:08:20.691  1671  1859 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 12:08:20.767  1671  5544 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:08:20.786  1671  5544 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:08:20.787  1671  2163 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:08:20.816  1671  1944 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 12:08:21.742  1671  1959 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 12:08:21.835  1671  5543 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:08:21.944  1671  1946 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 12:08:23.598  1671  1959 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 12:08:23.717  1671  5296 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:08:23.827  1671  1947 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 12:08:23.857   667  3148 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-30 12:08:24.388  1671  1959 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 12:08:24.473  1671  5543 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:08:25.036  1671  1959 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 12:08:25.270  1671  1959 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 12:08:25.287  1671  2005 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:08:25.381  1671  1946 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 12:08:26.075  1671  1944 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 12:08:26.121  1671  1946 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 12:08:26.286  1671  2170 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:08:26.329  1671  2005 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:08:26.658  1671  1959 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 12:08:42.910  2452  2647 E TestRunner: failed: courseWithoutAI(com.b1ueseoyoung.forus.ScreenTest)
+12-30 12:08:42.910  2452  2647 E TestRunner: ----- begin exception -----
+12-30 12:08:42.910  2452  2647 E TestRunner: java.lang.AssertionError: ‘넣기’ 가 보이지 않는다
+12-30 12:08:42.910  2452  2647 E TestRunner: 	at org.junit.Assert.fail(Assert.java:89)
+12-30 12:08:42.910  2452  2647 E TestRunner: 	at kotlin.test.junit.JUnitAsserter.fail(JUnitSupport.kt:56)
+12-30 12:08:42.910  2452  2647 E TestRunner: 	at kotlin.test.AssertionsKt__AssertionsKt.fail(Assertions.kt:1356)
+12-30 12:08:42.910  2452  2647 E TestRunner: 	at kotlin.test.AssertionsKt.fail(Unknown Source:1)
+12-30 12:08:42.910  2452  2647 E TestRunner: 	at com.b1ueseoyoung.forus.ScreenTest.see(ScreenTest.kt:61)
+12-30 12:08:42.910  2452  2647 E TestRunner: 	at com.b1ueseoyoung.forus.ScreenTest.see$default(ScreenTest.kt:61)
+12-30 12:08:42.910  2452  2647 E TestRunner: 	at com.b1ueseoyoung.forus.ScreenTest.tap$lambda$0(ScreenTest.kt:66)
+12-30 12:08:42.910  2452  2647 E TestRunner: 	at com.b1ueseoyoung.forus.ScreenTest$$ExternalSyntheticLambda4.invoke(D8$$SyntheticClass:0)
+12-30 12:08:42.910  2452  2647 E TestRunner: 	at com.b1ueseoyoung.forus.ScreenTest.again(ScreenTest.kt:64)
+12-30 12:08:42.910  2452  2647 E TestRunner: 	at com.b1ueseoyoung.forus.ScreenTest.tap(ScreenTest.kt:66)
+12-30 12:08:42.910  2452  2647 E TestRunner: 	at com.b1ueseoyoung.forus.ScreenTest.courseWithoutAI(ScreenTest.kt:194)
+12-30 12:08:42.910  2452  2647 E TestRunner: 	at java.lang.reflect.Method.invoke(Native Method)
+12-30 12:08:42.910  2452  2647 E TestRunner: 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+12-30 12:08:42.910  2452  2647 E TestRunner: 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+12-30 12:08:42.910  2452  2647 E TestRunner: 	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+12-30 12:08:42.910  2452  2647 E TestRunner: 	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+12-30 12:08:42.910  2452  2647 E TestRunner: 	at org.junit.rules.TestWatcher$1.evaluate(TestWatcher.java:61)
+12-30 12:08:42.910  2452  2647 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-30 12:08:42.910  2452  2647 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+12-30 12:08:42.910  2452  2647 E TestRunner: 	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+12-30 12:08:42.910  2452  2647 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+12-30 12:08:42.910  2452  2647 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+12-30 12:08:42.910  2452  2647 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-30 12:08:42.910  2452  2647 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-30 12:08:42.910  2452  2647 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-30 12:08:42.910  2452  2647 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-30 12:08:42.910  2452  2647 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-30 12:08:42.910  2452  2647 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-30 12:08:42.910  2452  2647 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-30 12:08:42.910  2452  2647 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:128)
+12-30 12:08:42.910  2452  2647 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:27)
+12-30 12:08:42.910  2452  2647 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-30 12:08:42.910  2452  2647 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-30 12:08:42.910  2452  2647 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-30 12:08:42.910  2452  2647 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-30 12:08:42.910  2452  2647 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-30 12:08:42.910  2452  2647 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-30 12:08:42.910  2452  2647 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-30 12:08:42.910  2452  2647 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+12-30 12:08:42.910  2452  2647 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+12-30 12:08:42.910  2452  2647 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+12-30 12:08:42.910  2452  2647 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+12-30 12:08:42.910  2452  2647 E TestRunner: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:467)
+12-30 12:08:42.910  2452  2647 E TestRunner: 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2597)
+12-30 12:08:42.910  2452  2647 E TestRunner: ----- end exception -----
+12-30 12:08:43.771  1363  1363 E ImeBackDispatcher: Ime callback not found. Ignoring unregisterReceivedCallback. callbackId: 192575078
+12-30 12:08:43.987  1671  2005 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:08:43.987  1671  2164 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:08:44.023  1671  2001 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:08:44.143  1671  1959 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 12:08:44.335  2452  2452 E ImeBackDispatcher: Ime callback not found. Ignoring unregisterReceivedCallback. callbackId: 192575078
+12-30 12:08:44.429  1671  1947 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 12:08:44.433  1671  1854 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 12:08:44.584  1671  1971 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:08:44.594  1671  5297 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:08:44.597  1671  2163 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:08:44.634  1671  1946 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 12:08:47.151  1671  1944 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 12:08:47.251  1671  5544 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:08:47.278  1671  1944 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 12:08:48.114   667  3148 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-30 12:08:50.129  1671  1959 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 12:08:50.224  1671  1971 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:08:50.289  1671  1944 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 12:08:53.087  1671  5544 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:08:53.157  1671  5544 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:08:53.162  1671  5296 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:08:53.271  1671  1946 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 12:08:53.358  1671  1859 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 12:08:53.358  1671  1944 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 12:08:53.477  1671  2170 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:08:53.486  1671  5544 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:08:53.487  1671  5297 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:08:53.525  1671  1944 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 12:08:54.119   667  3148 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-30 12:08:54.735  1671  1946 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 12:08:54.791  1671  2164 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:08:54.902  1671  1947 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 12:08:57.293  1093  1231 E FrameTracker: force finish cuj, time out: J<SPLASHSCREEN_EXIT_ANIM>
+12-30 12:08:58.339  1671  1946 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 12:08:58.428  1671  2164 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:08:58.509  1671  1959 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 12:09:00.312  1093  1231 E FrameTracker: force finish cuj, time out: J<SPLASHSCREEN_EXIT_ANIM>
+12-30 12:09:02.967  1671  1947 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 12:09:03.011  1671  2005 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:09:03.058  1671  1944 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 12:09:04.276  1671  1947 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 12:09:04.371  1671  2170 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:09:04.467  1671  1947 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 12:09:08.955  1671  1946 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 12:09:09.042  1671  5296 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:09:09.155  1671  1947 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 12:09:10.756  1671  1946 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 12:09:10.882  1671  2005 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:09:10.958  1671  1959 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 12:09:12.311  1671  2163 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:09:12.329  1671  2170 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:09:12.333  1671  5296 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 12:09:12.445  1671  1959 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 12:09:12.506   667  1911 E ActivityManager: Unable to freeze binder for 2452: -11
