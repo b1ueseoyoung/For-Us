@@ -80,7 +80,7 @@ jobs:
           for t in $SECOND; do set -- "$@" "-$how-testing:ForUSUITests/ScreenTests/$t"; done
           try() {
             rm -rf "$RUNNER_TEMP/test.xcresult"
-            xcodebuild test-without-building -project ForUS.xcodeproj -scheme ForUS -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" -resultBundlePath "$RUNNER_TEMP/test.xcresult" -parallel-testing-enabled NO "$@" 2>&1 | tee "$RUNNER_TEMP/test-all.log" | grep -E "error:|Test Case|^MAP |\*\* " | tee "$RUNNER_TEMP/screens/test.log"
+            xcodebuild test-without-building -project ForUS.xcodeproj -scheme ForUS -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" -resultBundlePath "$RUNNER_TEMP/test.xcresult" -parallel-testing-enabled NO "$@" 2>&1 | tee "$RUNNER_TEMP/test-all.log" | grep -E "error:|Test Case|^MAP |^SPEED |\*\* " | tee "$RUNNER_TEMP/screens/test.log"
           }
           if try "$@"; then exit 0; fi
           if grep -q "Test Case" "$RUNNER_TEMP/screens/test.log"; then exit 1; fi
