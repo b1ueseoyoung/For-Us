@@ -1,0 +1,288 @@
+
+Welcome to Gradle 9.9.4!
+
+Here are the highlights of this release:
+ - Performance improvements for Kotlin DSL compilation
+ - Test filtering for non-method JUnit Platform tests
+ - Wrapper settings preserved on upgrade
+ - Predefined groups in the Problems API
+
+For more details see https://docs.gradle.org/9.9.4/release-notes.html
+
+Starting a Gradle Daemon (subsequent builds will be faster)
+> Task :core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preReleaseBuild UP-TO-DATE
+> Task :app:mergeReleaseJniLibFolders
+> Task :core:processResources NO-SOURCE
+> Task :app:generateReleaseBuildConfig
+> Task :app:generateReleaseResources
+> Task :app:checkReleaseDuplicateClasses
+> Task :app:packageReleaseResources
+> Task :app:processReleaseNavigationResources
+> Task :app:javaPreCompileRelease
+> Task :app:parseReleaseLocalResources
+> Task :app:mergeReleaseArtProfile
+> Task :app:generateReleaseRFile
+> Task :app:mapReleaseSourceSetPaths
+> Task :app:checkReleaseAarMetadata
+> Task :app:compileReleaseNavigationResources
+> Task :app:createReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksRelease
+> Task :app:processReleaseMainManifest
+> Task :app:processReleaseManifest
+> Task :app:extractProguardFiles
+> Task :app:mergeReleaseStartupProfile
+> Task :app:generateReleaseAssets UP-TO-DATE
+> Task :app:mergeReleaseAssets
+> Task :app:processReleaseManifestForPackage
+> Task :app:mergeReleaseResources
+> Task :app:compressReleaseAssets
+> Task :app:extractReleaseVersionControlInfo
+> Task :app:collectReleaseDependencies
+> Task :app:sdkReleaseDependencyData
+> Task :app:validateSigningRelease
+> Task :app:writeReleaseAppMetadata
+> Task :app:writeReleaseSigningConfigVersions
+> Task :app:configureReleaseDependencies
+> Task :app:parseReleaseIntegrityConfig
+> Task :app:processReleaseResources
+
+> Task :core:compileKotlin
+w: file:///home/runner/work/For-Us/For-Us/android/core/src/main/kotlin/com/b1ueseoyoung/forus/core/Season.kt:98:74 Unused return value of 'getOrPut'.
+w: file:///home/runner/work/For-Us/For-Us/android/core/src/main/kotlin/com/b1ueseoyoung/forus/core/Season.kt:99:64 Unused return value of 'getOrPut'.
+
+> Task :core:compileJava NO-SOURCE
+> Task :core:classes UP-TO-DATE
+> Task :core:jar
+> Task :app:mergeReleaseNativeLibs
+
+> Task :app:stripReleaseDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so. Run with --info option to learn more.
+
+> Task :app:extractReleaseNativeSymbolTables
+> Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
+
+> Task :app:compileReleaseKotlin
+w: file:///home/runner/work/For-Us/For-Us/android/app/src/main/kotlin/com/b1ueseoyoung/forus/App.kt:113:40 @Serializable(with = ...) on a type is only taken into account for types of serializable class properties. Here it has no effect, pass the serializer explicitly.
+w: file:///home/runner/work/For-Us/For-Us/android/app/src/main/kotlin/com/b1ueseoyoung/forus/App.kt:120:27 The corresponding parameter in the supertype 'ComponentActivity' is named 'savedInstanceState'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/For-Us/For-Us/android/app/src/main/kotlin/com/b1ueseoyoung/forus/Chat.kt:261:9 'fun BasicTextField(value: String, onValueChange: (String) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., readOnly: Boolean = ..., textStyle: TextStyle = ..., keyboardOptions: KeyboardOptions = ..., keyboardActions: KeyboardActions = ..., singleLine: Boolean = ..., maxLines: Int = ..., minLines: Int = ..., visualTransformation: VisualTransformation = ..., onTextLayout: (TextLayoutResult) -> Unit = ..., interactionSource: MutableInteractionSource? = ..., cursorBrush: Brush = ..., decorationBox: ComposableFunction1<ComposableFunction0<Unit>, Unit> = ...): Unit' is deprecated. Use the BasicTextField(state: TextFieldState, ...) overload instead. To migrate: create a TextFieldState via rememberTextFieldState(initialText) in composition or TextFieldState(initialText) in a state holder; read text from state.text and update it programmatically via state.edit { ... } or state.setTextAndPlaceCursorAtEnd(text); observe text changes for side effects via snapshotFlow { state.text }.collect { ... }; and replace onValueChange input filtering with InputTransformation, visualTransformation with OutputTransformation (or BasicSecureTextField for passwords), singleLine/maxLines/minLines with TextFieldLineLimits, decorationBox with TextFieldDecorator, and keyboardActions with KeyboardActionHandler. See https://developer.android.com/develop/ui/compose/text/migrate-state-based for full migration guidance.
+w: file:///home/runner/work/For-Us/For-Us/android/app/src/main/kotlin/com/b1ueseoyoung/forus/Forms.kt:140:38 'fun BasicTextField(value: String, onValueChange: (String) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., readOnly: Boolean = ..., textStyle: TextStyle = ..., keyboardOptions: KeyboardOptions = ..., keyboardActions: KeyboardActions = ..., singleLine: Boolean = ..., maxLines: Int = ..., minLines: Int = ..., visualTransformation: VisualTransformation = ..., onTextLayout: (TextLayoutResult) -> Unit = ..., interactionSource: MutableInteractionSource? = ..., cursorBrush: Brush = ..., decorationBox: ComposableFunction1<ComposableFunction0<Unit>, Unit> = ...): Unit' is deprecated. Use the BasicTextField(state: TextFieldState, ...) overload instead. To migrate: create a TextFieldState via rememberTextFieldState(initialText) in composition or TextFieldState(initialText) in a state holder; read text from state.text and update it programmatically via state.edit { ... } or state.setTextAndPlaceCursorAtEnd(text); observe text changes for side effects via snapshotFlow { state.text }.collect { ... }; and replace onValueChange input filtering with InputTransformation, visualTransformation with OutputTransformation (or BasicSecureTextField for passwords), singleLine/maxLines/minLines with TextFieldLineLimits, decorationBox with TextFieldDecorator, and keyboardActions with KeyboardActionHandler. See https://developer.android.com/develop/ui/compose/text/migrate-state-based for full migration guidance.
+w: file:///home/runner/work/For-Us/For-Us/android/app/src/main/kotlin/com/b1ueseoyoung/forus/Join.kt:150:5 'fun BasicTextField(value: String, onValueChange: (String) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., readOnly: Boolean = ..., textStyle: TextStyle = ..., keyboardOptions: KeyboardOptions = ..., keyboardActions: KeyboardActions = ..., singleLine: Boolean = ..., maxLines: Int = ..., minLines: Int = ..., visualTransformation: VisualTransformation = ..., onTextLayout: (TextLayoutResult) -> Unit = ..., interactionSource: MutableInteractionSource? = ..., cursorBrush: Brush = ..., decorationBox: ComposableFunction1<ComposableFunction0<Unit>, Unit> = ...): Unit' is deprecated. Use the BasicTextField(state: TextFieldState, ...) overload instead. To migrate: create a TextFieldState via rememberTextFieldState(initialText) in composition or TextFieldState(initialText) in a state holder; read text from state.text and update it programmatically via state.edit { ... } or state.setTextAndPlaceCursorAtEnd(text); observe text changes for side effects via snapshotFlow { state.text }.collect { ... }; and replace onValueChange input filtering with InputTransformation, visualTransformation with OutputTransformation (or BasicSecureTextField for passwords), singleLine/maxLines/minLines with TextFieldLineLimits, decorationBox with TextFieldDecorator, and keyboardActions with KeyboardActionHandler. See https://developer.android.com/develop/ui/compose/text/migrate-state-based for full migration guidance.
+w: file:///home/runner/work/For-Us/For-Us/android/app/src/main/kotlin/com/b1ueseoyoung/forus/Join.kt:214:9 'fun BasicTextField(value: String, onValueChange: (String) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., readOnly: Boolean = ..., textStyle: TextStyle = ..., keyboardOptions: KeyboardOptions = ..., keyboardActions: KeyboardActions = ..., singleLine: Boolean = ..., maxLines: Int = ..., minLines: Int = ..., visualTransformation: VisualTransformation = ..., onTextLayout: (TextLayoutResult) -> Unit = ..., interactionSource: MutableInteractionSource? = ..., cursorBrush: Brush = ..., decorationBox: ComposableFunction1<ComposableFunction0<Unit>, Unit> = ...): Unit' is deprecated. Use the BasicTextField(state: TextFieldState, ...) overload instead. To migrate: create a TextFieldState via rememberTextFieldState(initialText) in composition or TextFieldState(initialText) in a state holder; read text from state.text and update it programmatically via state.edit { ... } or state.setTextAndPlaceCursorAtEnd(text); observe text changes for side effects via snapshotFlow { state.text }.collect { ... }; and replace onValueChange input filtering with InputTransformation, visualTransformation with OutputTransformation (or BasicSecureTextField for passwords), singleLine/maxLines/minLines with TextFieldLineLimits, decorationBox with TextFieldDecorator, and keyboardActions with KeyboardActionHandler. See https://developer.android.com/develop/ui/compose/text/migrate-state-based for full migration guidance.
+w: file:///home/runner/work/For-Us/For-Us/android/app/src/main/kotlin/com/b1ueseoyoung/forus/Notes.kt:215:5 'fun BasicTextField(value: TextFieldValue, onValueChange: (TextFieldValue) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., readOnly: Boolean = ..., textStyle: TextStyle = ..., keyboardOptions: KeyboardOptions = ..., keyboardActions: KeyboardActions = ..., singleLine: Boolean = ..., maxLines: Int = ..., minLines: Int = ..., visualTransformation: VisualTransformation = ..., onTextLayout: (TextLayoutResult) -> Unit = ..., interactionSource: MutableInteractionSource? = ..., cursorBrush: Brush = ..., decorationBox: ComposableFunction1<ComposableFunction0<Unit>, Unit> = ...): Unit' is deprecated. Use the BasicTextField(state: TextFieldState, ...) overload instead. To migrate: create a TextFieldState via rememberTextFieldState(initialText, initialSelection) in composition or TextFieldState(initialText, initialSelection) in a state holder; read text and selection from state.text and state.selection, and update them programmatically via state.edit { ... } or state.setTextAndPlaceCursorAtEnd(text); observe changes for side effects via snapshotFlow { state.text }.collect { ... }; and replace onValueChange input filtering with InputTransformation, visualTransformation with OutputTransformation (or BasicSecureTextField for passwords), singleLine/maxLines/minLines with TextFieldLineLimits, decorationBox with TextFieldDecorator, and keyboardActions with KeyboardActionHandler. See https://developer.android.com/develop/ui/compose/text/migrate-state-based for full migration guidance.
+w: file:///home/runner/work/For-Us/For-Us/android/app/src/main/kotlin/com/b1ueseoyoung/forus/Notify.kt:47:87 'val token: Task<String!>' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/For-Us/For-Us/android/app/src/main/kotlin/com/b1ueseoyoung/forus/Notify.kt:70:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/For-Us/For-Us/android/app/src/main/kotlin/com/b1ueseoyoung/forus/Studio.kt:124:9 'fun BasicTextField(value: String, onValueChange: (String) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., readOnly: Boolean = ..., textStyle: TextStyle = ..., keyboardOptions: KeyboardOptions = ..., keyboardActions: KeyboardActions = ..., singleLine: Boolean = ..., maxLines: Int = ..., minLines: Int = ..., visualTransformation: VisualTransformation = ..., onTextLayout: (TextLayoutResult) -> Unit = ..., interactionSource: MutableInteractionSource? = ..., cursorBrush: Brush = ..., decorationBox: ComposableFunction1<ComposableFunction0<Unit>, Unit> = ...): Unit' is deprecated. Use the BasicTextField(state: TextFieldState, ...) overload instead. To migrate: create a TextFieldState via rememberTextFieldState(initialText) in composition or TextFieldState(initialText) in a state holder; read text from state.text and update it programmatically via state.edit { ... } or state.setTextAndPlaceCursorAtEnd(text); observe text changes for side effects via snapshotFlow { state.text }.collect { ... }; and replace onValueChange input filtering with InputTransformation, visualTransformation with OutputTransformation (or BasicSecureTextField for passwords), singleLine/maxLines/minLines with TextFieldLineLimits, decorationBox with TextFieldDecorator, and keyboardActions with KeyboardActionHandler. See https://developer.android.com/develop/ui/compose/text/migrate-state-based for full migration guidance.
+w: file:///home/runner/work/For-Us/For-Us/android/app/src/main/kotlin/com/b1ueseoyoung/forus/Theme.kt:105:28 The resolution result depends on the declaration order. This can lead to false-positive errors in the IDE. Specify the return type of 'val ours: Color' defined in 'com.b1ueseoyoung.forus.Tone' explicitly.
+w: file:///home/runner/work/For-Us/For-Us/android/app/src/main/kotlin/com/b1ueseoyoung/forus/Widgets.kt:119:17 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+
+> Task :app:compileReleaseJavaWithJavac
+> Task :app:mergeReleaseGeneratedProguardFiles
+> Task :app:compressReleaseJavaRes
+> Task :app:mergeReleaseJavaResource
+> Task :app:expandReleaseArtProfileWildcards
+> Task :app:produceReleaseComposeMapping
+> Task :app:reportReleaseComposeMappingErrors
+> Task :app:minifyReleaseWithR8
+> Task :app:mergeReleaseComposeMapping
+> Task :app:buildReleasePreBundle
+> Task :app:convertShrunkResourcesToBinaryRelease
+> Task :app:compileReleaseArtProfile
+> Task :app:optimizeReleaseResources
+> Task :app:packageRelease
+> Task :app:createReleaseApkListingFileRedirect
+> Task :app:assembleRelease
+> Task :app:packageReleaseBundle
+> Task :app:signReleaseBundle
+> Task :app:produceReleaseBundleIdeListingFile
+> Task :app:createReleaseBundleListingFileRedirect
+> Task :app:bundleRelease
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798615474962.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/For-Us/For-Us/android/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 3m 6s
+57 actionable tasks: 57 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.4/userguide/configuration_cache_enabling.html
+android/app/build/outputs/apk/release:
+total 5292
+-rw-r--r-- 1 runner runner 5407104 Dec 30 07:27 app-release.apk
+drwxr-xr-x 4 runner runner    4096 Dec 30 07:27 baselineProfiles
+-rw-r--r-- 1 runner runner     710 Dec 30 07:27 output-metadata.json
+
+android/app/build/outputs/bundle/release:
+total 6752
+-rw-r--r-- 1 runner runner 6913275 Dec 30 07:27 app-release.aab
+
+jar verified.
+
+Warning: 
+This jar contains entries whose certificate chain is invalid. Reason: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target
+This jar contains entries whose signer certificate is self-signed.
+This jar contains entries whose signer certificate will expire within six months. 
+This jar contains signatures that do not include a timestamp. Without a timestamp, users may not be able to validate this jar after any of the signer certificates expire (as early as 2026-12-31).
+POSIX file permission and/or symlink attributes detected. These attributes are ignored when signing and are not protected by the signature.
+
+This JAR file contains internal inconsistencies that may result in different contents when reading via JarFile and JarInputStream:
+- Manifest is missing when reading via JarInputStream
+- Entry BUNDLE-METADATA/com.android.tools.build.gradle/app-metadata.properties is signed in JarFile but is not signed in JarInputStream
+- Entry BUNDLE-METADATA/com.android.tools.build.libraries/dependencies.pb is signed in JarFile but is not signed in JarInputStream
+- Entry BUNDLE-METADATA/com.android.tools.build.obfuscation/proguard.map is signed in JarFile but is not signed in JarInputStream
+- Entry BUNDLE-METADATA/com.android.tools.build.profiles/baseline.prof is signed in JarFile but is not signed in JarInputStream
+- Entry BUNDLE-METADATA/com.android.tools.build.profiles/baseline.profm is signed in JarFile but is not signed in JarInputStream
+- Entry BUNDLE-METADATA/com.android.tools/r8.json is signed in JarFile but is not signed in JarInputStream
+- Entry BundleConfig.pb is signed in JarFile but is not signed in JarInputStream
+- Entry base/assets.pb is signed in JarFile but is not signed in JarInputStream
+- Entry base/assets/OFL.txt is signed in JarFile but is not signed in JarInputStream
+- Entry base/assets/PublicSuffixDatabase.list is signed in JarFile but is not signed in JarInputStream
+- Entry base/assets/delete.md is signed in JarFile but is not signed in JarInputStream
+- Entry base/assets/privacy.md is signed in JarFile but is not signed in JarInputStream
+- Entry base/assets/terms.md is signed in JarFile but is not signed in JarInputStream
+- Entry base/dex/classes.dex is signed in JarFile but is not signed in JarInputStream
+- Entry base/lib/arm64-v8a/libandroidx.graphics.path.so is signed in JarFile but is not signed in JarInputStream
+- Entry base/lib/arm64-v8a/libdatastore_shared_counter.so is signed in JarFile but is not signed in JarInputStream
+- Entry base/lib/armeabi-v7a/libandroidx.graphics.path.so is signed in JarFile but is not signed in JarInputStream
+- Entry base/lib/armeabi-v7a/libdatastore_shared_counter.so is signed in JarFile but is not signed in JarInputStream
+- Entry base/lib/x86/libandroidx.graphics.path.so is signed in JarFile but is not signed in JarInputStream
+- Entry base/lib/x86/libdatastore_shared_counter.so is signed in JarFile but is not signed in JarInputStream
+- Entry base/lib/x86_64/libandroidx.graphics.path.so is signed in JarFile but is not signed in JarInputStream
+- Entry base/lib/x86_64/libdatastore_shared_counter.so is signed in JarFile but is not signed in JarInputStream
+- Entry base/manifest/AndroidManifest.xml is signed in JarFile but is not signed in JarInputStream
+- Entry base/native.pb is signed in JarFile but is not signed in JarInputStream
+- Entry base/res/drawable-hdpi-v4/common_full_open_on_phone.png is signed in JarFile but is not signed in JarInputStream
+- Entry base/res/drawable-xhdpi-v4/common_full_open_on_phone.png is signed in JarFile but is not signed in JarInputStream
+- Entry base/res/drawable/bell.xml is signed in JarFile but is not signed in JarInputStream
+- Entry base/res/drawable/rings.xml is signed in JarFile but is not signed in JarInputStream
+- Entry base/res/drawable/rings_one.xml is signed in JarFile but is not signed in JarInputStream
+- Entry base/res/drawable/widget_back.xml is signed in JarFile but is not signed in JarInputStream
+- Entry base/res/font/suite_bold.otf is signed in JarFile but is not signed in JarInputStream
+- Entry base/res/font/suite_extrabold.otf is signed in JarFile but is not signed in JarInputStream
+- Entry base/res/font/suite_heavy.otf is signed in JarFile but is not signed in JarInputStream
+- Entry base/res/font/suite_medium.otf is signed in JarFile but is not signed in JarInputStream
+- Entry base/res/font/suite_semibold.otf is signed in JarFile but is not signed in JarInputStream
+- Entry base/res/layout/widget.xml is signed in JarFile but is not signed in JarInputStream
+- Entry base/res/mipmap-anydpi-v21/icon.xml is signed in JarFile but is not signed in JarInputStream
+- Entry base/res/xml/keep.xml is signed in JarFile but is not signed in JarInputStream
+- Entry base/res/xml/locales.xml is signed in JarFile but is not signed in JarInputStream
+- Entry base/res/xml/share.xml is signed in JarFile but is not signed in JarInputStream
+- Entry base/res/xml/widget.xml is signed in JarFile but is not signed in JarInputStream
+- Entry base/resources.pb is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/DebugProbesKt.bin is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.activity_activity-compose.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.activity_activity-ktx.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.activity_activity.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.annotation_annotation-experimental.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.arch.core_core-runtime.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.autofill_autofill.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.compose.animation_animation-core.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.compose.animation_animation.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.compose.foundation_foundation-layout.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.compose.foundation_foundation.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.compose.material3_material3-ripple.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.compose.material3_material3.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.compose.material_material-ripple.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.compose.runtime_runtime-annotation.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.compose.runtime_runtime-retain.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.compose.runtime_runtime-saveable.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.compose.runtime_runtime.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.compose.ui_ui-geometry.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.compose.ui_ui-graphics.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.compose.ui_ui-text.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.compose.ui_ui-unit.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.compose.ui_ui-util.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.compose.ui_ui.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.core_core-ktx.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.core_core-viewtree.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.core_core.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.customview_customview-poolingcontainer.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.customview_customview.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.datastore_datastore-core.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.datastore_datastore-preferences-core.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.datastore_datastore-preferences.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.datastore_datastore.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.documentfile_documentfile.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.emoji2_emoji2.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.fragment_fragment.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.graphics_graphics-path.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.graphics_graphics-shapes.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.interpolator_interpolator.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.legacy_legacy-support-core-utils.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.lifecycle_lifecycle-livedata-core-ktx.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.lifecycle_lifecycle-livedata-core.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.lifecycle_lifecycle-livedata.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.lifecycle_lifecycle-process.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.lifecycle_lifecycle-runtime-compose.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.lifecycle_lifecycle-runtime-ktx.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.lifecycle_lifecycle-runtime.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.lifecycle_lifecycle-service.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.lifecycle_lifecycle-viewmodel-ktx.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.lifecycle_lifecycle-viewmodel-savedstate.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.lifecycle_lifecycle-viewmodel.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.loader_loader.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.localbroadcastmanager_localbroadcastmanager.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.navigationevent_navigationevent-compose.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.navigationevent_navigationevent.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.print_print.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.profileinstaller_profileinstaller.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.room_room-runtime.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.savedstate_savedstate-compose.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.savedstate_savedstate-ktx.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.savedstate_savedstate.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.sqlite_sqlite-framework.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.sqlite_sqlite.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.startup_startup-runtime.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.tracing_tracing-ktx.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.tracing_tracing.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.versionedparcelable_versionedparcelable.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.viewpager_viewpager.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.window_window-core.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.window_window.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx.work_work-runtime.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx/annotation/annotation/LICENSE.txt is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx/collection/collection-ktx/LICENSE.txt is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx/collection/collection/LICENSE.txt is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx/lifecycle/lifecycle-common-java8/LICENSE.txt is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx/lifecycle/lifecycle-common/LICENSE.txt is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/androidx/room/room-common/LICENSE.txt is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/com/android/build/gradle/app-metadata.properties is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/kotlinx_coroutines_android.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/kotlinx_coroutines_core.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/kotlinx_coroutines_play_services.version is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/services/b7 is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/services/xz is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/META-INF/version-control-info.textproto is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/billing.properties is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/checkpoints/sql/count_rule_deliveries.sql is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/checkpoints/sql/count_rule_deliveries_ever.sql is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/checkpoints/sql/count_rule_deliveries_in_session.sql is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/checkpoints/sql/create_events.sql is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/checkpoints/sql/create_events_index.sql is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/checkpoints/sql/create_events_session_index.sql is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/checkpoints/sql/record_event.sql is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/checkpoints/sql/record_rule_delivery.sql is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/client_analytics.proto is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/firebase-iid-interop.properties is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/firebase-measurement-connector.properties is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/kotlin/annotation/annotation.kotlin_builtins is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/kotlin/collections/collections.kotlin_builtins is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/kotlin/concurrent/atomics/atomics.kotlin_builtins is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/kotlin/coroutines/coroutines.kotlin_builtins is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/kotlin/internal/internal.kotlin_builtins is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/kotlin/kotlin.kotlin_builtins is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/kotlin/ranges/ranges.kotlin_builtins is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/kotlin/reflect/reflect.kotlin_builtins is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/messaging_event.proto is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/messaging_event_extension.proto is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/play-services-ads-identifier.properties is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/play-services-auth-blockstore.properties is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/play-services-base.properties is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/play-services-basement.properties is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/play-services-cloud-messaging.properties is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/play-services-location.properties is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/play-services-places-placereport.properties is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/play-services-stats.properties is signed in JarFile but is not signed in JarInputStream
+- Entry base/root/play-services-tasks.properties is signed in JarFile but is not signed in JarInputStream
+- Entry META-INF/MANIFEST.MF is signed in JarFile but is not signed in JarInputStream
+
+Re-run with the -verbose and -certs options for more details.
