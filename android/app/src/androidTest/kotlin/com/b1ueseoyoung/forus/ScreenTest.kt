@@ -76,9 +76,14 @@ class ScreenTest {
     private fun tap(s: String) = again { see(s, true).click() }
     /** 이름에 이 말이 든 것을 누른다 */
     private fun tapOn(s: String) = again { see(s).click() }
+    /** 같은 말이 여러 곳에 있을 때 가장 위나 가장 아래에 있는 것을 누른다 */
+    private fun tapTop(s: String) = again { (until { some(s, false).minByOrNull { it.visibleBounds.top } } ?: fail("‘$s’ 가 보이지 않는다")).click() }
+    private fun tapLow(s: String) = again { (until { some(s, false).maxByOrNull { it.visibleBounds.top } } ?: fail("‘$s’ 가 보이지 않는다")).click() }
+    /** 화면이 자리를 다 잡을 때까지 기다린다 */
+    private fun rest() { phone.waitForIdle(3000); pause(0.8) }
     private fun line(o: UiObject2) = generateSequence(o) { it.parent }.take(4)
-    private fun enabled(s: String): Boolean = until { line(some(s, true).first()).all { it.isEnabled } } == true
-    private fun checked(s: String): Boolean = until { line(some(s, true).first()).firstOrNull { it.isCheckable }?.isChecked } ?: fail("‘$s’ 는 켜고 끄는 것이 아니다")
+    private fun enabled(s: String): Boolean = until { find(s, true)?.let { o -> line(o).all { it.isEnabled } } } == true
+    private fun checked(s: String): Boolean = until { find(s, true)?.let { o -> line(o).firstOrNull { it.isCheckable }?.isChecked } } ?: fail("‘$s’ 는 켜고 끄는 것이 아니다")
     private val field get() = see(By.res("field"))
     private val typed: String get() = this.field.text.orEmpty()
     /** 칸을 눌러 적는다. 이미 적힌 것 뒤에 잇지 않고 새로 적는다 */
@@ -183,21 +188,21 @@ class ScreenTest {
         open("chat", "play" to "1"); see("민호, 룰렛을 돌렸어요"); see("한 번 더 돌리기"); pause(0.6); shot("116-wheel-theirs")
         tap("같이 정하기"); see("돌리기", true); assertFalse(enabled("돌리기"))
         write({ see("메뉴나 하고 싶은 거", true) }, "고수 쌀국수, 우동"); tap("넣기"); see("우동 빼기", true); see("못 먹는 거와 겹쳐요")
-        tap("치킨 넣기"); tap("피자 넣기"); tap("고수 쌀국수 빼기"); pause(0.5); shot("117-wheel-sheet"); reach("돌리기", true); tap("돌리기")
+        rest(); tap("치킨 넣기"); rest(); tap("피자 넣기"); rest(); tap("고수 쌀국수 빼기"); pause(0.5); shot("117-wheel-sheet"); reach("돌리기", true); tap("돌리기")
         val won = see("나, 룰렛을 돌렸어요, ").contentDescription.split(", ")[2]; assertTrue(won in listOf("우동", "치킨", "피자"), won); pause(0.8); shot("118-wheel-mine")
         lift("나, 룰렛을 돌렸어요, "); assertNull(find("기억하기", true)); pause(0.4); shot("119-wheel-menu")
     }
 
     @Test fun ladder() {
         open("chat"); say("설거지 누가 할래?"); see("사다리로 정하기"); pause(0.8); shot("120-ladder-ask"); tap("사다리로 정하기")
-        listOf("설거지", "빨래", "장보기", "청소", "운전").forEach { tap("$it 넣기"); see("$it 빼기", true); pause(0.4) }; shot("121-ladder-sheet"); reach("사다리 타기", true); tap("사다리 타기")
+        listOf("설거지", "빨래", "장보기", "청소", "운전").forEach { tap("$it 넣기"); see("$it 빼기", true); rest() }; shot("121-ladder-sheet"); reach("사다리 타기", true); tap("사다리 타기")
         see("나, 사다리를 탔어요"); see("한 번 더 타기"); pause(0.8); shot("123-ladder-five")
     }
 
     /** 갈 곳을 적으면 순서와 시각을 짜 주고, 대화로 보낸 뒤 두 사람 달력에 넣는다 */
     @Test fun course() {
         open("chat", "ai" to "1"); tap("같이 정하기"); tap("데이트 코스"); see("가고 싶은 곳", true); assertFalse(enabled("순서 짜기"))
-        write({ see("가고 싶은 곳", true) }, "우동집, 성수 카페, 서울숲, 비밀 장소"); tap("넣기"); tap("비밀 장소 빼기"); pause(0.5); shot("125-course-sheet")
+        write({ see("가고 싶은 곳", true) }, "우동집, 성수 카페, 서울숲, 비밀 장소"); tap("넣기"); rest(); tap("비밀 장소 빼기"); pause(0.5); shot("125-course-sheet")
         reach("순서 짜기", true); tap("순서 짜기"); agree(1998, "126-course-consent"); see("AI가 정한 순서예요"); pause(0.6); shot("127-course-result")
         tap("우동집 앞으로 옮기기"); see("직접 바꾼 순서예요"); reach("대화에 보내기", true); tap("대화에 보내기"); see("나, 데이트 코스를 짰어요"); see("두 사람 달력에 넣기"); pause(0.8); shot("128-course-chat")
         lift("나, 데이트 코스를 짰어요"); assertNull(find("기억하기", true)); pause(0.4); shot("128-course-menu"); tap("두 사람 달력에 넣기"); see("보기", true); shot("129-course-booked"); tap("보기"); see("서울숲 데이트"); pause(0.5); shot("130-course-calendar")
@@ -225,7 +230,7 @@ class ScreenTest {
         open("chat"); tap("내 프로필"); see("한마디"); pause(0.6); shot("21-me"); write({ see(By.desc("한마디")) }, "집 가는 중"); phone.pressBack(); reach("하늘", true); tap("하늘"); pause(0.5); shot("22-me-changed")
         reach("생일"); tapOn("생일"); see("저장", true); pause(0.6); shot("23-birthday"); tap("저장"); see("2000년 1월 1일"); back()
         tapOn("오늘은 칼퇴"); see("내가 부르는 이름"); pause(0.5); shot("24-partner"); write({ see(By.desc("내가 부르는 이름")) }, "밍"); back(); see("밍", true); pause(0.4); shot("25-changed-home")
-        tapOn("일째"); see("다가오는 날"); pause(0.4); shot("26-us"); tapOn("사귄 날"); see("저장", true); pause(0.6); shot("27-first-day")
+        tapTop("일째"); see("다가오는 날"); pause(0.4); shot("26-us"); tapOn("사귄 날"); see("저장", true); pause(0.6); shot("27-first-day")
     }
 
     @Test fun memo() {
@@ -236,9 +241,9 @@ class ScreenTest {
     }
 
     @Test fun plan() {
-        open("chat"); tap("약속으로 기억하기"); tap("보기"); see("다가오는 약속"); pause(0.6); again { some("성수역", false).last().click() }; see("고치기", true); pause(0.5); shot("34-plan")
+        open("chat"); tap("약속으로 기억하기"); tap("보기"); see("다가오는 약속"); rest(); tapLow("성수역"); see("고치기", true); pause(0.5); shot("34-plan")
         tap("고치기"); pause(0.5); shot("35-plan-edit"); write({ see(By.desc("이름")) }, "성수역 산책"); phone.pressBack(); reach("저장", true); tap("저장"); see("대화에서 보기"); see("성수역 산책"); pause(0.4)
-        tap("대화에서 보기"); field; pause(1.0); shot("36-jumped"); see("토요일 7시에 성수역에서 볼까?"); tap("기억함"); see("다가오는 약속"); pause(0.6); again { some("성수역 산책", false).last().click() }; tap("캘린더에 추가"); pause(4.0); shot("37-calendar-add")
+        tap("대화에서 보기"); field; pause(1.0); shot("36-jumped"); see("토요일 7시에 성수역에서 볼까?"); tap("기억함"); see("다가오는 약속"); rest(); tapLow("성수역 산책"); tap("캘린더에 추가"); pause(4.0); shot("37-calendar-add")
     }
     @Test fun writePlan() {
         open("chat"); tap("기억함"); reach("약속 적기", true); tap("약속 적기"); see(By.desc("이름")); assertFalse(enabled("적기")); pause(0.4); shot("40-plan-new")
