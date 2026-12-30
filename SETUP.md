@@ -114,14 +114,19 @@ Google 은 유료 등급에서도 부정 사용을 막으려고 보낸 글을 �
 
 ## 8. TestFlight 로 올리기
 
-GitHub 저장소의 Settings → Secrets and variables → Actions 에 아래를 넣고, `app-0.1.0` 처럼 `app-` 로 시작하는 태그를 올리면 GitHub 의 맥이 빌드해서 TestFlight 로 보냅니다. **열쇠가 없어서 아직 한 번도 돌려 보지 못했습니다.**
+처음 두 사람 아이폰에 깔 때는 2번의 1과 2(App Group, App ID 세 개), 그리고 여기까지만 하면 됩니다. Key 와 알림은 나중에 해도 됩니다.
+
+1. [App Store Connect](https://appstoreconnect.apple.com/apps) 에서 앱을 새로 만듭니다. 번들 ID 는 `com.b1ueseoyoung.forus` 입니다. 앱이 [먼저 있어야](https://developer.apple.com/help/app-store-connect/create-an-app-record/add-a-new-app) 빌드를 올릴 수 있습니다.
+2. Users and Access → Integrations 에서 [API 사용을 신청하고](https://developer.apple.com/help/app-store-connect/get-started/app-store-connect-api) Team Key 를 Admin 역할로 만듭니다.
+3. GitHub 저장소의 Settings → Secrets and variables → Actions 에 아래 네 개를 넣습니다. 서버 주소는 `ios/Config.xcconfig` 에 적힌 것을 씁니다.
+4. `app-0.1.0` 처럼 `app-` 로 시작하는 태그를 올리면 GitHub 의 맥이 빌드해서 TestFlight 로 보냅니다. **열쇠가 없어서 아직 한 번도 돌려 보지 못했습니다.**
+5. 상대방을 Users and Access 에 초대하고 TestFlight 의 [내부 테스터](https://developer.apple.com/help/app-store-connect/test-a-beta-version/add-internal-testers)로 넣습니다. 두 사람 모두 아이폰에 TestFlight 앱을 깔면 ForUS 를 받을 수 있습니다. 올린 빌드는 90일 동안 쓸 수 있습니다.
 
 | 종류 | 이름 | 값 |
 |---|---|---|
 | Secret | `ASC_KEY` | App Store Connect API 키(`.p8`)의 내용. 역할은 Admin |
 | Variable | `ASC_KEY_ID`, `ASC_ISSUER` | 그 키의 ID 와 Issuer ID |
 | Variable | `APPLE_TEAM` | 팀 ID |
-| Variable | `FORUS_HOST`, `FORUS_KEY`, `FORUS_SHOP` | 3번과 7번에서 앱에 넣은 값 |
 
 ## 9. 안드로이드: Firebase 와 Google Play
 
