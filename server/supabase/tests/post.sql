@@ -1,5 +1,5 @@
 begin;
-select plan(38);
+select plan(46);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'a@example.com'), ('00000000-0000-0000-0000-00000000000b', 'b@example.com'), ('00000000-0000-0000-0000-00000000000c', 'c@example.com');
@@ -50,6 +50,16 @@ select throws_ok($$select public.device('fcm:APA91b-' || repeat('xY_9', 30))$$, 
 select lives_ok($$select public.device('fcm:APA91b-' || repeat('xY_9', 30), android => true)$$, '안드로이드 휴대폰을 적는다');
 select is((select count(*)::int from public.devices where android and user_id = '00000000-0000-0000-0000-00000000000b'), 1, '어느 쪽으로 보낼지 안다');
 
+-- 신고
+select is(public.flag('scam', 'text', '계좌로 보내 줘', 1766000000000), 'ok', '고른 말과 까닭을 남긴다');
+select is((select about::text || ' ' || said from public.flags), '00000000-0000-0000-0000-00000000000a 계좌로 보내 줘', '누구의 어떤 말인지 안다');
+select is(public.flag('other'), 'ok', '말을 고르지 않아도 신고할 수 있다');
+select throws_ok($$select public.flag('hello')$$, '23514', null, '모르는 까닭은 받지 않는다');
+select is((select max(public.flag('other')) from generate_series(1, 20)), 'too_many', '하루에 스무 번까지');
+select pg_temp.be('c');
+select is(public.flag('other'), 'not_linked', '이어지지 않은 사람은 신고할 수 없다');
+select pg_temp.be('b');
+
 -- AI 횟수와 구독
 select is(public.spend(), -2, '나이를 확인하지 않으면 AI 를 쓸 수 없다');
 select is((select count(*)::int from public.uses), 0, '그때는 횟수도 쓰지 않는다');
@@ -71,6 +81,9 @@ select throws_ok($$select public.send(gen_random_uuid(), jsonb_build_object('tex
 update public.mail set at = now() - interval '7 days 1 minute';
 select public.sweep();
 select is((select count(*)::int from public.mail), 0, '7일이 지나면 지운다');
+update public.flags set at = now() - interval '91 days' where why = 'other';
+select public.sweep();
+select is((select count(*)::int from public.flags), 1, '신고는 90일 뒤에 지운다');
 select is((select count(*)::int from cron.job where jobname = 'forus-sweep' and active), 1, '청소가 예약되어 있다');
 
 select public.leave();
@@ -78,6 +91,9 @@ select is((select count(*)::int from public.members), 0, '한쪽이 나가면 �
 
 select public.erase();
 select is((select count(*)::int from auth.users where id = '00000000-0000-0000-0000-00000000000a'), 0, '계정을 지운다');
+
+delete from auth.users where id = '00000000-0000-0000-0000-00000000000b';
+select is((select count(*)::int from public.flags where from_user is null and about is null), 1, '계정을 지우면 신고에서도 누구인지 지운다');
 
 select * from finish();
 rollback;
