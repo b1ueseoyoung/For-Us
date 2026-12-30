@@ -6,7 +6,7 @@ import { gold } from "./score.mjs";
 const dir = process.argv[2], gap = +(process.env.EVAL_GAP ?? 4500), wait = (ms) => new Promise((r) => setTimeout(r, ms));
 mkdirSync(dir, { recursive: true });
 process.env.SUPABASE_URL = "http://db"; process.env.SUPABASE_SERVICE_ROLE_KEY = "x";
-const real = globalThis.fetch; let status = 0, used = null;
+const real = globalThis.fetch; let status = 0, used = null, spent = false;
 globalThis.fetch = async (url, o) => {
   if (String(url).startsWith("http://db/")) return new Response("99"); // 횟수를 세는 자리
   const a = await real(url, o); status = a.status;
@@ -15,25 +15,28 @@ globalThis.fetch = async (url, o) => {
 const load = async (n) => (await import(`../server/supabase/functions/${n}/index.ts`)).default;
 const [remember, course] = [await load("remember"), await load("course")];
 const me = `x.${Buffer.from('{"sub":"me"}').toString("base64url")}.x`;
-/** 하루나 1분 한도에 걸리면 쉬었다가 다시 부른다. 그래도 안 되면 오류로 적는다 */
+/** 1분 한도에 걸리면 쉬었다가 다시 부른다. 그래도 429 면 하루 한도를 다 쓴 것(spent)이라 거기까지만 잰다 */
 const ask = async (f, body) => {
   for (let i = 0; ; i++) {
     const from = Date.now(), a = await f(new Request("http://f/", { method: "POST", headers: { authorization: `Bearer ${me}`, apikey: "x" }, body: JSON.stringify(body) })), ms = Date.now() - from, got = await a.json();
     if (a.ok) return { ...got, ms, tokens: used && [used.promptTokenCount, used.totalTokenCount - used.promptTokenCount] };
-    if (![429, 503].includes(status) || i === 4) return { error: `${got.error} ${status}` };
+    if (![429, 503].includes(status) || i === 4) { spent = status === 429; return { error: `${got.error} ${status}` }; }
     await wait(20_000 * (i + 1));
   }
 };
 const spoken = (at) => { const [d, t] = at.split("T"); return `${d} ${"일월화수목금토"[new Date(`${d}T00:00:00Z`).getUTCDay()]}요일 ${t}`; };
 
-const out = [];
-for (const x of gold().filter((x) => x.kind)) {
+// 중간에 멈춰도 쓸모 있게, 따로 떼어 둔 문장과 채팅 말투부터 잰다
+const out = [], asks = gold().filter((x) => x.kind).sort((a, b) => b.hold - a.hold || !!b.rough - !!a.rough);
+for (const x of asks) {
   const a = await ask(remember, { text: x.said, at: spoken(x.at) });
+  if (spent) break;
   out.push(a.error ? { said: x.said, error: a.error } : { said: x.said, ...a.item, ms: a.ms, tokens: a.tokens });
   writeFileSync(`${dir}/ai.jsonl`, out.map((l) => JSON.stringify(l)).join("\n") + "\n");
   if (out.length >= 8 && out.every((l) => l.error)) { console.log(`::error::AI 가 답하지 않는다: ${a.error}`); process.exit(1); }
   await wait(gap);
 }
+if (spent) { console.log(`::warning::오늘 쓸 수 있는 횟수를 다 써서 ${asks.length}개 가운데 ${out.length}개만 쟀다`); process.exit(out.length ? 0 : 1); }
 
 // 데이트 코스: 앱(Course)과 같은 셈으로 시각을 적어 보고, 지켜야 할 것을 지켰는지 본다
 const min = (s) => { const [h, m] = s.split(":"); return +h * 60 + +m; }, rad = Math.PI / 180;
@@ -56,6 +59,7 @@ const cases = JSON.parse(readFileSync(new URL("course.json", import.meta.url), "
 const add = (t, k, ok) => { (t[k] ??= []).push(ok); };
 for (const c of cases) {
   const gaps = c.places.map((a, i) => c.places.map((b, j) => i === j ? 0 : travel(a.at, b.at))), a = await ask(course, { places: c.places.map((p) => p.name), gaps, at: c.at });
+  if (spent) { console.log(`::warning::오늘 쓸 수 있는 횟수를 다 써서 코스는 ${kept.length}개만 쟀다`); break; }
   add(tally.ai, "빠짐없이 순서 정하기", !a.error); add(tally.near, "빠짐없이 순서 정하기", true);
   const cost = (p) => p.slice(1).reduce((s, i, k) => s + (gaps[p[k]][i] < 0 ? 1000 : gaps[p[k]][i]), 0), clock = (p) => p.filter((i) => c.places[i].by).every((i, k, l) => !k || min(c.places[l[k - 1]].by) <= min(c.places[i].by));
   const near = orders(c.places.length).filter(clock).sort((x, y) => cost(x) - cost(y))[0].map((i) => ({ i, stay: stay(c.places[i].name) }));
@@ -70,4 +74,4 @@ for (const c of cases) {
 }
 const show = (l) => l ? `${(100 * l.filter(Boolean).length / l.length).toFixed(1)}% (${l.filter(Boolean).length}/${l.length})` : "-";
 writeFileSync(`${dir}/course.json`, JSON.stringify(kept, null, 1));
-writeFileSync(`${dir}/course.md`, ["| 항목 | AI | AI 없이 가까운 순서 |", "|---|---|---|", ...Object.keys(tally.ai).map((k) => `| ${k} | ${show(tally.ai[k])} | ${show(tally.near[k])} |`), "", `이동 시간은 가장 짧은 순서의 ${(ratio.reduce((a, b) => a + b, 0) / ratio.length).toFixed(2)}배`, "", ...notes.map((n) => `- 때를 맞추지 못한 코스 ${n}`), ""].join("\n"));
+if (ratio.length) writeFileSync(`${dir}/course.md`, ["| 항목 | AI | AI 없이 가까운 순서 |", "|---|---|---|", ...Object.keys(tally.ai).map((k) => `| ${k} | ${show(tally.ai[k])} | ${show(tally.near[k])} |`), "", `이동 시간은 가장 짧은 순서의 ${(ratio.reduce((a, b) => a + b, 0) / ratio.length).toFixed(2)}배`, "", ...notes.map((n) => `- 때를 맞추지 못한 코스 ${n}`), ""].join("\n"));
