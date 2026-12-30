@@ -1,0 +1,1026 @@
+2026-12-30 07:43:53.831488+0000 ForUS[11220:36957] [error] CoreData: error: Failed to stat path '/Users/runner/Library/Developer/CoreSimulator/Devices/2842ADE0-EA39-4B18-B79F-3874B9EB5ECE/data/Containers/Data/Application/9F1D135F-1518-4B29-A448-400FF4B3D031/Library/Application Support/default.store', errno 2 / No such file or directory.
+CoreData: error: Failed to stat path '/Users/runner/Library/Developer/CoreSimulator/Devices/2842ADE0-EA39-4B18-B79F-3874B9EB5ECE/data/Containers/Data/Application/9F1D135F-1518-4B29-A448-400FF4B3D031/Library/Application Support/default.store', errno 2 / No such file or directory.
+2026-12-30 07:43:53.832221+0000 ForUS[11220:36957] [error] CoreData: error: Executing as effective user 501
+CoreData: error: Executing as effective user 501
+2026-12-30 07:43:53.832324+0000 ForUS[11220:36957] [error] CoreData: error:   Sandbox access to file-write-create denied
+CoreData: error:   Sandbox access to file-write-create denied
+2026-12-30 07:43:53.832383+0000 ForUS[11220:36957] [error] CoreData: error: Failed to statfs file; errno 2 / No such file or directory.
+CoreData: error: Failed to statfs file; errno 2 / No such file or directory.
+2026-12-30 07:43:53.836804+0000 ForUS[11220:36957] [error] CoreData: error: Information for file system
+CoreData: error: Information for file system
+2026-12-30 07:43:53.836888+0000 ForUS[11220:36957] [error] CoreData: error: ---------------------------
+CoreData: error: ---------------------------
+2026-12-30 07:43:53.836946+0000 ForUS[11220:36957] [error] CoreData: error:   File system type: 		0
+CoreData: error:   File system type: 		0
+2026-12-30 07:43:53.836999+0000 ForUS[11220:36957] [error] CoreData: error:   File system flags: 		0
+CoreData: error:   File system flags: 		0
+2026-12-30 07:43:53.837062+0000 ForUS[11220:36957] [error] CoreData: error:   Total data blocks: 		0
+CoreData: error:   Total data blocks: 		0
+2026-12-30 07:43:53.837116+0000 ForUS[11220:36957] [error] CoreData: error:   Free data blocks: 		0
+CoreData: error:   Free data blocks: 		0
+2026-12-30 07:43:53.837168+0000 ForUS[11220:36957] [error] CoreData: error:   Free blocks for nonsuperuser:	0
+CoreData: error:   Free blocks for nonsuperuser:	0
+2026-12-30 07:43:53.856327+0000 ForUS[11220:36957] [error] CoreData: error:   Total i-nodes: 			0
+CoreData: error:   Total i-nodes: 			0
+2026-12-30 07:43:53.856428+0000 ForUS[11220:36957] [error] CoreData: error:   File system ID: 		0, 0
+CoreData: error:   File system ID: 		0, 0
+2026-12-30 07:43:53.856715+0000 ForUS[11220:36957] [error] CoreData: error:   Free i-nodes: 			0
+CoreData: error:   Free i-nodes: 			0
+2026-12-30 07:43:53.856830+0000 ForUS[11220:36957] [error] CoreData: error:   Owner UID: 			0
+CoreData: error:   Owner UID: 			0
+2026-12-30 07:43:53.856886+0000 ForUS[11220:36957] [error] CoreData: error:   Filesystem type name:
+CoreData: error:   Filesystem type name: 		
+2026-12-30 07:43:53.856932+0000 ForUS[11220:36957] [error] CoreData: error:   Mount on name:
+CoreData: error:   Mount on name: 			
+2026-12-30 07:43:53.856997+0000 ForUS[11220:36957] [error] CoreData: error:   Mount from name: 		\M-D\M-|\^C\M^@\^A
+CoreData: error:   Mount from name: 		ƒ¸Ä
+2026-12-30 07:43:53.860881+0000 ForUS[11220:36957] [error] CoreData: error: Failed to stat path '/Users/runner/Library/Developer/CoreSimulator/Devices/2842ADE0-EA39-4B18-B79F-3874B9EB5ECE/data/Containers/Data/Application/9F1D135F-1518-4B29-A448-400FF4B3D031/Library/Application Support', errno 2 / No such file or directory.
+CoreData: error: Failed to stat path '/Users/runner/Library/Developer/CoreSimulator/Devices/2842ADE0-EA39-4B18-B79F-3874B9EB5ECE/data/Containers/Data/Application/9F1D135F-1518-4B29-A448-400FF4B3D031/Library/Application Support', errno 2 / No such file or directory.
+2026-12-30 07:43:53.861065+0000 ForUS[11220:36957] [error] CoreData: error: Executing as effective user 501
+CoreData: error: Executing as effective user 501
+2026-12-30 07:43:53.861162+0000 ForUS[11220:36957] [error] CoreData: error:   Sandbox access to file-write-create denied
+CoreData: error:   Sandbox access to file-write-create denied
+2026-12-30 07:43:53.863820+0000 ForUS[11220:36957] [error] CoreData: error: Failed to statfs file; errno 2 / No such file or directory.
+CoreData: error: Failed to statfs file; errno 2 / No such file or directory.
+2026-12-30 07:43:53.864069+0000 ForUS[11220:36957] [error] CoreData: error: Information for file system
+CoreData: error: Information for file system
+2026-12-30 07:43:53.864241+0000 ForUS[11220:36957] [error] CoreData: error: ---------------------------
+CoreData: error: ---------------------------
+2026-12-30 07:43:53.864347+0000 ForUS[11220:36957] [error] CoreData: error:   File system type: 		0
+CoreData: error:   File system type: 		0
+2026-12-30 07:43:53.864414+0000 ForUS[11220:36957] [error] CoreData: error:   File system flags: 		0
+CoreData: error:   File system flags: 		0
+2026-12-30 07:43:53.864527+0000 ForUS[11220:36957] [error] CoreData: error:   Total data blocks: 		0
+CoreData: error:   Total data blocks: 		0
+2026-12-30 07:43:53.864583+0000 ForUS[11220:36957] [error] CoreData: error:   Free data blocks: 		0
+CoreData: error:   Free data blocks: 		0
+2026-12-30 07:43:53.877035+0000 ForUS[11220:36957] [error] CoreData: error:   Free blocks for nonsuperuser:	0
+CoreData: error:   Free blocks for nonsuperuser:	0
+2026-12-30 07:43:53.877434+0000 ForUS[11220:36957] [error] CoreData: error:   Total i-nodes: 			0
+CoreData: error:   Total i-nodes: 			0
+2026-12-30 07:43:53.877611+0000 ForUS[11220:36957] [error] CoreData: error:   File system ID: 		0, 0
+CoreData: error:   File system ID: 		0, 0
+2026-12-30 07:43:53.877781+0000 ForUS[11220:36957] [error] CoreData: error:   Free i-nodes: 			0
+CoreData: error:   Free i-nodes: 			0
+2026-12-30 07:43:53.877883+0000 ForUS[11220:36957] [error] CoreData: error:   Owner UID: 			0
+CoreData: error:   Owner UID: 			0
+2026-12-30 07:43:53.877950+0000 ForUS[11220:36957] [error] CoreData: error:   Filesystem type name:
+CoreData: error:   Filesystem type name: 		
+2026-12-30 07:43:53.878032+0000 ForUS[11220:36957] [error] CoreData: error:   Mount on name:
+CoreData: error:   Mount on name: 			
+2026-12-30 07:43:53.879754+0000 ForUS[11220:36957] [error] CoreData: error:   Mount from name: 		\M-D\M-|\^C\M^@\^A
+CoreData: error:   Mount from name: 		ƒ¸Ä
+2026-12-30 07:43:53.879911+0000 ForUS[11220:36957] [error] CoreData: error: Executing as effective user 501
+CoreData: error: Executing as effective user 501
+2026-12-30 07:43:53.879974+0000 ForUS[11220:36957] [error] CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator/Devices/2842ADE0-EA39-4B18-B79F-3874B9EB5ECE/data/Containers/Data/Application/9F1D135F-1518-4B29-A448-400FF4B3D031/Library
+CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator/Devices/2842ADE0-EA39-4B18-B79F-3874B9EB5ECE/data/Containers/Data/Application/9F1D135F-1518-4B29-A448-400FF4B3D031/Library
+2026-12-30 07:43:53.880026+0000 ForUS[11220:36957] [error] CoreData: error: ---------------------------
+CoreData: error: ---------------------------
+2026-12-30 07:43:53.880074+0000 ForUS[11220:36957] [error] CoreData: error:   File Device ID: 	0
+CoreData: error:   File Device ID: 	0
+2026-12-30 07:43:53.880375+0000 ForUS[11220:36957] [error] CoreData: error:   Device ID: 		16777229
+CoreData: error:   Device ID: 		16777229
+2026-12-30 07:43:53.880438+0000 ForUS[11220:36957] [error] CoreData: error:   File Size: 		160 bytes
+CoreData: error:   File Size: 		160 bytes
+2026-12-30 07:43:53.880485+0000 ForUS[11220:36957] [error] CoreData: error:   File inode: 		3126602
+CoreData: error:   File inode: 		3126602
+2026-12-30 07:43:53.880544+0000 ForUS[11220:36957] [error] CoreData: error:   File user ID: 		501
+CoreData: error:   File user ID: 		501
+2026-12-30 07:43:53.880587+0000 ForUS[11220:36957] [error] CoreData: error:   File group ID: 		20
+CoreData: error:   File group ID: 		20
+2026-12-30 07:43:53.880650+0000 ForUS[11220:36957] [error] CoreData: error:   File Permissions:
+CoreData: error:   File Permissions: 	
+2026-12-30 07:43:53.880695+0000 ForUS[11220:36957] [error] CoreData: error: d
+CoreData: error: d
+2026-12-30 07:43:53.880758+0000 ForUS[11220:36957] [error] CoreData: error:   755
+CoreData: error:   755
+2026-12-30 07:43:53.881037+0000 ForUS[11220:36957] [error] CoreData: error:   file is not a symbolic link
+CoreData: error:   file is not a symbolic link
+2026-12-30 07:43:53.881130+0000 ForUS[11220:36957] [error] CoreData: error:   Sandbox access to file-write-create allowed
+CoreData: error:   Sandbox access to file-write-create allowed
+2026-12-30 07:43:53.881195+0000 ForUS[11220:36957] [error] CoreData: error: Information for file system
+CoreData: error: Information for file system
+2026-12-30 07:43:53.881245+0000 ForUS[11220:36957] [error] CoreData: error: ---------------------------
+CoreData: error: ---------------------------
+2026-12-30 07:43:53.881293+0000 ForUS[11220:36957] [error] CoreData: error:   File system type: 		0x1a
+CoreData: error:   File system type: 		0x1a
+2026-12-30 07:43:53.881340+0000 ForUS[11220:36957] [error] CoreData: error:   File system flags: 		0x4909000
+CoreData: error:   File system flags: 		0x4909000
+2026-12-30 07:43:53.881383+0000 ForUS[11220:36957] [error] CoreData: error:   MNT_JOURNALED
+CoreData: error:   MNT_JOURNALED
+2026-12-30 07:43:53.881710+0000 ForUS[11220:36957] [error] CoreData: error:   Total data blocks: 		83758080
+CoreData: error:   Total data blocks: 		83758080
+2026-12-30 07:43:53.881807+0000 ForUS[11220:36957] [error] CoreData: error:   Free data blocks: 		24038368
+CoreData: error:   Free data blocks: 		24038368
+2026-12-30 07:43:53.881853+0000 ForUS[11220:36957] [error] CoreData: error:   Free blocks for nonsuperuser:	24038368
+CoreData: error:   Free blocks for nonsuperuser:	24038368
+2026-12-30 07:43:53.881899+0000 ForUS[11220:36957] [error] CoreData: error:   Total i-nodes: 			963478343
+CoreData: error:   Total i-nodes: 			963478343
+2026-12-30 07:43:53.881940+0000 ForUS[11220:36957] [error] CoreData: error:   File system ID: 		0x100000d, 0x1a
+CoreData: error:   File system ID: 		0x100000d, 0x1a
+2026-12-30 07:43:53.881980+0000 ForUS[11220:36957] [error] CoreData: error:   Free i-nodes: 			961534720
+CoreData: error:   Free i-nodes: 			961534720
+2026-12-30 07:43:53.882241+0000 ForUS[11220:36957] [error] CoreData: error:   Owner UID: 			0
+CoreData: error:   Owner UID: 			0
+2026-12-30 07:43:53.882297+0000 ForUS[11220:36957] [error] CoreData: error:   Filesystem type name: 		apfs
+CoreData: error:   Filesystem type name: 		apfs
+2026-12-30 07:43:53.882339+0000 ForUS[11220:36957] [error] CoreData: error:   Mount on name: 			/System/Volumes/Data
+CoreData: error:   Mount on name: 			/System/Volumes/Data
+2026-12-30 07:43:53.882379+0000 ForUS[11220:36957] [error] CoreData: error:   Mount from name: 		/dev/disk2s5
+CoreData: error:   Mount from name: 		/dev/disk2s5
+2026-12-30 07:43:53.882462+0000 ForUS[11220:36957] [error] CoreData: error: Executing as effective user 501
+CoreData: error: Executing as effective user 501
+2026-12-30 07:43:53.882508+0000 ForUS[11220:36957] [error] CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator/Devices/2842ADE0-EA39-4B18-B79F-3874B9EB5ECE/data/Containers/Data/Application/9F1D135F-1518-4B29-A448-400FF4B3D031
+CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator/Devices/2842ADE0-EA39-4B18-B79F-3874B9EB5ECE/data/Containers/Data/Application/9F1D135F-1518-4B29-A448-400FF4B3D031
+2026-12-30 07:43:53.882962+0000 ForUS[11220:36957] [error] CoreData: error: ---------------------------
+CoreData: error: ---------------------------
+2026-12-30 07:43:53.883010+0000 ForUS[11220:36957] [error] CoreData: error:   File Device ID: 	0
+CoreData: error:   File Device ID: 	0
+2026-12-30 07:43:53.883051+0000 ForUS[11220:36957] [error] CoreData: error:   Device ID: 		16777229
+CoreData: error:   Device ID: 		16777229
+2026-12-30 07:43:53.883102+0000 ForUS[11220:36957] [error] CoreData: error:   File Size: 		224 bytes
+CoreData: error:   File Size: 		224 bytes
+2026-12-30 07:43:53.883156+0000 ForUS[11220:36957] [error] CoreData: error:   File inode: 		3126600
+CoreData: error:   File inode: 		3126600
+2026-12-30 07:43:53.883203+0000 ForUS[11220:36957] [error] CoreData: error:   File user ID: 		501
+CoreData: error:   File user ID: 		501
+2026-12-30 07:43:53.883573+0000 ForUS[11220:36957] [error] CoreData: error:   File group ID: 		20
+CoreData: error:   File group ID: 		20
+2026-12-30 07:43:53.883629+0000 ForUS[11220:36957] [error] CoreData: error:   File Permissions:
+CoreData: error:   File Permissions: 	
+2026-12-30 07:43:53.883674+0000 ForUS[11220:36957] [error] CoreData: error: d
+CoreData: error: d
+2026-12-30 07:43:53.883716+0000 ForUS[11220:36957] [error] CoreData: error:   755
+CoreData: error:   755
+2026-12-30 07:43:53.883770+0000 ForUS[11220:36957] [error] CoreData: error:   file is not a symbolic link
+CoreData: error:   file is not a symbolic link
+2026-12-30 07:43:53.883845+0000 ForUS[11220:36957] [error] CoreData: error:   Sandbox access to file-write-create allowed
+CoreData: error:   Sandbox access to file-write-create allowed
+2026-12-30 07:43:53.884031+0000 ForUS[11220:36957] [error] CoreData: error: Executing as effective user 501
+CoreData: error: Executing as effective user 501
+2026-12-30 07:43:53.884866+0000 ForUS[11220:36957] [error] CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator/Devices/2842ADE0-EA39-4B18-B79F-3874B9EB5ECE/data/Containers/Data/Application
+CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator/Devices/2842ADE0-EA39-4B18-B79F-3874B9EB5ECE/data/Containers/Data/Application
+2026-12-30 07:43:53.884956+0000 ForUS[11220:36957] [error] CoreData: error: ---------------------------
+CoreData: error: ---------------------------
+2026-12-30 07:43:53.885119+0000 ForUS[11220:36957] [error] CoreData: error:   File Device ID: 	0
+CoreData: error:   File Device ID: 	0
+2026-12-30 07:43:53.885245+0000 ForUS[11220:36957] [error] CoreData: error:   Device ID: 		16777229
+CoreData: error:   Device ID: 		16777229
+2026-12-30 07:43:53.885315+0000 ForUS[11220:36957] [error] CoreData: error:   File Size: 		4768 bytes
+CoreData: error:   File Size: 		4768 bytes
+2026-12-30 07:43:53.885432+0000 ForUS[11220:36957] [error] CoreData: error:   File inode: 		3095138
+CoreData: error:   File inode: 		3095138
+2026-12-30 07:43:53.887609+0000 ForUS[11220:36957] [error] CoreData: error:   File user ID: 		501
+CoreData: error:   File user ID: 		501
+2026-12-30 07:43:53.887797+0000 ForUS[11220:36957] [error] CoreData: error:   File group ID: 		20
+CoreData: error:   File group ID: 		20
+2026-12-30 07:43:53.887881+0000 ForUS[11220:36957] [error] CoreData: error:   File Permissions:
+CoreData: error:   File Permissions: 	
+2026-12-30 07:43:53.887931+0000 ForUS[11220:36957] [error] CoreData: error: d
+CoreData: error: d
+2026-12-30 07:43:53.887978+0000 ForUS[11220:36957] [error] CoreData: error:   755
+CoreData: error:   755
+2026-12-30 07:43:53.888082+0000 ForUS[11220:36957] [error] CoreData: error:   file is not a symbolic link
+CoreData: error:   file is not a symbolic link
+2026-12-30 07:43:53.888214+0000 ForUS[11220:36957] [error] CoreData: error:   Sandbox access to file-write-create allowed
+CoreData: error:   Sandbox access to file-write-create allowed
+2026-12-30 07:43:53.888292+0000 ForUS[11220:36957] [error] CoreData: error: Executing as effective user 501
+CoreData: error: Executing as effective user 501
+2026-12-30 07:43:53.888343+0000 ForUS[11220:36957] [error] CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator/Devices/2842ADE0-EA39-4B18-B79F-3874B9EB5ECE/data/Containers/Data
+CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator/Devices/2842ADE0-EA39-4B18-B79F-3874B9EB5ECE/data/Containers/Data
+2026-12-30 07:43:53.888396+0000 ForUS[11220:36957] [error] CoreData: error: ---------------------------
+CoreData: error: ---------------------------
+2026-12-30 07:43:53.888442+0000 ForUS[11220:36957] [error] CoreData: error:   File Device ID: 	0
+CoreData: error:   File Device ID: 	0
+2026-12-30 07:43:53.888794+0000 ForUS[11220:36957] [error] CoreData: error:   Device ID: 		16777229
+CoreData: error:   Device ID: 		16777229
+2026-12-30 07:43:53.888857+0000 ForUS[11220:36957] [error] CoreData: error:   File Size: 		192 bytes
+CoreData: error:   File Size: 		192 bytes
+2026-12-30 07:43:53.888909+0000 ForUS[11220:36957] [error] CoreData: error:   File inode: 		3094950
+CoreData: error:   File inode: 		3094950
+2026-12-30 07:43:53.888951+0000 ForUS[11220:36957] [error] CoreData: error:   File user ID: 		501
+CoreData: error:   File user ID: 		501
+2026-12-30 07:43:53.888991+0000 ForUS[11220:36957] [error] CoreData: error:   File group ID: 		20
+CoreData: error:   File group ID: 		20
+2026-12-30 07:43:53.889031+0000 ForUS[11220:36957] [error] CoreData: error:   File Permissions:
+CoreData: error:   File Permissions: 	
+2026-12-30 07:43:53.889085+0000 ForUS[11220:36957] [error] CoreData: error: d
+CoreData: error: d
+2026-12-30 07:43:53.889332+0000 ForUS[11220:36957] [error] CoreData: error:   755
+CoreData: error:   755
+2026-12-30 07:43:53.889382+0000 ForUS[11220:36957] [error] CoreData: error:   file is not a symbolic link
+CoreData: error:   file is not a symbolic link
+2026-12-30 07:43:53.889456+0000 ForUS[11220:36957] [error] CoreData: error:   Sandbox access to file-write-create allowed
+CoreData: error:   Sandbox access to file-write-create allowed
+2026-12-30 07:43:53.889516+0000 ForUS[11220:36957] [error] CoreData: error: Executing as effective user 501
+CoreData: error: Executing as effective user 501
+2026-12-30 07:43:53.889559+0000 ForUS[11220:36957] [error] CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator/Devices/2842ADE0-EA39-4B18-B79F-3874B9EB5ECE/data/Containers
+CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator/Devices/2842ADE0-EA39-4B18-B79F-3874B9EB5ECE/data/Containers
+2026-12-30 07:43:53.889611+0000 ForUS[11220:36957] [error] CoreData: error: ---------------------------
+CoreData: error: ---------------------------
+2026-12-30 07:43:53.890510+0000 ForUS[11220:36957] [error] CoreData: error:   File Device ID: 	0
+CoreData: error:   File Device ID: 	0
+2026-12-30 07:43:53.890678+0000 ForUS[11220:36957] [error] CoreData: error:   Device ID: 		16777229
+CoreData: error:   Device ID: 		16777229
+2026-12-30 07:43:53.890763+0000 ForUS[11220:36957] [error] CoreData: error:   File Size: 		224 bytes
+CoreData: error:   File Size: 		224 bytes
+2026-12-30 07:43:53.890830+0000 ForUS[11220:36957] [error] CoreData: error:   File inode: 		3094930
+CoreData: error:   File inode: 		3094930
+2026-12-30 07:43:53.890901+0000 ForUS[11220:36957] [error] CoreData: error:   File user ID: 		501
+CoreData: error:   File user ID: 		501
+2026-12-30 07:43:53.890967+0000 ForUS[11220:36957] [error] CoreData: error:   File group ID: 		20
+CoreData: error:   File group ID: 		20
+2026-12-30 07:43:53.891019+0000 ForUS[11220:36957] [error] CoreData: error:   File Permissions:
+CoreData: error:   File Permissions: 	
+2026-12-30 07:43:53.893351+0000 ForUS[11220:36957] [error] CoreData: error: d
+CoreData: error: d
+2026-12-30 07:43:53.893477+0000 ForUS[11220:36957] [error] CoreData: error:   755
+CoreData: error:   755
+2026-12-30 07:43:53.893606+0000 ForUS[11220:36957] [error] CoreData: error:   file is not a symbolic link
+CoreData: error:   file is not a symbolic link
+2026-12-30 07:43:53.893731+0000 ForUS[11220:36957] [error] CoreData: error:   Sandbox access to file-write-create allowed
+CoreData: error:   Sandbox access to file-write-create allowed
+2026-12-30 07:43:53.893815+0000 ForUS[11220:36957] [error] CoreData: error: Executing as effective user 501
+CoreData: error: Executing as effective user 501
+2026-12-30 07:43:53.893879+0000 ForUS[11220:36957] [error] CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator/Devices/2842ADE0-EA39-4B18-B79F-3874B9EB5ECE/data
+CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator/Devices/2842ADE0-EA39-4B18-B79F-3874B9EB5ECE/data
+2026-12-30 07:43:53.922658+0000 ForUS[11220:36957] [error] CoreData: error: ---------------------------
+CoreData: error: ---------------------------
+2026-12-30 07:43:53.922796+0000 ForUS[11220:36957] [error] CoreData: error:   File Device ID: 	0
+CoreData: error:   File Device ID: 	0
+2026-12-30 07:43:53.922890+0000 ForUS[11220:36957] [error] CoreData: error:   Device ID: 		16777229
+CoreData: error:   Device ID: 		16777229
+2026-12-30 07:43:53.922946+0000 ForUS[11220:36957] [error] CoreData: error:   File Size: 		384 bytes
+CoreData: error:   File Size: 		384 bytes
+2026-12-30 07:43:53.922999+0000 ForUS[11220:36957] [error] CoreData: error:   File inode: 		2382275
+CoreData: error:   File inode: 		2382275
+2026-12-30 07:43:53.923043+0000 ForUS[11220:36957] [error] CoreData: error:   File user ID: 		501
+CoreData: error:   File user ID: 		501
+2026-12-30 07:43:53.923092+0000 ForUS[11220:36957] [error] CoreData: error:   File group ID: 		20
+CoreData: error:   File group ID: 		20
+2026-12-30 07:43:53.923137+0000 ForUS[11220:36957] [error] CoreData: error:   File Permissions:
+CoreData: error:   File Permissions: 	
+2026-12-30 07:43:53.923705+0000 ForUS[11220:36957] [error] CoreData: error: d
+CoreData: error: d
+2026-12-30 07:43:53.923765+0000 ForUS[11220:36957] [error] CoreData: error:   775
+CoreData: error:   775
+2026-12-30 07:43:53.923813+0000 ForUS[11220:36957] [error] CoreData: error:   file is not a symbolic link
+CoreData: error:   file is not a symbolic link
+2026-12-30 07:43:53.923958+0000 ForUS[11220:36957] [error] CoreData: error:   Sandbox access to file-write-create allowed
+CoreData: error:   Sandbox access to file-write-create allowed
+2026-12-30 07:43:53.924054+0000 ForUS[11220:36957] [error] CoreData: error: Executing as effective user 501
+CoreData: error: Executing as effective user 501
+2026-12-30 07:43:53.924177+0000 ForUS[11220:36957] [error] CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator/Devices/2842ADE0-EA39-4B18-B79F-3874B9EB5ECE
+CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator/Devices/2842ADE0-EA39-4B18-B79F-3874B9EB5ECE
+2026-12-30 07:43:53.924550+0000 ForUS[11220:36957] [error] CoreData: error: ---------------------------
+CoreData: error: ---------------------------
+2026-12-30 07:43:53.924617+0000 ForUS[11220:36957] [error] CoreData: error:   File Device ID: 	0
+CoreData: error:   File Device ID: 	0
+2026-12-30 07:43:53.924666+0000 ForUS[11220:36957] [error] CoreData: error:   Device ID: 		16777229
+CoreData: error:   Device ID: 		16777229
+2026-12-30 07:43:53.924718+0000 ForUS[11220:36957] [error] CoreData: error:   File Size: 		160 bytes
+CoreData: error:   File Size: 		160 bytes
+2026-12-30 07:43:53.924761+0000 ForUS[11220:36957] [error] CoreData: error:   File inode: 		2382274
+CoreData: error:   File inode: 		2382274
+2026-12-30 07:43:53.924800+0000 ForUS[11220:36957] [error] CoreData: error:   File user ID: 		501
+CoreData: error:   File user ID: 		501
+2026-12-30 07:43:53.924838+0000 ForUS[11220:36957] [error] CoreData: error:   File group ID: 		20
+CoreData: error:   File group ID: 		20
+2026-12-30 07:43:53.925012+0000 ForUS[11220:36957] [error] CoreData: error:   File Permissions:
+CoreData: error:   File Permissions: 	
+2026-12-30 07:43:53.925060+0000 ForUS[11220:36957] [error] CoreData: error: d
+CoreData: error: d
+2026-12-30 07:43:53.925151+0000 ForUS[11220:36957] [error] CoreData: error:   755
+CoreData: error:   755
+2026-12-30 07:43:53.925202+0000 ForUS[11220:36957] [error] CoreData: error:   file is not a symbolic link
+CoreData: error:   file is not a symbolic link
+2026-12-30 07:43:53.925271+0000 ForUS[11220:36957] [error] CoreData: error:   Sandbox access to file-write-create allowed
+CoreData: error:   Sandbox access to file-write-create allowed
+2026-12-30 07:43:53.925336+0000 ForUS[11220:36957] [error] CoreData: error: Executing as effective user 501
+CoreData: error: Executing as effective user 501
+2026-12-30 07:43:53.925382+0000 ForUS[11220:36957] [error] CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator/Devices
+CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator/Devices
+2026-12-30 07:43:53.925695+0000 ForUS[11220:36957] [error] CoreData: error: ---------------------------
+CoreData: error: ---------------------------
+2026-12-30 07:43:53.925770+0000 ForUS[11220:36957] [error] CoreData: error:   File Device ID: 	0
+CoreData: error:   File Device ID: 	0
+2026-12-30 07:43:53.925817+0000 ForUS[11220:36957] [error] CoreData: error:   Device ID: 		16777229
+CoreData: error:   Device ID: 		16777229
+2026-12-30 07:43:53.925859+0000 ForUS[11220:36957] [error] CoreData: error:   File Size: 		2016 bytes
+CoreData: error:   File Size: 		2016 bytes
+2026-12-30 07:43:53.925899+0000 ForUS[11220:36957] [error] CoreData: error:   File inode: 		2360041
+CoreData: error:   File inode: 		2360041
+2026-12-30 07:43:53.925972+0000 ForUS[11220:36957] [error] CoreData: error:   File user ID: 		501
+CoreData: error:   File user ID: 		501
+2026-12-30 07:43:53.926021+0000 ForUS[11220:36957] [error] CoreData: error:   File group ID: 		20
+CoreData: error:   File group ID: 		20
+2026-12-30 07:43:53.926180+0000 ForUS[11220:36957] [error] CoreData: error:   File Permissions:
+CoreData: error:   File Permissions: 	
+2026-12-30 07:43:53.926221+0000 ForUS[11220:36957] [error] CoreData: error: d
+CoreData: error: d
+2026-12-30 07:43:53.926275+0000 ForUS[11220:36957] [error] CoreData: error:   755
+CoreData: error:   755
+2026-12-30 07:43:53.926318+0000 ForUS[11220:36957] [error] CoreData: error:   file is not a symbolic link
+CoreData: error:   file is not a symbolic link
+2026-12-30 07:43:53.926428+0000 ForUS[11220:36957] [error] CoreData: error:   Sandbox access to file-write-create allowed
+CoreData: error:   Sandbox access to file-write-create allowed
+2026-12-30 07:43:53.926558+0000 ForUS[11220:36957] [error] CoreData: error: Executing as effective user 501
+CoreData: error: Executing as effective user 501
+2026-12-30 07:43:53.926610+0000 ForUS[11220:36957] [error] CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator
+CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator
+2026-12-30 07:43:53.927313+0000 ForUS[11220:36957] [error] CoreData: error: ---------------------------
+CoreData: error: ---------------------------
+2026-12-30 07:43:53.927382+0000 ForUS[11220:36957] [error] CoreData: error:   File Device ID: 	0
+CoreData: error:   File Device ID: 	0
+2026-12-30 07:43:53.927430+0000 ForUS[11220:36957] [error] CoreData: error:   Device ID: 		16777229
+CoreData: error:   Device ID: 		16777229
+2026-12-30 07:43:53.927470+0000 ForUS[11220:36957] [error] CoreData: error:   File Size: 		160 bytes
+CoreData: error:   File Size: 		160 bytes
+2026-12-30 07:43:53.927509+0000 ForUS[11220:36957] [error] CoreData: error:   File inode: 		2360007
+CoreData: error:   File inode: 		2360007
+2026-12-30 07:43:53.927559+0000 ForUS[11220:36957] [error] CoreData: error:   File user ID: 		501
+CoreData: error:   File user ID: 		501
+2026-12-30 07:43:53.927617+0000 ForUS[11220:36957] [error] CoreData: error:   File group ID: 		20
+CoreData: error:   File group ID: 		20
+2026-12-30 07:43:53.927783+0000 ForUS[11220:36957] [error] CoreData: error:   File Permissions:
+CoreData: error:   File Permissions: 	
+2026-12-30 07:43:53.927834+0000 ForUS[11220:36957] [error] CoreData: error: d
+CoreData: error: d
+2026-12-30 07:43:53.927875+0000 ForUS[11220:36957] [error] CoreData: error:   755
+CoreData: error:   755
+2026-12-30 07:43:53.927915+0000 ForUS[11220:36957] [error] CoreData: error:   file is not a symbolic link
+CoreData: error:   file is not a symbolic link
+2026-12-30 07:43:53.927997+0000 ForUS[11220:36957] [error] CoreData: error:   Sandbox access to file-write-create allowed
+CoreData: error:   Sandbox access to file-write-create allowed
+2026-12-30 07:43:53.928057+0000 ForUS[11220:36957] [error] CoreData: error: Executing as effective user 501
+CoreData: error: Executing as effective user 501
+2026-12-30 07:43:53.928203+0000 ForUS[11220:36957] [error] CoreData: error: Information for /Users/runner/Library/Developer
+CoreData: error: Information for /Users/runner/Library/Developer
+2026-12-30 07:43:53.928804+0000 ForUS[11220:36957] [error] CoreData: error: ---------------------------
+CoreData: error: ---------------------------
+2026-12-30 07:43:53.928866+0000 ForUS[11220:36957] [error] CoreData: error:   File Device ID: 	0
+CoreData: error:   File Device ID: 	0
+2026-12-30 07:43:53.928918+0000 ForUS[11220:36957] [error] CoreData: error:   Device ID: 		16777229
+CoreData: error:   Device ID: 		16777229
+2026-12-30 07:43:53.929019+0000 ForUS[11220:36957] [error] CoreData: error:   File Size: 		160 bytes
+CoreData: error:   File Size: 		160 bytes
+2026-12-30 07:43:53.929099+0000 ForUS[11220:36957] [error] CoreData: error:   File inode: 		2359997
+CoreData: error:   File inode: 		2359997
+2026-12-30 07:43:53.929152+0000 ForUS[11220:36957] [error] CoreData: error:   File user ID: 		501
+CoreData: error:   File user ID: 		501
+2026-12-30 07:43:53.929235+0000 ForUS[11220:36957] [error] CoreData: error:   File group ID: 		20
+CoreData: error:   File group ID: 		20
+2026-12-30 07:43:53.929284+0000 ForUS[11220:36957] [error] CoreData: error:   File Permissions:
+CoreData: error:   File Permissions: 	
+2026-12-30 07:43:53.929822+0000 ForUS[11220:36957] [error] CoreData: error: d
+CoreData: error: d
+2026-12-30 07:43:53.929873+0000 ForUS[11220:36957] [error] CoreData: error:   755
+CoreData: error:   755
+2026-12-30 07:43:53.929925+0000 ForUS[11220:36957] [error] CoreData: error:   file is not a symbolic link
+CoreData: error:   file is not a symbolic link
+2026-12-30 07:43:53.929997+0000 ForUS[11220:36957] [error] CoreData: error:   Sandbox access to file-write-create allowed
+CoreData: error:   Sandbox access to file-write-create allowed
+2026-12-30 07:43:53.930099+0000 ForUS[11220:36957] [error] CoreData: error: Executing as effective user 501
+CoreData: error: Executing as effective user 501
+2026-12-30 07:43:53.930150+0000 ForUS[11220:36957] [error] CoreData: error: Information for /Users/runner/Library
+CoreData: error: Information for /Users/runner/Library
+2026-12-30 07:43:53.930198+0000 ForUS[11220:36957] [error] CoreData: error: ---------------------------
+CoreData: error: ---------------------------
+2026-12-30 07:43:53.932925+0000 ForUS[11220:36957] [error] CoreData: error:   File Device ID: 	0
+CoreData: error:   File Device ID: 	0
+2026-12-30 07:43:53.933023+0000 ForUS[11220:36957] [error] CoreData: error:   Device ID: 		16777229
+CoreData: error:   Device ID: 		16777229
+2026-12-30 07:43:53.933090+0000 ForUS[11220:36957] [error] CoreData: error:   File Size: 		2688 bytes
+CoreData: error:   File Size: 		2688 bytes
+2026-12-30 07:43:53.933142+0000 ForUS[11220:36957] [error] CoreData: error:   File inode: 		33067
+CoreData: error:   File inode: 		33067
+2026-12-30 07:43:53.933251+0000 ForUS[11220:36957] [error] CoreData: error:   File user ID: 		501
+CoreData: error:   File user ID: 		501
+2026-12-30 07:43:53.933296+0000 ForUS[11220:36957] [error] CoreData: error:   File group ID: 		20
+CoreData: error:   File group ID: 		20
+2026-12-30 07:43:53.933506+0000 ForUS[11220:36957] [error] CoreData: error:   File Permissions:
+CoreData: error:   File Permissions: 	
+2026-12-30 07:43:53.933834+0000 ForUS[11220:36957] [error] CoreData: error: d
+CoreData: error: d
+2026-12-30 07:43:53.933887+0000 ForUS[11220:36957] [error] CoreData: error:   700
+CoreData: error:   700
+2026-12-30 07:43:53.934012+0000 ForUS[11220:36957] [error] CoreData: error:   file is not a symbolic link
+CoreData: error:   file is not a symbolic link
+2026-12-30 07:43:53.934168+0000 ForUS[11220:36957] [error] CoreData: error:   Sandbox access to file-write-create allowed
+CoreData: error:   Sandbox access to file-write-create allowed
+2026-12-30 07:43:53.934418+0000 ForUS[11220:36957] [error] CoreData: error: Executing as effective user 501
+CoreData: error: Executing as effective user 501
+2026-12-30 07:43:53.934563+0000 ForUS[11220:36957] [error] CoreData: error: Information for /Users/runner
+CoreData: error: Information for /Users/runner
+2026-12-30 07:43:53.934622+0000 ForUS[11220:36957] [error] CoreData: error: ---------------------------
+CoreData: error: ---------------------------
+2026-12-30 07:43:53.935516+0000 ForUS[11220:36957] [error] CoreData: error:   File Device ID: 	0
+CoreData: error:   File Device ID: 	0
+2026-12-30 07:43:53.935699+0000 ForUS[11220:36957] [error] CoreData: error:   Device ID: 		16777229
+CoreData: error:   Device ID: 		16777229
+2026-12-30 07:43:53.935792+0000 ForUS[11220:36957] [error] CoreData: error:   File Size: 		1280 bytes
+CoreData: error:   File Size: 		1280 bytes
+2026-12-30 07:43:53.935856+0000 ForUS[11220:36957] [error] CoreData: error:   File inode: 		33060
+CoreData: error:   File inode: 		33060
+2026-12-30 07:43:53.935907+0000 ForUS[11220:36957] [error] CoreData: error:   File user ID: 		501
+CoreData: error:   File user ID: 		501
+2026-12-30 07:43:53.935950+0000 ForUS[11220:36957] [error] CoreData: error:   File group ID: 		20
+CoreData: error:   File group ID: 		20
+2026-12-30 07:43:53.935993+0000 ForUS[11220:36957] [error] CoreData: error:   File Permissions:
+CoreData: error:   File Permissions: 	
+2026-12-30 07:43:53.936032+0000 ForUS[11220:36957] [error] CoreData: error: d
+CoreData: error: d
+2026-12-30 07:43:53.936784+0000 ForUS[11220:36957] [error] CoreData: error:   750
+CoreData: error:   750
+2026-12-30 07:43:53.936839+0000 ForUS[11220:36957] [error] CoreData: error:   file is not a symbolic link
+CoreData: error:   file is not a symbolic link
+2026-12-30 07:43:53.936926+0000 ForUS[11220:36957] [error] CoreData: error:   Sandbox access to file-write-create allowed
+CoreData: error:   Sandbox access to file-write-create allowed
+2026-12-30 07:43:53.936998+0000 ForUS[11220:36957] [error] CoreData: error: Executing as effective user 501
+CoreData: error: Executing as effective user 501
+2026-12-30 07:43:53.937204+0000 ForUS[11220:36957] [error] CoreData: error: Information for /Users
+CoreData: error: Information for /Users
+2026-12-30 07:43:53.938462+0000 ForUS[11220:36957] [error] CoreData: error: ---------------------------
+CoreData: error: ---------------------------
+2026-12-30 07:43:53.938649+0000 ForUS[11220:36957] [error] CoreData: error:   File Device ID: 	0
+CoreData: error:   File Device ID: 	0
+2026-12-30 07:43:53.938733+0000 ForUS[11220:36957] [error] CoreData: error:   Device ID: 		16777229
+CoreData: error:   Device ID: 		16777229
+2026-12-30 07:43:53.938788+0000 ForUS[11220:36957] [error] CoreData: error:   File Size: 		160 bytes
+CoreData: error:   File Size: 		160 bytes
+2026-12-30 07:43:53.938844+0000 ForUS[11220:36957] [error] CoreData: error:   File inode: 		18483
+CoreData: error:   File inode: 		18483
+2026-12-30 07:43:53.938893+0000 ForUS[11220:36957] [error] CoreData: error:   File user ID: 		0
+CoreData: error:   File user ID: 		0
+2026-12-30 07:43:53.938936+0000 ForUS[11220:36957] [error] CoreData: error:   File group ID: 		80
+CoreData: error:   File group ID: 		80
+2026-12-30 07:43:53.939791+0000 ForUS[11220:36957] [error] CoreData: error:   File Permissions:
+CoreData: error:   File Permissions: 	
+2026-12-30 07:43:53.939883+0000 ForUS[11220:36957] [error] CoreData: error: d
+CoreData: error: d
+2026-12-30 07:43:53.939934+0000 ForUS[11220:36957] [error] CoreData: error:   755
+CoreData: error:   755
+2026-12-30 07:43:53.940032+0000 ForUS[11220:36957] [error] CoreData: error:   file is not a symbolic link
+CoreData: error:   file is not a symbolic link
+2026-12-30 07:43:53.940298+0000 ForUS[11220:36957] [error] CoreData: error:   Sandbox access to file-write-create allowed
+CoreData: error:   Sandbox access to file-write-create allowed
+2026-12-30 07:43:53.940745+0000 ForUS[11220:36957] [error] CoreData: error: Executing as effective user 501
+CoreData: error: Executing as effective user 501
+2026-12-30 07:43:53.941027+0000 ForUS[11220:36957] [error] CoreData: error: Information for /
+CoreData: error: Information for /
+2026-12-30 07:43:53.941381+0000 ForUS[11220:36957] [error] CoreData: error: ---------------------------
+CoreData: error: ---------------------------
+2026-12-30 07:43:53.941473+0000 ForUS[11220:36957] [error] CoreData: error:   File Device ID: 	0
+CoreData: error:   File Device ID: 	0
+2026-12-30 07:43:53.941530+0000 ForUS[11220:36957] [error] CoreData: error:   Device ID: 		16777229
+CoreData: error:   Device ID: 		16777229
+2026-12-30 07:43:53.941576+0000 ForUS[11220:36957] [error] CoreData: error:   File Size: 		704 bytes
+CoreData: error:   File Size: 		704 bytes
+2026-12-30 07:43:53.941629+0000 ForUS[11220:36957] [error] CoreData: error:   File inode: 		2
+CoreData: error:   File inode: 		2
+2026-12-30 07:43:53.941671+0000 ForUS[11220:36957] [error] CoreData: error:   File user ID: 		0
+CoreData: error:   File user ID: 		0
+2026-12-30 07:43:53.941713+0000 ForUS[11220:36957] [error] CoreData: error:   File group ID: 		0
+CoreData: error:   File group ID: 		0
+2026-12-30 07:43:53.941751+0000 ForUS[11220:36957] [error] CoreData: error:   File Permissions:
+CoreData: error:   File Permissions: 	
+2026-12-30 07:43:53.943408+0000 ForUS[11220:36957] [error] CoreData: error: d
+CoreData: error: d
+2026-12-30 07:43:53.943601+0000 ForUS[11220:36957] [error] CoreData: error:   755
+CoreData: error:   755
+2026-12-30 07:43:53.943724+0000 ForUS[11220:36957] [error] CoreData: error:   file is not a symbolic link
+CoreData: error:   file is not a symbolic link
+2026-12-30 07:43:53.943846+0000 ForUS[11220:36957] [error] CoreData: error:   Sandbox access to file-write-create allowed
+CoreData: error:   Sandbox access to file-write-create allowed
+2026-12-30 07:43:53.943967+0000 ForUS[11220:36957] [error] CoreData: error: Logging status information for directory path: /Users/runner/Library/Developer/CoreSimulator/Devices/2842ADE0-EA39-4B18-B79F-3874B9EB5ECE/data/Containers/Data/Application/9F1D135F-1518-4B29-A448-400FF4B3D031/Library/Application Support
+CoreData: error: Logging status information for directory path: /Users/runner/Library/Developer/CoreSimulator/Devices/2842ADE0-EA39-4B18-B79F-3874B9EB5ECE/data/Containers/Data/Application/9F1D135F-1518-4B29-A448-400FF4B3D031/Library/Application Support
+2026-12-30 07:43:53.945634+0000 ForUS[11220:36957] [error] CoreData: error: Executing as effective user 501
+CoreData: error: Executing as effective user 501
+2026-12-30 07:43:53.945772+0000 ForUS[11220:36957] [error] CoreData: error: Information for /
+CoreData: error: Information for /
+2026-12-30 07:43:53.945823+0000 ForUS[11220:36957] [error] CoreData: error:   File Device ID: 	0
+CoreData: error:   File Device ID: 	0
+2026-12-30 07:43:53.945918+0000 ForUS[11220:36957] [error] CoreData: error:   Device ID: 		16777229
+CoreData: error:   Device ID: 		16777229
+2026-12-30 07:43:53.945968+0000 ForUS[11220:36957] [error] CoreData: error:   File Size: 		704 bytes
+CoreData: error:   File Size: 		704 bytes
+2026-12-30 07:43:53.946016+0000 ForUS[11220:36957] [error] CoreData: error:   File inode: 		2
+CoreData: error:   File inode: 		2
+2026-12-30 07:43:53.946108+0000 ForUS[11220:36957] [error] CoreData: error:   File user ID: 		0
+CoreData: error:   File user ID: 		0
+2026-12-30 07:43:53.950234+0000 ForUS[11220:36957] [error] CoreData: error:   File group ID: 		0
+CoreData: error:   File group ID: 		0
+2026-12-30 07:43:53.950377+0000 ForUS[11220:36957] [error] CoreData: error:   File Permissions:
+CoreData: error:   File Permissions: 	
+2026-12-30 07:43:53.950431+0000 ForUS[11220:36957] [error] CoreData: error: d
+CoreData: error: d
+2026-12-30 07:43:53.950481+0000 ForUS[11220:36957] [error] CoreData: error:   755
+CoreData: error:   755
+2026-12-30 07:43:53.950523+0000 ForUS[11220:36957] [error] CoreData: error:   component is not a symbolic link
+CoreData: error:   component is not a symbolic link
+2026-12-30 07:43:53.950576+0000 ForUS[11220:36957] [error] CoreData: error:   component is readable
+CoreData: error:   component is readable
+2026-12-30 07:43:53.950629+0000 ForUS[11220:36957] [error] CoreData: error:   component is not writeable with errno 30
+CoreData: error:   component is not writeable with errno 30
+2026-12-30 07:43:53.968766+0000 ForUS[11220:36957] [error] CoreData: error: Information for /Users
+CoreData: error: Information for /Users
+2026-12-30 07:43:53.969108+0000 ForUS[11220:36957] [error] CoreData: error:   File Device ID: 	0
+CoreData: error:   File Device ID: 	0
+2026-12-30 07:43:53.969303+0000 ForUS[11220:36957] [error] CoreData: error:   Device ID: 		16777229
+CoreData: error:   Device ID: 		16777229
+2026-12-30 07:43:53.969386+0000 ForUS[11220:36957] [error] CoreData: error:   File Size: 		160 bytes
+CoreData: error:   File Size: 		160 bytes
+2026-12-30 07:43:53.969454+0000 ForUS[11220:36957] [error] CoreData: error:   File inode: 		18483
+CoreData: error:   File inode: 		18483
+2026-12-30 07:43:53.969504+0000 ForUS[11220:36957] [error] CoreData: error:   File user ID: 		0
+CoreData: error:   File user ID: 		0
+2026-12-30 07:43:53.969579+0000 ForUS[11220:36957] [error] CoreData: error:   File group ID: 		80
+CoreData: error:   File group ID: 		80
+2026-12-30 07:43:53.969688+0000 ForUS[11220:36957] [error] CoreData: error:   File Permissions:
+CoreData: error:   File Permissions: 	
+2026-12-30 07:43:53.970452+0000 ForUS[11220:36957] [error] CoreData: error: d
+CoreData: error: d
+2026-12-30 07:43:53.970530+0000 ForUS[11220:36957] [error] CoreData: error:   755
+CoreData: error:   755
+2026-12-30 07:43:53.970578+0000 ForUS[11220:36957] [error] CoreData: error:   component is not a symbolic link
+CoreData: error:   component is not a symbolic link
+2026-12-30 07:43:53.970678+0000 ForUS[11220:36957] [error] CoreData: error:   component is readable
+CoreData: error:   component is readable
+2026-12-30 07:43:53.970736+0000 ForUS[11220:36957] [error] CoreData: error:   component is not writeable with errno 13
+CoreData: error:   component is not writeable with errno 13
+2026-12-30 07:43:53.970890+0000 ForUS[11220:36957] [error] CoreData: error: Information for /Users/runner
+CoreData: error: Information for /Users/runner
+2026-12-30 07:43:53.970948+0000 ForUS[11220:36957] [error] CoreData: error:   File Device ID: 	0
+CoreData: error:   File Device ID: 	0
+2026-12-30 07:43:53.971445+0000 ForUS[11220:36957] [error] CoreData: error:   Device ID: 		16777229
+CoreData: error:   Device ID: 		16777229
+2026-12-30 07:43:53.971523+0000 ForUS[11220:36957] [error] CoreData: error:   File Size: 		1280 bytes
+CoreData: error:   File Size: 		1280 bytes
+2026-12-30 07:43:53.971578+0000 ForUS[11220:36957] [error] CoreData: error:   File inode: 		33060
+CoreData: error:   File inode: 		33060
+2026-12-30 07:43:53.971633+0000 ForUS[11220:36957] [error] CoreData: error:   File user ID: 		501
+CoreData: error:   File user ID: 		501
+2026-12-30 07:43:53.971679+0000 ForUS[11220:36957] [error] CoreData: error:   File group ID: 		20
+CoreData: error:   File group ID: 		20
+2026-12-30 07:43:53.971725+0000 ForUS[11220:36957] [error] CoreData: error:   File Permissions:
+CoreData: error:   File Permissions: 	
+2026-12-30 07:43:53.971766+0000 ForUS[11220:36957] [error] CoreData: error: d
+CoreData: error: d
+2026-12-30 07:43:53.971851+0000 ForUS[11220:36957] [error] CoreData: error:   750
+CoreData: error:   750
+2026-12-30 07:43:53.972415+0000 ForUS[11220:36957] [error] CoreData: error:   component is not a symbolic link
+CoreData: error:   component is not a symbolic link
+2026-12-30 07:43:53.972508+0000 ForUS[11220:36957] [error] CoreData: error:   component is readable
+CoreData: error:   component is readable
+2026-12-30 07:43:53.972572+0000 ForUS[11220:36957] [error] CoreData: error:   component is writeable
+CoreData: error:   component is writeable
+2026-12-30 07:43:53.974673+0000 ForUS[11220:36957] [error] CoreData: error: Information for /Users/runner/Library
+CoreData: error: Information for /Users/runner/Library
+2026-12-30 07:43:53.976421+0000 ForUS[11220:36957] [error] CoreData: error:   File Device ID: 	0
+CoreData: error:   File Device ID: 	0
+2026-12-30 07:43:53.976578+0000 ForUS[11220:36957] [error] CoreData: error:   Device ID: 		16777229
+CoreData: error:   Device ID: 		16777229
+2026-12-30 07:43:53.976730+0000 ForUS[11220:36957] [error] CoreData: error:   File Size: 		2688 bytes
+CoreData: error:   File Size: 		2688 bytes
+2026-12-30 07:43:53.976796+0000 ForUS[11220:36957] [error] CoreData: error:   File inode: 		33067
+CoreData: error:   File inode: 		33067
+2026-12-30 07:43:53.976845+0000 ForUS[11220:36957] [error] CoreData: error:   File user ID: 		501
+CoreData: error:   File user ID: 		501
+2026-12-30 07:43:53.976893+0000 ForUS[11220:36957] [error] CoreData: error:   File group ID: 		20
+CoreData: error:   File group ID: 		20
+2026-12-30 07:43:53.976974+0000 ForUS[11220:36957] [error] CoreData: error:   File Permissions:
+CoreData: error:   File Permissions: 	
+2026-12-30 07:43:53.977026+0000 ForUS[11220:36957] [error] CoreData: error: d
+CoreData: error: d
+2026-12-30 07:43:53.978591+0000 ForUS[11220:36957] [error] CoreData: error:   700
+CoreData: error:   700
+2026-12-30 07:43:53.978669+0000 ForUS[11220:36957] [error] CoreData: error:   component is not a symbolic link
+CoreData: error:   component is not a symbolic link
+2026-12-30 07:43:53.978765+0000 ForUS[11220:36957] [error] CoreData: error:   component is readable
+CoreData: error:   component is readable
+2026-12-30 07:43:53.978852+0000 ForUS[11220:36957] [error] CoreData: error:   component is writeable
+CoreData: error:   component is writeable
+2026-12-30 07:43:53.978923+0000 ForUS[11220:36957] [error] CoreData: error: Information for /Users/runner/Library/Developer
+CoreData: error: Information for /Users/runner/Library/Developer
+2026-12-30 07:43:53.978977+0000 ForUS[11220:36957] [error] CoreData: error:   File Device ID: 	0
+CoreData: error:   File Device ID: 	0
+2026-12-30 07:43:53.979024+0000 ForUS[11220:36957] [error] CoreData: error:   Device ID: 		16777229
+CoreData: error:   Device ID: 		16777229
+2026-12-30 07:43:53.979759+0000 ForUS[11220:36957] [error] CoreData: error:   File Size: 		160 bytes
+CoreData: error:   File Size: 		160 bytes
+2026-12-30 07:43:53.979866+0000 ForUS[11220:36957] [error] CoreData: error:   File inode: 		2359997
+CoreData: error:   File inode: 		2359997
+2026-12-30 07:43:53.979917+0000 ForUS[11220:36957] [error] CoreData: error:   File user ID: 		501
+CoreData: error:   File user ID: 		501
+2026-12-30 07:43:53.979963+0000 ForUS[11220:36957] [error] CoreData: error:   File group ID: 		20
+CoreData: error:   File group ID: 		20
+2026-12-30 07:43:53.980004+0000 ForUS[11220:36957] [error] CoreData: error:   File Permissions:
+CoreData: error:   File Permissions: 	
+2026-12-30 07:43:53.980043+0000 ForUS[11220:36957] [error] CoreData: error: d
+CoreData: error: d
+2026-12-30 07:43:53.980196+0000 ForUS[11220:36957] [error] CoreData: error:   755
+CoreData: error:   755
+2026-12-30 07:43:53.980282+0000 ForUS[11220:36957] [error] CoreData: error:   component is not a symbolic link
+CoreData: error:   component is not a symbolic link
+2026-12-30 07:43:53.981018+0000 ForUS[11220:36957] [error] CoreData: error:   component is readable
+CoreData: error:   component is readable
+2026-12-30 07:43:53.981245+0000 ForUS[11220:36957] [error] CoreData: error:   component is writeable
+CoreData: error:   component is writeable
+2026-12-30 07:43:53.981465+0000 ForUS[11220:36957] [error] CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator
+CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator
+2026-12-30 07:43:53.981589+0000 ForUS[11220:36957] [error] CoreData: error:   File Device ID: 	0
+CoreData: error:   File Device ID: 	0
+2026-12-30 07:43:53.981656+0000 ForUS[11220:36957] [error] CoreData: error:   Device ID: 		16777229
+CoreData: error:   Device ID: 		16777229
+2026-12-30 07:43:53.981740+0000 ForUS[11220:36957] [error] CoreData: error:   File Size: 		160 bytes
+CoreData: error:   File Size: 		160 bytes
+2026-12-30 07:43:53.981797+0000 ForUS[11220:36957] [error] CoreData: error:   File inode: 		2360007
+CoreData: error:   File inode: 		2360007
+2026-12-30 07:43:53.982536+0000 ForUS[11220:36957] [error] CoreData: error:   File user ID: 		501
+CoreData: error:   File user ID: 		501
+2026-12-30 07:43:53.982593+0000 ForUS[11220:36957] [error] CoreData: error:   File group ID: 		20
+CoreData: error:   File group ID: 		20
+2026-12-30 07:43:53.982653+0000 ForUS[11220:36957] [error] CoreData: error:   File Permissions:
+CoreData: error:   File Permissions: 	
+2026-12-30 07:43:53.982703+0000 ForUS[11220:36957] [error] CoreData: error: d
+CoreData: error: d
+2026-12-30 07:43:53.982803+0000 ForUS[11220:36957] [error] CoreData: error:   755
+CoreData: error:   755
+2026-12-30 07:43:53.982854+0000 ForUS[11220:36957] [error] CoreData: error:   component is not a symbolic link
+CoreData: error:   component is not a symbolic link
+2026-12-30 07:43:53.983098+0000 ForUS[11220:36957] [error] CoreData: error:   component is readable
+CoreData: error:   component is readable
+2026-12-30 07:43:53.983209+0000 ForUS[11220:36957] [error] CoreData: error:   component is writeable
+CoreData: error:   component is writeable
+2026-12-30 07:43:53.984681+0000 ForUS[11220:36957] [error] CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator/Devices
+CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator/Devices
+2026-12-30 07:43:53.984996+0000 ForUS[11220:36957] [error] CoreData: error:   File Device ID: 	0
+CoreData: error:   File Device ID: 	0
+2026-12-30 07:43:53.985082+0000 ForUS[11220:36957] [error] CoreData: error:   Device ID: 		16777229
+CoreData: error:   Device ID: 		16777229
+2026-12-30 07:43:53.985124+0000 ForUS[11220:36957] [error] CoreData: error:   File Size: 		2016 bytes
+CoreData: error:   File Size: 		2016 bytes
+2026-12-30 07:43:53.985189+0000 ForUS[11220:36957] [error] CoreData: error:   File inode: 		2360041
+CoreData: error:   File inode: 		2360041
+2026-12-30 07:43:53.985241+0000 ForUS[11220:36957] [error] CoreData: error:   File user ID: 		501
+CoreData: error:   File user ID: 		501
+2026-12-30 07:43:53.986108+0000 ForUS[11220:36957] [error] CoreData: error:   File group ID: 		20
+CoreData: error:   File group ID: 		20
+2026-12-30 07:43:53.986786+0000 ForUS[11220:36957] [error] CoreData: error:   File Permissions:
+CoreData: error:   File Permissions: 	
+2026-12-30 07:43:53.986910+0000 ForUS[11220:36957] [error] CoreData: error: d
+CoreData: error: d
+2026-12-30 07:43:53.987021+0000 ForUS[11220:36957] [error] CoreData: error:   755
+CoreData: error:   755
+2026-12-30 07:43:53.987122+0000 ForUS[11220:36957] [error] CoreData: error:   component is not a symbolic link
+CoreData: error:   component is not a symbolic link
+2026-12-30 07:43:53.987316+0000 ForUS[11220:36957] [error] CoreData: error:   component is readable
+CoreData: error:   component is readable
+2026-12-30 07:43:53.987445+0000 ForUS[11220:36957] [error] CoreData: error:   component is writeable
+CoreData: error:   component is writeable
+2026-12-30 07:43:53.987582+0000 ForUS[11220:36957] [error] CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator/Devices/2842ADE0-EA39-4B18-B79F-3874B9EB5ECE
+CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator/Devices/2842ADE0-EA39-4B18-B79F-3874B9EB5ECE
+2026-12-30 07:43:53.989711+0000 ForUS[11220:36957] [error] CoreData: error:   File Device ID: 	0
+CoreData: error:   File Device ID: 	0
+2026-12-30 07:43:53.989870+0000 ForUS[11220:36957] [error] CoreData: error:   Device ID: 		16777229
+CoreData: error:   Device ID: 		16777229
+2026-12-30 07:43:53.989943+0000 ForUS[11220:36957] [error] CoreData: error:   File Size: 		160 bytes
+CoreData: error:   File Size: 		160 bytes
+2026-12-30 07:43:53.989995+0000 ForUS[11220:36957] [error] CoreData: error:   File inode: 		2382274
+CoreData: error:   File inode: 		2382274
+2026-12-30 07:43:53.990041+0000 ForUS[11220:36957] [error] CoreData: error:   File user ID: 		501
+CoreData: error:   File user ID: 		501
+2026-12-30 07:43:53.990082+0000 ForUS[11220:36957] [error] CoreData: error:   File group ID: 		20
+CoreData: error:   File group ID: 		20
+2026-12-30 07:43:53.992229+0000 ForUS[11220:36957] [error] CoreData: error:   File Permissions:
+CoreData: error:   File Permissions: 	
+2026-12-30 07:43:53.992320+0000 ForUS[11220:36957] [error] CoreData: error: d
+CoreData: error: d
+2026-12-30 07:43:53.992376+0000 ForUS[11220:36957] [error] CoreData: error:   755
+CoreData: error:   755
+2026-12-30 07:43:53.992422+0000 ForUS[11220:36957] [error] CoreData: error:   component is not a symbolic link
+CoreData: error:   component is not a symbolic link
+2026-12-30 07:43:53.992557+0000 ForUS[11220:36957] [error] CoreData: error:   component is readable
+CoreData: error:   component is readable
+2026-12-30 07:43:53.992622+0000 ForUS[11220:36957] [error] CoreData: error:   component is writeable
+CoreData: error:   component is writeable
+2026-12-30 07:43:53.992692+0000 ForUS[11220:36957] [error] CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator/Devices/2842ADE0-EA39-4B18-B79F-3874B9EB5ECE/data
+CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator/Devices/2842ADE0-EA39-4B18-B79F-3874B9EB5ECE/data
+2026-12-30 07:43:54.000296+0000 ForUS[11220:36957] [error] CoreData: error:   File Device ID: 	0
+CoreData: error:   File Device ID: 	0
+2026-12-30 07:43:54.000494+0000 ForUS[11220:36957] [error] CoreData: error:   Device ID: 		16777229
+CoreData: error:   Device ID: 		16777229
+2026-12-30 07:43:54.000568+0000 ForUS[11220:36957] [error] CoreData: error:   File Size: 		384 bytes
+CoreData: error:   File Size: 		384 bytes
+2026-12-30 07:43:54.000623+0000 ForUS[11220:36957] [error] CoreData: error:   File inode: 		2382275
+CoreData: error:   File inode: 		2382275
+2026-12-30 07:43:54.000667+0000 ForUS[11220:36957] [error] CoreData: error:   File user ID: 		501
+CoreData: error:   File user ID: 		501
+2026-12-30 07:43:54.000714+0000 ForUS[11220:36957] [error] CoreData: error:   File group ID: 		20
+CoreData: error:   File group ID: 		20
+2026-12-30 07:43:54.000757+0000 ForUS[11220:36957] [error] CoreData: error:   File Permissions:
+CoreData: error:   File Permissions: 	
+2026-12-30 07:43:54.002676+0000 ForUS[11220:36957] [error] CoreData: error: d
+CoreData: error: d
+2026-12-30 07:43:54.002849+0000 ForUS[11220:36957] [error] CoreData: error:   775
+CoreData: error:   775
+2026-12-30 07:43:54.002968+0000 ForUS[11220:36957] [error] CoreData: error:   component is not a symbolic link
+CoreData: error:   component is not a symbolic link
+2026-12-30 07:43:54.003098+0000 ForUS[11220:36957] [error] CoreData: error:   component is readable
+CoreData: error:   component is readable
+2026-12-30 07:43:54.003355+0000 ForUS[11220:36957] [error] CoreData: error:   component is writeable
+CoreData: error:   component is writeable
+2026-12-30 07:43:54.003449+0000 ForUS[11220:36957] [error] CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator/Devices/2842ADE0-EA39-4B18-B79F-3874B9EB5ECE/data/Containers
+CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator/Devices/2842ADE0-EA39-4B18-B79F-3874B9EB5ECE/data/Containers
+2026-12-30 07:43:54.028072+0000 ForUS[11220:36957] [error] CoreData: error:   File Device ID: 	0
+CoreData: error:   File Device ID: 	0
+2026-12-30 07:43:54.028346+0000 ForUS[11220:36957] [error] CoreData: error:   Device ID: 		16777229
+CoreData: error:   Device ID: 		16777229
+2026-12-30 07:43:54.028461+0000 ForUS[11220:36957] [error] CoreData: error:   File Size: 		224 bytes
+CoreData: error:   File Size: 		224 bytes
+2026-12-30 07:43:54.028529+0000 ForUS[11220:36957] [error] CoreData: error:   File inode: 		3094930
+CoreData: error:   File inode: 		3094930
+2026-12-30 07:43:54.028585+0000 ForUS[11220:36957] [error] CoreData: error:   File user ID: 		501
+CoreData: error:   File user ID: 		501
+2026-12-30 07:43:54.028636+0000 ForUS[11220:36957] [error] CoreData: error:   File group ID: 		20
+CoreData: error:   File group ID: 		20
+2026-12-30 07:43:54.028682+0000 ForUS[11220:36957] [error] CoreData: error:   File Permissions:
+CoreData: error:   File Permissions: 	
+2026-12-30 07:43:54.028791+0000 ForUS[11220:36957] [error] CoreData: error: d
+CoreData: error: d
+2026-12-30 07:43:54.029174+0000 ForUS[11220:36957] [error] CoreData: error:   755
+CoreData: error:   755
+2026-12-30 07:43:54.029232+0000 ForUS[11220:36957] [error] CoreData: error:   component is not a symbolic link
+CoreData: error:   component is not a symbolic link
+2026-12-30 07:43:54.029588+0000 ForUS[11220:36957] [error] CoreData: error:   component is readable
+CoreData: error:   component is readable
+2026-12-30 07:43:54.029728+0000 ForUS[11220:36957] [error] CoreData: error:   component is writeable
+CoreData: error:   component is writeable
+2026-12-30 07:43:54.029848+0000 ForUS[11220:36957] [error] CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator/Devices/2842ADE0-EA39-4B18-B79F-3874B9EB5ECE/data/Containers/Data
+CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator/Devices/2842ADE0-EA39-4B18-B79F-3874B9EB5ECE/data/Containers/Data
+2026-12-30 07:43:54.030006+0000 ForUS[11220:36957] [error] CoreData: error:   File Device ID: 	0
+CoreData: error:   File Device ID: 	0
+2026-12-30 07:43:54.030337+0000 ForUS[11220:36957] [error] CoreData: error:   Device ID: 		16777229
+CoreData: error:   Device ID: 		16777229
+2026-12-30 07:43:54.030391+0000 ForUS[11220:36957] [error] CoreData: error:   File Size: 		192 bytes
+CoreData: error:   File Size: 		192 bytes
+2026-12-30 07:43:54.030437+0000 ForUS[11220:36957] [error] CoreData: error:   File inode: 		3094950
+CoreData: error:   File inode: 		3094950
+2026-12-30 07:43:54.030532+0000 ForUS[11220:36957] [error] CoreData: error:   File user ID: 		501
+CoreData: error:   File user ID: 		501
+2026-12-30 07:43:54.030594+0000 ForUS[11220:36957] [error] CoreData: error:   File group ID: 		20
+CoreData: error:   File group ID: 		20
+2026-12-30 07:43:54.030644+0000 ForUS[11220:36957] [error] CoreData: error:   File Permissions:
+CoreData: error:   File Permissions: 	
+2026-12-30 07:43:54.030695+0000 ForUS[11220:36957] [error] CoreData: error: d
+CoreData: error: d
+2026-12-30 07:43:54.031278+0000 ForUS[11220:36957] [error] CoreData: error:   755
+CoreData: error:   755
+2026-12-30 07:43:54.031352+0000 ForUS[11220:36957] [error] CoreData: error:   component is not a symbolic link
+CoreData: error:   component is not a symbolic link
+2026-12-30 07:43:54.031462+0000 ForUS[11220:36957] [error] CoreData: error:   component is readable
+CoreData: error:   component is readable
+2026-12-30 07:43:54.031542+0000 ForUS[11220:36957] [error] CoreData: error:   component is writeable
+CoreData: error:   component is writeable
+2026-12-30 07:43:54.031660+0000 ForUS[11220:36957] [error] CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator/Devices/2842ADE0-EA39-4B18-B79F-3874B9EB5ECE/data/Containers/Data/Application
+CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator/Devices/2842ADE0-EA39-4B18-B79F-3874B9EB5ECE/data/Containers/Data/Application
+2026-12-30 07:43:54.031725+0000 ForUS[11220:36957] [error] CoreData: error:   File Device ID: 	0
+CoreData: error:   File Device ID: 	0
+2026-12-30 07:43:54.032449+0000 ForUS[11220:36957] [error] CoreData: error:   Device ID: 		16777229
+CoreData: error:   Device ID: 		16777229
+2026-12-30 07:43:54.032513+0000 ForUS[11220:36957] [error] CoreData: error:   File Size: 		4768 bytes
+CoreData: error:   File Size: 		4768 bytes
+2026-12-30 07:43:54.032561+0000 ForUS[11220:36957] [error] CoreData: error:   File inode: 		3095138
+CoreData: error:   File inode: 		3095138
+2026-12-30 07:43:54.032613+0000 ForUS[11220:36957] [error] CoreData: error:   File user ID: 		501
+CoreData: error:   File user ID: 		501
+2026-12-30 07:43:54.032663+0000 ForUS[11220:36957] [error] CoreData: error:   File group ID: 		20
+CoreData: error:   File group ID: 		20
+2026-12-30 07:43:54.032704+0000 ForUS[11220:36957] [error] CoreData: error:   File Permissions:
+CoreData: error:   File Permissions: 	
+2026-12-30 07:43:54.032753+0000 ForUS[11220:36957] [error] CoreData: error: d
+CoreData: error: d
+2026-12-30 07:43:54.032807+0000 ForUS[11220:36957] [error] CoreData: error:   755
+CoreData: error:   755
+2026-12-30 07:43:54.033407+0000 ForUS[11220:36957] [error] CoreData: error:   component is not a symbolic link
+CoreData: error:   component is not a symbolic link
+2026-12-30 07:43:54.033525+0000 ForUS[11220:36957] [error] CoreData: error:   component is readable
+CoreData: error:   component is readable
+2026-12-30 07:43:54.033594+0000 ForUS[11220:36957] [error] CoreData: error:   component is writeable
+CoreData: error:   component is writeable
+2026-12-30 07:43:54.033811+0000 ForUS[11220:36957] [error] CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator/Devices/2842ADE0-EA39-4B18-B79F-3874B9EB5ECE/data/Containers/Data/Application/9F1D135F-1518-4B29-A448-400FF4B3D031
+CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator/Devices/2842ADE0-EA39-4B18-B79F-3874B9EB5ECE/data/Containers/Data/Application/9F1D135F-1518-4B29-A448-400FF4B3D031
+2026-12-30 07:43:54.033996+0000 ForUS[11220:36957] [error] CoreData: error:   File Device ID: 	0
+CoreData: error:   File Device ID: 	0
+2026-12-30 07:43:54.034542+0000 ForUS[11220:36957] [error] CoreData: error:   Device ID: 		16777229
+CoreData: error:   Device ID: 		16777229
+2026-12-30 07:43:54.034604+0000 ForUS[11220:36957] [error] CoreData: error:   File Size: 		224 bytes
+CoreData: error:   File Size: 		224 bytes
+2026-12-30 07:43:54.034664+0000 ForUS[11220:36957] [error] CoreData: error:   File inode: 		3126600
+CoreData: error:   File inode: 		3126600
+2026-12-30 07:43:54.034708+0000 ForUS[11220:36957] [error] CoreData: error:   File user ID: 		501
+CoreData: error:   File user ID: 		501
+2026-12-30 07:43:54.034760+0000 ForUS[11220:36957] [error] CoreData: error:   File group ID: 		20
+CoreData: error:   File group ID: 		20
+2026-12-30 07:43:54.034818+0000 ForUS[11220:36957] [error] CoreData: error:   File Permissions:
+CoreData: error:   File Permissions: 	
+2026-12-30 07:43:54.034858+0000 ForUS[11220:36957] [error] CoreData: error: d
+CoreData: error: d
+2026-12-30 07:43:54.034977+0000 ForUS[11220:36957] [error] CoreData: error:   755
+CoreData: error:   755
+2026-12-30 07:43:54.035366+0000 ForUS[11220:36957] [error] CoreData: error:   component is not a symbolic link
+CoreData: error:   component is not a symbolic link
+2026-12-30 07:43:54.035468+0000 ForUS[11220:36957] [error] CoreData: error:   component is readable
+CoreData: error:   component is readable
+2026-12-30 07:43:54.035536+0000 ForUS[11220:36957] [error] CoreData: error:   component is writeable
+CoreData: error:   component is writeable
+2026-12-30 07:43:54.035601+0000 ForUS[11220:36957] [error] CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator/Devices/2842ADE0-EA39-4B18-B79F-3874B9EB5ECE/data/Containers/Data/Application/9F1D135F-1518-4B29-A448-400FF4B3D031/Library
+CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator/Devices/2842ADE0-EA39-4B18-B79F-3874B9EB5ECE/data/Containers/Data/Application/9F1D135F-1518-4B29-A448-400FF4B3D031/Library
+2026-12-30 07:43:54.035676+0000 ForUS[11220:36957] [error] CoreData: error:   File Device ID: 	0
+CoreData: error:   File Device ID: 	0
+2026-12-30 07:43:54.036209+0000 ForUS[11220:36957] [error] CoreData: error:   Device ID: 		16777229
+CoreData: error:   Device ID: 		16777229
+2026-12-30 07:43:54.036363+0000 ForUS[11220:36957] [error] CoreData: error:   File Size: 		160 bytes
+CoreData: error:   File Size: 		160 bytes
+2026-12-30 07:43:54.036472+0000 ForUS[11220:36957] [error] CoreData: error:   File inode: 		3126602
+CoreData: error:   File inode: 		3126602
+2026-12-30 07:43:54.036575+0000 ForUS[11220:36957] [error] CoreData: error:   File user ID: 		501
+CoreData: error:   File user ID: 		501
+2026-12-30 07:43:54.036631+0000 ForUS[11220:36957] [error] CoreData: error:   File group ID: 		20
+CoreData: error:   File group ID: 		20
+2026-12-30 07:43:54.036681+0000 ForUS[11220:36957] [error] CoreData: error:   File Permissions:
+CoreData: error:   File Permissions: 	
+2026-12-30 07:43:54.036724+0000 ForUS[11220:36957] [error] CoreData: error: d
+CoreData: error: d
+2026-12-30 07:43:54.038132+0000 ForUS[11220:36957] [error] CoreData: error:   755
+CoreData: error:   755
+2026-12-30 07:43:54.038276+0000 ForUS[11220:36957] [error] CoreData: error:   component is not a symbolic link
+CoreData: error:   component is not a symbolic link
+2026-12-30 07:43:54.038475+0000 ForUS[11220:36957] [error] CoreData: error:   component is readable
+CoreData: error:   component is readable
+2026-12-30 07:43:54.038675+0000 ForUS[11220:36957] [error] CoreData: error:   component is writeable
+CoreData: error:   component is writeable
+2026-12-30 07:43:54.038758+0000 ForUS[11220:36957] [error] CoreData: error: Failed to stat path '/Users/runner/Library/Developer/CoreSimulator/Devices/2842ADE0-EA39-4B18-B79F-3874B9EB5ECE/data/Containers/Data/Application/9F1D135F-1518-4B29-A448-400FF4B3D031/Library/Application Support', errno 2 / No such file or directory.
+CoreData: error: Failed to stat path '/Users/runner/Library/Developer/CoreSimulator/Devices/2842ADE0-EA39-4B18-B79F-3874B9EB5ECE/data/Containers/Data/Application/9F1D135F-1518-4B29-A448-400FF4B3D031/Library/Application Support', errno 2 / No such file or directory.
+2026-12-30 07:43:54.040019+0000 ForUS[11220:36957] [error] CoreData: error:   Sandbox access to file-write-create denied
+CoreData: error:   Sandbox access to file-write-create denied
+2026-12-30 07:43:54.042696+0000 ForUS[11220:36957] [error] CoreData: error: addPersistentStoreWithType:configuration:URL:options:error: returned error NSCocoaErrorDomain (512)
+CoreData: error: addPersistentStoreWithType:configuration:URL:options:error: returned error NSCocoaErrorDomain (512)
+2026-12-30 07:43:54.043020+0000 ForUS[11220:36957] [error] CoreData: error: userInfo:
+CoreData: error: userInfo:
+2026-12-30 07:43:54.043124+0000 ForUS[11220:36957] [error] CoreData: error: 	reason : Failed to create file; code = 2
+CoreData: error: 	reason : Failed to create file; code = 2
+2026-12-30 07:43:54.043196+0000 ForUS[11220:36957] [error] CoreData: error: storeType: SQLite
+CoreData: error: storeType: SQLite
+2026-12-30 07:43:54.043266+0000 ForUS[11220:36957] [error] CoreData: error: configuration: default
+CoreData: error: configuration: default
+2026-12-30 07:43:54.043356+0000 ForUS[11220:36957] [error] CoreData: error: URL: file:///Users/runner/Library/Developer/CoreSimulator/Devices/2842ADE0-EA39-4B18-B79F-3874B9EB5ECE/data/Containers/Data/Application/9F1D135F-1518-4B29-A448-400FF4B3D031/Library/Application%20Support/default.store
+CoreData: error: URL: file:///Users/runner/Library/Developer/CoreSimulator/Devices/2842ADE0-EA39-4B18-B79F-3874B9EB5ECE/data/Containers/Data/Application/9F1D135F-1518-4B29-A448-400FF4B3D031/Library/Application%20Support/default.store
+2026-12-30 07:43:54.052015+0000 ForUS[11220:36957] [error] CoreData: error: <NSPersistentStoreCoordinator: 0x107139300>: Attempting recovery from error encountered during addPersistentStore: 0x107068240 Error Domain=NSCocoaErrorDomain Code=512 "파일을 저장할 수 없습니다." UserInfo={reason=Failed to create file; code = 2}
+CoreData: error: <NSPersistentStoreCoordinator: 0x107139300>: Attempting recovery from error encountered during addPersistentStore: 0x107068240 Error Domain=NSCocoaErrorDomain Code=512 "파일을 저장할 수 없습니다." UserInfo={reason=Failed to create file; code = 2}
+2026-12-30 07:43:54.052653+0000 ForUS[11220:36957] [error] CoreData: error: During recovery, parent directory path reported as missing
+CoreData: error: During recovery, parent directory path reported as missing
+2026-12-30 07:43:54.065326+0000 ForUS[11220:36957] [error] CoreData: error: Recovery attempt while adding <NSPersistentStoreDescription: 0x107068240> (type: SQLite, url: file:///Users/runner/Library/Developer/CoreSimulator/Devices/2842ADE0-EA39-4B18-B79F-3874B9EB5ECE/data/Containers/Data/Application/9F1D135F-1518-4B29-A448-400FF4B3D031/Library/Application%20Support/default.store) was successful!
+CoreData: error: Recovery attempt while adding <NSPersistentStoreDescription: 0x107068240> (type: SQLite, url: file:///Users/runner/Library/Developer/CoreSimulator/Devices/2842ADE0-EA39-4B18-B79F-3874B9EB5ECE/data/Containers/Data/Application/9F1D135F-1518-4B29-A448-400FF4B3D031/Library/Application%20Support/default.store) was successful!
+Test Case '-[ForUSTests.GlanceViewTests testNotificationGetsThePartnersName]' started.
+Test Case '-[ForUSTests.GlanceViewTests testNotificationGetsThePartnersName]' passed (0.021 seconds).
+Test Case '-[ForUSTests.GlanceViewTests testPictures]' started.
+Test Case '-[ForUSTests.GlanceViewTests testPictures]' passed (1.553 seconds).
+Test Case '-[ForUSTests.GlanceViewTests testSharedPlace]' started.
+Test Case '-[ForUSTests.GlanceViewTests testSharedPlace]' passed (0.002 seconds).
+Test Case '-[ForUSTests.ReportTests testAnswerReachesTheScreen]' started.
+Test Case '-[ForUSTests.ReportTests testAnswerReachesTheScreen]' passed (0.519 seconds).
+Test Case '-[ForUSTests.ReportTests testBannerCanBePutAway]' started.
+Test Case '-[ForUSTests.ReportTests testBannerCanBePutAway]' passed (0.316 seconds).
+Test Case '-[ForUSTests.ReportTests testDarkTints]' started.
+Test Case '-[ForUSTests.ReportTests testDarkTints]' passed (16.497 seconds).
+Test Case '-[ForUSTests.ReportTests testEveryKeepsake]' started.
+Test Case '-[ForUSTests.ReportTests testEveryKeepsake]' passed (1.867 seconds).
+Test Case '-[ForUSTests.ReportTests testEverySlideOfEverySeason]' started.
+Test Case '-[ForUSTests.ReportTests testEverySlideOfEverySeason]' passed (2.703 seconds).
+Test Case '-[ForUSTests.ReportTests testSharedPictureHidesNicknameAndWords]' started.
+Test Case '-[ForUSTests.ReportTests testSharedPictureHidesNicknameAndWords]' passed (0.600 seconds).
+Test Case '-[ForUSTests.ReportTests testTodayOnly]' started.
+Test Case '-[ForUSTests.ReportTests testTodayOnly]' passed (0.597 seconds).
+Test Case '-[ForUSTests.SpeedTests testThirtyThousandMessages]' started.
+SPEED 앱을 켜고 최근 대화 읽기: 21ms
+SPEED 글 보내기: 32ms
+SPEED 지난 대화 90개 더 읽기: 39ms
+SPEED 한 달 사진 찾기: 17ms
+SPEED 밀린 말 200개 받기: 246ms
+SPEED 대화 11,000건인 계절의 리포트 만들기: 2265ms
+SPEED 공유 그림(1080×1920) 그리기: 3ms
+SPEED 2년 전 첫 말까지 거슬러 가기: 1049ms
+SPEED 그 상태에서 글 보내기: 65ms
+Test Case '-[ForUSTests.SpeedTests testThirtyThousandMessages]' passed (8.853 seconds).
+Test Case '-[ForUSTests.StoreTests testAIHearsOnlyWhatWasAllowed]' started.
+Test Case '-[ForUSTests.StoreTests testAIHearsOnlyWhatWasAllowed]' passed (0.135 seconds).
+Test Case '-[ForUSTests.StoreTests testAStormKeepsEveryMessageOnceInTheSameOrder]' started.
+Test Case '-[ForUSTests.StoreTests testAStormKeepsEveryMessageOnceInTheSameOrder]' passed (0.453 seconds).
+Test Case '-[ForUSTests.StoreTests testBothPhonesAgreeWhenTheyChangeTheSamePlanAtOnce]' started.
+Test Case '-[ForUSTests.StoreTests testBothPhonesAgreeWhenTheyChangeTheSamePlanAtOnce]' passed (0.067 seconds).
+Test Case '-[ForUSTests.StoreTests testBothPhonesSeeTheSamePlay]' started.
+Test Case '-[ForUSTests.StoreTests testBothPhonesSeeTheSamePlay]' passed (0.037 seconds).
+Test Case '-[ForUSTests.StoreTests testCourseGoesOnBothCalendars]' started.
+Test Case '-[ForUSTests.StoreTests testCourseGoesOnBothCalendars]' passed (0.041 seconds).
+Test Case '-[ForUSTests.StoreTests testCourseIsMade]' started.
+Test Case '-[ForUSTests.StoreTests testCourseIsMade]' passed (0.028 seconds).
+Test Case '-[ForUSTests.StoreTests testDeletedPlanComesBackOnBothPhones]' started.
+Test Case '-[ForUSTests.StoreTests testDeletedPlanComesBackOnBothPhones]' passed (0.047 seconds).
+Test Case '-[ForUSTests.StoreTests testEditedPlanChangesOnBothPhones]' started.
+Test Case '-[ForUSTests.StoreTests testEditedPlanChangesOnBothPhones]' passed (0.035 seconds).
+Test Case '-[ForUSTests.StoreTests testEverythingSurvivesRestart]' started.
+Test Case '-[ForUSTests.StoreTests testEverythingSurvivesRestart]' passed (0.055 seconds).
+Test Case '-[ForUSTests.StoreTests testFirstDayIsShared]' started.
+Test Case '-[ForUSTests.StoreTests testFirstDayIsShared]' passed (0.021 seconds).
+Test Case '-[ForUSTests.StoreTests testGrownOnTheEighteenthBirthday]' started.
+Test Case '-[ForUSTests.StoreTests testGrownOnTheEighteenthBirthday]' passed (0.019 seconds).
+Test Case '-[ForUSTests.StoreTests testLeavingClearsOnlyMyPhone]' started.
+Test Case '-[ForUSTests.StoreTests testLeavingClearsOnlyMyPhone]' passed (1.056 seconds).
+Test Case '-[ForUSTests.StoreTests testLinkSharesNameAndColor]' started.
+Test Case '-[ForUSTests.StoreTests testLinkSharesNameAndColor]' passed (0.024 seconds).
+Test Case '-[ForUSTests.StoreTests testLinksOpenTheRightPlace]' started.
+Test Case '-[ForUSTests.StoreTests testLinksOpenTheRightPlace]' passed (0.025 seconds).
+Test Case '-[ForUSTests.StoreTests testLockedScreenDoesNotReadMessages]' started.
+Test Case '-[ForUSTests.StoreTests testLockedScreenDoesNotReadMessages]' passed (0.041 seconds).
+Test Case '-[ForUSTests.StoreTests testManyReadsFitInEnvelopes]' started.
+Test Case '-[ForUSTests.StoreTests testManyReadsFitInEnvelopes]' passed (3.457 seconds).
+Test Case '-[ForUSTests.StoreTests testMapFindsKoreanPlaces]' started.
+MAP 서울숲: 2곳 ["37.5446,127.0398", "37.5575,126.9732"]
+MAP 성수역: 1곳 ["37.5444,127.0561"]
+MAP 남산서울타워: 1곳 ["37.5512,126.9882"]
+MAP 어니언 성수: 1곳 ["37.5447,127.0581"]
+MAP 대림창고: 1곳 ["37.5418,127.0565"]
+MAP 코엑스: 3곳 ["37.5126,127.0588", "37.5100,127.0602"]
+MAP 해운대: 5곳 ["35.1588,129.1615", "35.1602,129.1600"]
+MAP 북촌한옥마을: 1곳 ["37.5788,126.9851"]
+MAP 성수동 카페: 0곳 []
+MAP 롯데월드타워: 1곳 ["37.5121,127.1027"]
+MAP 고른 곳: ["서울숲=있음", "성수역=있음", "남산서울타워=있음", "어니언 성수=있음", "대림창고=있음", "코엑스=있음", "해운대=없음", "북촌한옥마을=있음", "성수동 카페=없음", "롯데월드타워=있음"]
+Test Case '-[ForUSTests.StoreTests testMapFindsKoreanPlaces]' passed (0.662 seconds).
+Test Case '-[ForUSTests.StoreTests testMessageIsDeliveredThenRead]' started.
+Test Case '-[ForUSTests.StoreTests testMessageIsDeliveredThenRead]' passed (0.050 seconds).
+Test Case '-[ForUSTests.StoreTests testNewPhoneGetsNamesAndPlansBack]' started.
+Test Case '-[ForUSTests.StoreTests testNewPhoneGetsNamesAndPlansBack]' passed (0.046 seconds).
+Test Case '-[ForUSTests.StoreTests testNothingIsLostOrDoubledWhenTheLineDrops]' started.
+Test Case '-[ForUSTests.StoreTests testNothingIsLostOrDoubledWhenTheLineDrops]' passed (0.049 seconds).
+Test Case '-[ForUSTests.StoreTests testNotificationsFollowTheSettings]' started.
+Test Case '-[ForUSTests.StoreTests testNotificationsFollowTheSettings]' passed (0.222 seconds).
+Test Case '-[ForUSTests.StoreTests testOldMessageCanBeFoundAgain]' started.
+Test Case '-[ForUSTests.StoreTests testOldMessageCanBeFoundAgain]' passed (0.317 seconds).
+Test Case '-[ForUSTests.StoreTests testOnlyRecentMessagesAreLoaded]' started.
+Test Case '-[ForUSTests.StoreTests testOnlyRecentMessagesAreLoaded]' passed (0.232 seconds).
+Test Case '-[ForUSTests.StoreTests testOnlyTheSamePersonGetsTheTalkBack]' started.
+Test Case '-[ForUSTests.StoreTests testOnlyTheSamePersonGetsTheTalkBack]' passed (0.672 seconds).
+Test Case '-[ForUSTests.StoreTests testPadIsSavedAsWritten]' started.
+Test Case '-[ForUSTests.StoreTests testPadIsSavedAsWritten]' passed (0.033 seconds).
+Test Case '-[ForUSTests.StoreTests testPhotoIsShrunk]' started.
+2026-12-30 07:44:42.640269+0000 ForUS[11220:36957] [ForUS] CGImageSourceCreateThumbnailAtIndex:5278: *** ERROR: CGImageSourceCreateThumbnailAtIndex[0] - 'n/a ' - failed to create thumbnail [-50] {alw:1, abs: -1 tra:1 max:1280}
+Test Case '-[ForUSTests.StoreTests testPhotoIsShrunk]' passed (0.098 seconds).
+Test Case '-[ForUSTests.StoreTests testPhotoReachesTheOtherPhoneAndLeavesTheServer]' started.
+Test Case '-[ForUSTests.StoreTests testPhotoReachesTheOtherPhoneAndLeavesTheServer]' passed (0.065 seconds).
+Test Case '-[ForUSTests.StoreTests testPhotoThatExpiredIsNotCounted]' started.
+Test Case '-[ForUSTests.StoreTests testPhotoThatExpiredIsNotCounted]' passed (0.045 seconds).
+Test Case '-[ForUSTests.StoreTests testPlansAreSharedAndNotesAreNot]' started.
+Test Case '-[ForUSTests.StoreTests testPlansAreSharedAndNotesAreNot]' passed (0.054 seconds).
+Test Case '-[ForUSTests.StoreTests testPlanWrittenByHandIsShared]' started.
+Test Case '-[ForUSTests.StoreTests testPlanWrittenByHandIsShared]' passed (0.027 seconds).
+Test Case '-[ForUSTests.StoreTests testPrivateNumbersAreHiddenInMemory]' started.
+Test Case '-[ForUSTests.StoreTests testPrivateNumbersAreHiddenInMemory]' passed (1.305 seconds).
+Test Case '-[ForUSTests.StoreTests testProfileReachesPartnerOnceEditingEnds]' started.
+Test Case '-[ForUSTests.StoreTests testProfileReachesPartnerOnceEditingEnds]' passed (0.046 seconds).
+Test Case '-[ForUSTests.StoreTests testQuietPhoneAsksLessOften]' started.
+Test Case '-[ForUSTests.StoreTests testQuietPhoneAsksLessOften]' passed (2.365 seconds).
+Test Case '-[ForUSTests.StoreTests testSettingsStayOnThisPhone]' started.
+Test Case '-[ForUSTests.StoreTests testSettingsStayOnThisPhone]' passed (0.563 seconds).
+Test Case '-[ForUSUITests.ScreenTests testBandFolds]' started.
+Test Case '-[ForUSUITests.ScreenTests testBandFolds]' passed (95.206 seconds).
+Test Case '-[ForUSUITests.ScreenTests testCalmColors]' started.
+Test Case '-[ForUSUITests.ScreenTests testCalmColors]' passed (51.100 seconds).
+Test Case '-[ForUSUITests.ScreenTests testChat]' started.
+Test Case '-[ForUSUITests.ScreenTests testChat]' passed (38.254 seconds).
+Test Case '-[ForUSUITests.ScreenTests testCourse]' started.
+Test Case '-[ForUSUITests.ScreenTests testCourse]' passed (46.212 seconds).
+Test Case '-[ForUSUITests.ScreenTests testFlag]' started.
+Test Case '-[ForUSUITests.ScreenTests testFlag]' passed (45.021 seconds).
+Test Case '-[ForUSUITests.ScreenTests testJoin]' started.
+Test Case '-[ForUSUITests.ScreenTests testJoin]' passed (20.903 seconds).
+Test Case '-[ForUSUITests.ScreenTests testLock]' started.
+Test Case '-[ForUSUITests.ScreenTests testLock]' passed (12.986 seconds).
+Test Case '-[ForUSUITests.ScreenTests testLook]' started.
+Test Case '-[ForUSUITests.ScreenTests testLook]' passed (71.801 seconds).
+Test Case '-[ForUSUITests.ScreenTests testManyLines]' started.
+Test Case '-[ForUSUITests.ScreenTests testManyLines]' passed (20.470 seconds).
+Test Case '-[ForUSUITests.ScreenTests testOddPairs]' started.
+Test Case '-[ForUSUITests.ScreenTests testOddPairs]' passed (45.920 seconds).
+Test Case '-[ForUSUITests.ScreenTests testPhoto]' started.
+Test Case '-[ForUSUITests.ScreenTests testPhoto]' passed (33.413 seconds).
+Test Case '-[ForUSUITests.ScreenTests testPhotoPage]' started.
+Test Case '-[ForUSUITests.ScreenTests testPhotoPage]' passed (75.403 seconds).
+Test Case '-[ForUSUITests.ScreenTests testPlan]' started.
+Test Case '-[ForUSUITests.ScreenTests testPlan]' passed (47.803 seconds).
+Test Case '-[ForUSUITests.ScreenTests testProfile]' started.
+Test Case '-[ForUSUITests.ScreenTests testProfile]' passed (41.974 seconds).
+Test Case '-[ForUSUITests.ScreenTests testScrollStartingOnBubble]' started.
+Test Case '-[ForUSUITests.ScreenTests testScrollStartingOnBubble]' passed (23.717 seconds).
+** TEST EXECUTE SUCCEEDED **

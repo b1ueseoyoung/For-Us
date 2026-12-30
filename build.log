@@ -1,0 +1,7 @@
+** TEST BUILD SUCCEEDED **
+/Users/runner/work/For-Us/For-Us/ios/App/Notify.swift:5:65: warning: conformance of 'Notify' to protocol 'UNUserNotificationCenterDelegate' crosses into main actor-isolated code and can cause data races; this is an error in the Swift 6 language mode
+Executable=/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/ForUS.app/ForUS
+[Dict]
+ForUSPush.appex
+ForUSTests.xctest
+ForUSWidget.appex
