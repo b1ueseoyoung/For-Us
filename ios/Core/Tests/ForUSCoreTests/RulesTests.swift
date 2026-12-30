@@ -119,6 +119,16 @@ final class RulesTests: XCTestCase {
         XCTAssertEqual((0...3).map { Pace.turns(tied: false, online: false, quiet: $0) }, [1, 2, 4, 4]); XCTAssertEqual(Pace.turns(tied: true, online: true, quiet: 0), 12)
     }
 
+    /// 웹 버전이 보내는 모양(web/test/envelopes.json)을 하나도 빠뜨리지 않고 읽는다
+    func testReadsWhatTheWebWrites() throws {
+        let root = (0..<5).reduce(URL(fileURLWithPath: #filePath)) { u, _ in u.deletingLastPathComponent() }
+        let all = try JSONDecoder().decode([Envelope.Body].self, from: Data(contentsOf: root.appendingPathComponent("web/test/envelopes.json"))), id = UUID(uuidString: "3F0C6C1E-0000-4000-8000-000000000001")!
+        XCTAssertEqual(all.map(\.kind), ["text", "react", "react", "read", "got", "hi", "card", "card", "start", "plan", "plan", "unplan"])
+        XCTAssertEqual(all[1], .react(id, "❤️")); XCTAssertEqual(all[2], .react(id, nil)); XCTAssertEqual(all[4], .got([id], [Date(timeIntervalSinceReferenceDate: 820_317_600.123)]))
+        XCTAssertEqual(all[6].card, Card(name: "지우", tint: .navy, line: "오늘은 칼퇴", birth: Date(timeIntervalSinceReferenceDate: -87_091_200))); XCTAssertEqual(all[7].card?.tint, .charcoal)
+        let p = try XCTUnwrap(all[9].plan); XCTAssertEqual([p.label, p.place], ["우동 데이트", "성수"]); XCTAssertEqual(p.from, id); XCTAssertEqual(p.yours, true); XCTAssertTrue(p.when.hasTime); XCTAssertEqual(all[11].refs, [p.id])
+    }
+
     /// 한 번에 받는 200개의 답이 봉투 하나(16KB)에 담기고, 때가 그대로 돌아온다. 긴 글은 그림 글자를 반으로 자르지 않고 줄인다
     func testReceiptsAndLongTextFitInOneEnvelope() throws {
         let got = Envelope.Body.got((0..<200).map { _ in UUID() }, (0..<200).map { Date(timeIntervalSince1970: 1_798_000_000.123 + Double($0) * 0.137) }), json = try JSONEncoder().encode(got)

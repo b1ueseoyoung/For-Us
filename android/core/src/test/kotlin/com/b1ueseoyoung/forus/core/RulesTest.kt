@@ -137,6 +137,15 @@ class RulesTest {
         assertEquals("voice", Wire.decodeFromString(Envelope.serializer(), """{"id":"1f0c1a52-6f0a-4c70-9a6b-0d1f1a2b3c4d","at":1.798e12,"body":{"kind":"voice","seconds":3}}""").body.kind)
     }
 
+    /** 웹 버전이 보내는 모양(web/test/envelopes.json)을 하나도 빠뜨리지 않고 읽는다 */
+    @Test fun readsWhatTheWebWrites() {
+        val all = Wire.decodeFromString(kotlinx.serialization.builtins.ListSerializer(Envelope.Body.serializer()), java.io.File("../../web/test/envelopes.json").readText()); val id = UUID.fromString("3f0c6c1e-0000-4000-8000-000000000001")
+        assertEquals(listOf("text", "react", "react", "read", "got", "hi", "card", "card", "start", "plan", "plan", "unplan"), all.map { it.kind })
+        assertEquals("❤️", all[1].emoji); assertEquals(null, all[2].emoji); assertEquals(listOf(id), all[4].refs); assertEquals(820_317_600_123 + 978_307_200_000, all[4].times!!.single().toEpochMilli())
+        assertEquals(Tint.NAVY, all[6].card!!.tint); assertEquals(Tint.CHARCOAL, all[7].card!!.tint)
+        val p = all[9].plan!!; assertEquals(listOf("우동 데이트", "성수"), listOf(p.label, p.place)); assertEquals(id, p.from); assertEquals(true, p.yours); assertEquals(true, p.time.hasTime); assertEquals(listOf(p.id), all[11].refs)
+    }
+
     /** 한 번에 받는 200개의 답이 봉투 하나(16KB)에 담기고, 때가 그대로 돌아온다 */
     @Test fun receiptsFitInOneEnvelope() {
         val got = Envelope.Body.got(List(200) { UUID.randomUUID() }, List(200) { Instant.ofEpochMilli(1_798_000_000_123 + it * 137L) })

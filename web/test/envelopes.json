@@ -1,0 +1,14 @@
+[
+  { "kind": "text", "text": "좋아!\n거기서 보자 👨‍👩‍👧" },
+  { "kind": "react", "refs": ["3f0c6c1e-0000-4000-8000-000000000001"], "emoji": "❤️" },
+  { "kind": "react", "refs": ["3f0c6c1e-0000-4000-8000-000000000001"] },
+  { "kind": "read", "refs": ["3f0c6c1e-0000-4000-8000-000000000001"] },
+  { "kind": "got", "refs": ["3f0c6c1e-0000-4000-8000-000000000001"], "times": [820317600.123] },
+  { "kind": "hi" },
+  { "kind": "card", "card": { "name": "지우", "tint": "navy", "line": "오늘은 칼퇴", "birth": -87091200 } },
+  { "kind": "card", "card": { "name": "민호", "tint": "charcoal", "line": "" } },
+  { "kind": "start", "start": 811695600, "changed": 820317600.5 },
+  { "kind": "plan", "plan": { "id": "3f0c6c1e-0000-4000-8000-0000000000ff", "title": "토요일 7시에 성수에서 우동 먹을까?", "when": { "at": 820317600, "hasTime": true }, "changed": 820317600.5, "place": "성수", "from": "3f0c6c1e-0000-4000-8000-000000000001", "label": "우동 데이트", "yours": true } },
+  { "kind": "plan", "plan": { "id": "3f0c6c1e-0000-4000-8000-0000000000fe", "title": "영화", "when": { "at": 820274400, "hasTime": false }, "changed": 820317600 } },
+  { "kind": "unplan", "refs": ["3f0c6c1e-0000-4000-8000-0000000000ff"], "changed": 820317601 }
+]
