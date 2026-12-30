@@ -21,6 +21,7 @@ import java.io.File
 import java.time.Instant
 import java.time.LocalDate
 import java.util.UUID
+import kotlin.random.Random
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -35,6 +36,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 
 /** 두 휴대폰을 가짜 우체국 하나로 이어서 검사한다. 아이폰의 StoreTests 와 같은 약속을 지키는지 본다 */
@@ -91,6 +93,41 @@ class StoreTest {
         post.deaf = true; a.send("4"); settle()
         post.deaf = false; settle()
         assertEquals(listOf<String?>("1", "2", "3", "4"), b.messages.reversed().map { it.text }); assertEquals(Message.Stage.GOT, a.messages.first().stage)
+    }
+
+    @Test fun aStormKeepsEveryMessageOnceInTheSameOrder() = run {
+        val dice = Random(7); post.storm = dice
+        repeat(60) { i ->
+            val from = if (dice.nextInt(3) == 0) b else a
+            if (i % 10 == 4) from.send("사진 $i".toByteArray(), 1.0) else from.send("$i")
+            if (i % 12 == 5) post.down = true
+            if (i % 12 == 11) post.down = false
+            a.sync(); b.sync(); a.develop(); b.develop(); delay(2)
+        }
+        post.storm = null; post.down = false
+        until { post.count == 0 && post.album.isEmpty() && !a.pending && !b.pending && (a.messages + b.messages).none { it.missing || it.stage < Message.Stage.GOT } }
+        assertTrue(post.drops > 20, "끊긴 횟수 ${post.drops}")
+        assertEquals(60, a.messages.map { it.id }.toSet().size); assertEquals(60, a.messages.size); assertEquals(60, b.messages.size)
+        assertEquals(a.messages.map { it.id }, b.messages.map { it.id }, "두 휴대폰에 같은 순서로 놓인다"); assertEquals(a.messages.map { it.at }, b.messages.map { it.at })
+        for (m in a.messages) if (m.isPhoto) assertContentEquals(a.photo(m.id).readBytes(), b.photo(m.id).readBytes()) else assertEquals(m.text, b.at(m).text)
+        for (mine in listOf(true, false)) a.messages.filter { it.mine == mine }.mapNotNull { it.text?.toInt() }.let { assertEquals(it.sortedDescending(), it, "한 사람이 쓴 순서는 바뀌지 않는다") }
+    }
+
+    @Test fun quietPhoneAsksLessOften() = run {
+        a.sync(); b.sync(); post.asked = 0
+        val job = scope.launch { a.run(10) } // 한 박자가 2초 대신 0.01초
+        delay(2000); val quiet = post.asked
+        assertTrue(quiet in 8..45, "200박자 동안 $quiet 번 물었다. 쉬지 않으면 200번이다")
+        val m = b.send("자?"); until { a.message(m.id) != null }
+        post.asked = 0; delay(300); assertTrue(post.asked >= 2, "새것이 오면 다시 자주 묻는다: ${post.asked}")
+        job.cancel()
+    }
+
+    @Test fun manyReadsFitInEnvelopes() = run {
+        repeat(450) { a.send("$it") }; until { post.count == 0 && !a.pending }
+        repeat(5) { b.older() }; b.see(); assertTrue(b.messages.size == 450 && b.messages.all { it.seen })
+        until { !b.pending && post.count == 0 }; repeat(5) { a.older() }
+        assertEquals(450, a.messages.count { it.stage == Message.Stage.READ })
     }
 
     @Test fun plansAreSharedAndNotesAreNot() = run {
@@ -289,7 +326,7 @@ class StoreTest {
 }
 
 /** 서버와 같은 규칙으로 움직이는 우체국. 줄을 끊거나(down) 지웠다는 답을 잃어버릴(deaf) 수 있다 */
-private class Post {
+internal class Post {
     private var day: Instant? = null
     private val box = mutableListOf<Pair<Int, Envelope>>()
     private var left = 1
@@ -303,7 +340,15 @@ private class Post {
     /** 알림을 받는 휴대폰과 내용을 보일지 */
     val phones = mutableMapOf<String, Boolean>()
     val count: Int get() = box.size
-    private fun line() { if (down) no(RelayError.Why.OFFLINE) }
+    /** 물어본 횟수 */
+    var asked = 0
+    /** 넷에 한 번씩 끊긴다. 서버에 닿기 전일 수도, 닿은 뒤에 답만 잃을 수도 있다 */
+    var storm: Random? = null
+    var drops = 0
+    private var last = Instant.EPOCH
+    private fun stamp(): Instant { last = maxOf(now(), last.plusMillis(1)); return last }
+    private fun shake() { if (storm?.nextInt(4) == 0) { drops += 1; no(RelayError.Why.OFFLINE) } }
+    private fun line() { if (down) no(RelayError.Why.OFFLINE); shake() }
     private fun no(why: RelayError.Why): Nothing = throw RelayError(why)
     private fun ask(text: String) { if (!adult) no(RelayError.Why.AGE); if (left == 0) no(RelayError.Why.USED_UP); left -= 1; said += text }
 
@@ -311,10 +356,10 @@ private class Post {
         override suspend fun invite() = "123456"
         override suspend fun accept(code: String) { post.line(); post.day = now() }
         override suspend fun linked(): Instant? { post.line(); return post.day }
-        override suspend fun send(id: UUID, body: Envelope.Body) { post.line(); if (post.day == null) post.no(RelayError.Why.NOT_LINKED); if (post.box.none { it.second.id == id }) post.box += (1 - me) to Envelope(id, now(), body) }
-        override suspend fun pull(): List<Envelope> { post.line(); return post.box.filter { it.first == me }.map { it.second } }
-        override suspend fun ack(ids: List<UUID>) { if (post.deaf) post.no(RelayError.Why.OFFLINE); post.line(); post.box.removeAll { it.first == me && it.second.id in ids } }
-        override suspend fun put(id: UUID, photo: ByteArray) { post.line(); if (!post.gone) post.album[id] = photo }
+        override suspend fun send(id: UUID, body: Envelope.Body) { post.line(); if (post.day == null) post.no(RelayError.Why.NOT_LINKED); if (post.box.none { it.second.id == id }) post.box += (1 - me) to Envelope(id, post.stamp(), body); post.shake() }
+        override suspend fun pull(): List<Envelope> { post.asked += 1; post.line(); return post.box.filter { it.first == me }.map { it.second }.take(200) }
+        override suspend fun ack(ids: List<UUID>) { if (post.deaf) post.no(RelayError.Why.OFFLINE); post.line(); post.box.removeAll { it.first == me && it.second.id in ids }; post.shake() }
+        override suspend fun put(id: UUID, photo: ByteArray) { post.line(); if (!post.gone) post.album[id] = photo; post.shake() }
         override suspend fun fetch(id: UUID): ByteArray { post.line(); return post.album[id] ?: post.no(RelayError.Why.NOT_FOUND) }
         override suspend fun drop(id: UUID) { post.album.remove(id) }
         override suspend fun leave() { post.line(); post.day = null; post.box.clear() }

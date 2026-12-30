@@ -179,6 +179,8 @@ struct Topic: Identifiable, Equatable {
     @ObservationIgnored private var glanced: Glance??
     @ObservationIgnored private var checked = false
     @ObservationIgnored private var tied = false
+    /// 종이 끊긴 동안 새것 없이 물어본 횟수. 주고받은 것이 있으면 처음부터 센다
+    @ObservationIgnored private var quiet = 0
     @ObservationIgnored private var developing = false
     @ObservationIgnored private var room = 90
     @ObservationIgnored private var round: Task<Void, Never>?
@@ -342,7 +344,8 @@ struct Topic: Identifiable, Equatable {
         let fresh = messages.filter { !$0.mine && !$0.seen }
         guard !fresh.isEmpty else { return }
         fresh.forEach { $0.seen = true }
-        queue(UUID(), .read(fresh.map(\.id))); commit()
+        for i in stride(from: 0, to: fresh.count, by: 200) { queue(UUID(), .read(fresh[i..<min(i + 200, fresh.count)].map(\.id))) } // 봉투 하나에 담기는 만큼
+        commit()
     }
 
     func older() { room += 90; reload() }
@@ -536,7 +539,7 @@ struct Topic: Identifiable, Equatable {
         context.insert(Outgoing(id: id, body: try! JSONEncoder().encode(body), photo: body.kind == "photo"))
     }
     private func commit() {
-        try? context.save(); reload()
+        try? context.save(); reload(); quiet = 0
         Task { await sync(); await develop() }
     }
     private func reload() {
@@ -553,12 +556,21 @@ struct Topic: Identifiable, Equatable {
         return try? context.fetch(FetchDescriptor<Message>(predicate: #Predicate { $0.id == id })).first
     }
 
-    /// 앱이 보이는 동안 계속 돈다. 종이 이어져 있으면 울릴 때 받고, 끊겨 있으면 자주 물어본다
+    /// 앱이 보이는 동안 계속 돈다. 종이 이어져 있으면 울릴 때 받고, 끊겨 있으면 물어본다. 조용하면 뜸하게 묻는다(Pace)
     func run(every seconds: Double) async {
-        checked = false
+        checked = false; quiet = 0
         await withTaskGroup(of: Void.self) { g in
-            g.addTask { @MainActor in for await up in self.relay.bell() { self.tied = up; await self.sync(); Task { await self.develop() } } }
-            g.addTask { @MainActor in while !Task.isCancelled { await self.sync(); Task { await self.develop() }; try? await Task.sleep(for: .seconds(self.tied ? 25 : seconds)) } }
+            g.addTask { @MainActor in for await up in self.relay.bell() { if self.tied != up { self.quiet = 0 }; self.tied = up; await self.sync(); Task { await self.develop() } } }
+            g.addTask { @MainActor in
+                while !Task.isCancelled {
+                    let was = self.online
+                    await self.sync(); Task { await self.develop() }
+                    if self.online && !was { self.quiet = 0 }
+                    var turns = 0
+                    repeat { try? await Task.sleep(for: .seconds(seconds)); turns += 1 } while !Task.isCancelled && turns < Pace.turns(tied: self.tied, online: self.online, quiet: self.quiet)
+                    self.quiet += 1
+                }
+            }
         }
         tied = false
     }
@@ -587,11 +599,14 @@ struct Topic: Identifiable, Equatable {
             let mail = try await relay.pull()
             online = true
             guard !mail.isEmpty else { return }
-            withAnimation(.forus) { mail.forEach(open); reload() }
-            try context.save()
-            let said = mail.filter { ["text", "photo"].contains($0.body.kind) }.map(\.id)
-            if !said.isEmpty { try await relay.send(UUID(), .got(said)) }
+            quiet = 0
+            // 이미 받은 사진이 또 왔다. 보낸 쪽이 답을 못 들어 다시 올린 것이니 서버에서 다시 치운다
+            let twice = mail.filter { $0.body.kind == "photo" && message($0.id).map { !$0.missing } == true }.map(\.id)
+            try withAnimation(.forus) { mail.forEach(open); try context.save(); reload() }
+            let said = mail.filter { ["text", "photo"].contains($0.body.kind) }.compactMap { message($0.id) }
+            if !said.isEmpty { try await relay.send(UUID(), .got(said.map(\.id), said.map(\.at))) }
             try await relay.ack(mail.map(\.id))
+            for id in twice { try? await relay.drop(id) }
             again = true // 남은 봉투와, 받고 나서 답할 것이 있을 수 있다
         } catch RelayError.signedOut { edit { $0.signed = false } // 다시 로그인하면 이어진다
         } catch RelayError.notLinked { edit { $0.ended = true }
@@ -653,7 +668,11 @@ struct Topic: Identifiable, Equatable {
         case "react": message(b.refs?.first)?.yourEmoji = b.emoji
         case "got", "read":
             let stage: Message.Stage = b.kind == "got" ? .got : .read
-            for id in b.refs ?? [] { if let m = message(id), m.mine, m.stage < stage { m.stage = stage } }
+            for (i, id) in (b.refs ?? []).enumerated() {
+                guard let m = message(id), m.mine else { continue }
+                if m.stage < stage { m.stage = stage }
+                if let t = b.times, t.indices.contains(i) { m.at = t[i] } // 내 시계 대신 상대 휴대폰에 적힌 때로 맞춘다
+            }
         case "card": if let c = b.card { edit { $0.you = c } }
         case "plan":
             guard let p = b.plan else { return }

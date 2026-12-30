@@ -112,6 +112,16 @@ class RulesTest {
     /** 이모지 하나는 한 글자다. 반으로 잘리지 않는다 */
     @Test fun countsLettersAsSeen() {
         assertEquals(3, "좋아❤️".letters); assertEquals("좋아❤️", "좋아❤️요".cut(3)); assertEquals("😀", "😀😀".cut(1)); assertEquals("가나", "가나".cut(5))
+        val home = "👨‍👩‍👧‍👦"; val long = home.repeat(1000).fit(4000)
+        assertEquals("", long.replace(home, "")); assertTrue(long.length in 3980..4000); assertEquals("가".repeat(4000), "가".repeat(5000).fit(4000)); assertEquals("짧은 말", "짧은 말".fit(4000))
+    }
+
+    /** 종이 끊긴 채 조용하면 뜸하게 묻는다. 쉬지 않고 2초마다 물으면 한 시간에 1,800번이다 */
+    @Test fun asksLessWhenQuiet() {
+        val gaps = mutableListOf<Int>()
+        while (gaps.sum() < 1800) gaps += Pace.turns(tied = false, online = true, quiet = gaps.size)
+        assertEquals(List(15) { 1 } + listOf(2, 4, 8, 8), gaps.take(19)); assertTrue(gaps.size in 230..250, "한 시간에 ${gaps.size}번")
+        assertEquals(listOf(1, 2, 4, 4), (0..3).map { Pace.turns(tied = false, online = false, quiet = it) }); assertEquals(12, Pace.turns(tied = true, online = true, quiet = 0))
     }
 
     // MARK: 아이폰과 주고받는 봉투
@@ -125,6 +135,14 @@ class RulesTest {
         val card = Wire.decodeFromString(Envelope.Body.serializer(), """{"kind":"card","card":{"name":"지우","tint":"apricot","line":"","birth":-87091200}}""").card!!
         assertEquals(Tint.APRICOT, card.tint); assertEquals(LocalDate.of(1998, 3, 30), card.birth!!.day(ZoneId.of("UTC")))
         assertEquals("voice", Wire.decodeFromString(Envelope.serializer(), """{"id":"1f0c1a52-6f0a-4c70-9a6b-0d1f1a2b3c4d","at":1.798e12,"body":{"kind":"voice","seconds":3}}""").body.kind)
+    }
+
+    /** 한 번에 받는 200개의 답이 봉투 하나(16KB)에 담기고, 때가 그대로 돌아온다 */
+    @Test fun receiptsFitInOneEnvelope() {
+        val got = Envelope.Body.got(List(200) { UUID.randomUUID() }, List(200) { Instant.ofEpochMilli(1_798_000_000_123 + it * 137L) })
+        val json = Wire.encodeToString(Envelope.Body.serializer(), got)
+        assertTrue(json.length + 800 < 16_384, "${json.length}"); assertEquals(got, Wire.decodeFromString(Envelope.Body.serializer(), json))
+        assertNull(Wire.decodeFromString(Envelope.Body.serializer(), """{"kind":"got","refs":[]}""").times)
     }
 
     /** 아이폰이 꼭 있어야 하는 이름을 빠뜨리지 않고, 없는 값은 적지 않는다 */

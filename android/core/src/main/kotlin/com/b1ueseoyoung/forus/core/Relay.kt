@@ -59,6 +59,8 @@ data class Envelope(val id: ID, @Serializable(Millis::class) val at: Instant, va
         @Serializable(AppleTime::class) val changed: Instant? = null,
         /** 글과 함께 가는 놀이. 이것을 모르는 버전에는 글만 보인다 */
         val play: Play? = null,
+        /** refs 의 말마다 상대 휴대폰에 적힌 때. 두 휴대폰의 대화가 같은 순서로 놓인다 */
+        val times: List<@Serializable(AppleTime::class) Instant>? = null,
     ) {
         companion object {
             fun play(p: Play) = Body("text", text = p.say, play = p)
@@ -68,7 +70,7 @@ data class Envelope(val id: ID, @Serializable(Millis::class) val at: Instant, va
             val hi = Body("hi")
             /** 반응. emoji 가 없으면 지운다 */
             fun react(id: UUID, emoji: String?) = Body("react", refs = listOf(id), emoji = emoji)
-            fun got(ids: List<UUID>) = Body("got", refs = ids)
+            fun got(ids: List<UUID>, times: List<Instant>) = Body("got", refs = ids, times = times)
             fun read(ids: List<UUID>) = Body("read", refs = ids)
             fun card(c: Card) = Body("card", card = c)
             fun plan(p: Plan) = Body("plan", plan = p)
@@ -76,6 +78,16 @@ data class Envelope(val id: ID, @Serializable(Millis::class) val at: Instant, va
             /** 사귄 날을 고쳤다 */
             fun start(day: Instant, changed: Instant) = Body("start", start = day, changed = changed)
         }
+    }
+}
+
+/** 얼마 만에 서버에 다시 물어볼지. 종이 끊겨 있을 때 쉬지 않고 물으면 배터리와 데이터를 쓴다 */
+object Pace {
+    /** 몇 박자 쉬는지. quiet 는 새것 없이 물어본 횟수. 한 박자가 2초면 처음 30초는 2초마다, 그 뒤로는 4초, 8초, 16초로 늘어난다 */
+    fun turns(tied: Boolean, online: Boolean, quiet: Int): Int = when {
+        tied -> 12 // 종이 이어져 있으면 울릴 때 받는다. 놓쳤을 때만 이걸로 받는다
+        online -> 1 shl (quiet - 14).coerceIn(0, 3)
+        else -> 1 shl quiet.coerceAtMost(2)
     }
 }
 

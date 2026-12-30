@@ -68,7 +68,7 @@ private class DemoRelay(private var day: Instant?, override val thinks: Boolean,
         day = now(); put(0.0, Envelope.Body.card(Card("민호", Tint.LILAC, "오늘은 칼퇴")))
     }
     override suspend fun linked() = day
-    override suspend fun send(id: UUID, body: Envelope.Body) { if (body.kind == "text" || body.kind == "photo") { put(0.4, Envelope.Body.got(listOf(id))); put(1.2, Envelope.Body.read(listOf(id))) } }
+    override suspend fun send(id: UUID, body: Envelope.Body) { if (body.kind == "text" || body.kind == "photo") { put(0.4, Envelope.Body.got(listOf(id), emptyList())); put(1.2, Envelope.Body.read(listOf(id))) } }
     override suspend fun pull(): List<Envelope> = box.filter { it.first <= now() }.map { it.second }
     override suspend fun ack(ids: List<UUID>) { box.removeAll { it.second.id in ids } }
     override suspend fun leave() { day = null }

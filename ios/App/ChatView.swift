@@ -110,7 +110,7 @@ struct ChatView: View {
             TextField("\(store.partner)에게", text: $draft, prompt: Text("\(store.partner)에게").foregroundStyle(Color.sub), axis: .vertical)
                 .type(16.5, .medium).lineLimit(1...5).accessibilityIdentifier("field").padding(.horizontal, 5).padding(.vertical, 8)
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("home")) } action: { spots.input = $0 }
-                .onChange(of: draft) { if draft.count > 4000 { draft = String(draft.prefix(4000)) } } // 봉투 하나에 담기는 크기
+                .onChange(of: draft) { if draft.utf16.count > 4000 { draft = draft.fit(4000) } } // 봉투 하나에 담기는 크기
             if !blank {
                 Button("보내기", action: fire).buttonStyle(.plain).type(15, .bold).foregroundStyle(tone.myInk)
                     .padding(.horizontal, 15).frame(height: 40).background(tone.mine, in: RoundedRectangle(cornerRadius: 14))

@@ -25,7 +25,7 @@ actor DemoRelay: Relay {
     func linked() -> Date? { day }
     func send(_ id: UUID, _ body: Envelope.Body) {
         guard ["text", "photo"].contains(body.kind) else { return }
-        put(0.4, .got([id])); put(1.2, .read([id]))
+        put(0.4, .got([id], [])); put(1.2, .read([id]))
     }
     func leave() { day = nil }
     func erase(apple: String?) { day = nil }

@@ -86,7 +86,7 @@ import com.b1ueseoyoung.forus.core.Dates
 import com.b1ueseoyoung.forus.core.Play
 import com.b1ueseoyoung.forus.core.RelayError
 import com.b1ueseoyoung.forus.core.Remember
-import com.b1ueseoyoung.forus.core.cut
+import com.b1ueseoyoung.forus.core.fit
 import com.b1ueseoyoung.forus.core.day
 import com.b1ueseoyoung.forus.core.oneLine
 import java.time.Duration
@@ -259,7 +259,7 @@ private fun Dock(draft: String, write: (String) -> Unit, spots: Spots, acts: Cha
         if (blank) Box(Modifier.size(width = 36.dp, height = 40.dp).tap { acts.decide(Play.Way.WHEEL) }.semantics { contentDescription = "같이 정하기" }, Alignment.Center) { Icon(Icons.dice, 24) }
         // 줄이 길어지면 다섯 줄까지 자란다. 엔터는 줄을 바꾸고, 보내기는 단추로 한다. 글자 수는 봉투 하나에 담기는 만큼이다
         BasicTextField(
-            draft, { write(if (it.length > 4000) it.cut(4000) else it) }, Modifier.weight(1f).padding(horizontal = 5.dp, vertical = 8.dp).onGloballyPositioned { spots.input = it.frame() }.semantics { contentDescription = hint }.testTag("field"),
+            draft, { write(it.fit(4000)) }, Modifier.weight(1f).padding(horizontal = 5.dp, vertical = 8.dp).onGloballyPositioned { spots.input = it.frame() }.semantics { contentDescription = hint }.testTag("field"),
             textStyle = type(16.5), maxLines = 5, cursorBrush = SolidColor(Hue.ink),
         ) { inner -> Box { if (draft.isEmpty()) Txt(hint, type(16.5, color = Hue.sub), Modifier.clearAndSetSemantics {}, lines = 1); inner() } }
         if (!blank) Box(Modifier.tap { val text = draft.trim(); write(""); acts.send(text) }.heightIn(40.dp).background(tone.mine, RoundedCornerShape(14.dp)).padding(horizontal = 15.dp), Alignment.Center) { Txt("보내기", type(15, Suite.BOLD, color = tone.myInk), lines = 1) }

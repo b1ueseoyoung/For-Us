@@ -36,6 +36,8 @@ public struct Envelope: Codable, Equatable, Sendable, Identifiable {
         public var changed: Date?
         /// 글과 함께 가는 놀이. 이것을 모르는 버전에는 글만 보인다
         public var play: Play?
+        /// refs 의 말마다 상대 휴대폰에 적힌 때. 두 휴대폰의 대화가 같은 순서로 놓인다
+        public var times: [Date]?
 
         public static func play(_ p: Play) -> Body { Body(kind: "text", text: p.say, play: p) }
         public static func text(_ s: String) -> Body { Body(kind: "text", text: s) }
@@ -44,13 +46,22 @@ public struct Envelope: Codable, Equatable, Sendable, Identifiable {
         public static let hi = Body(kind: "hi")
         /// 반응. emoji 가 없으면 지운다
         public static func react(_ id: UUID, _ emoji: String?) -> Body { Body(kind: "react", refs: [id], emoji: emoji) }
-        public static func got(_ ids: [UUID]) -> Body { Body(kind: "got", refs: ids) }
+        public static func got(_ ids: [UUID], _ times: [Date]) -> Body { Body(kind: "got", refs: ids, times: times) }
         public static func read(_ ids: [UUID]) -> Body { Body(kind: "read", refs: ids) }
         public static func card(_ c: Card) -> Body { Body(kind: "card", card: c) }
         public static func plan(_ p: Plan) -> Body { Body(kind: "plan", plan: p) }
         public static func unplan(_ id: UUID, _ changed: Date) -> Body { Body(kind: "unplan", refs: [id], changed: changed) }
         /// 사귄 날을 고쳤다
         public static func start(_ day: Date, _ changed: Date) -> Body { Body(kind: "start", start: day, changed: changed) }
+    }
+}
+
+/// 얼마 만에 서버에 다시 물어볼지. 종이 끊겨 있을 때 쉬지 않고 물으면 배터리와 데이터를 쓴다
+public enum Pace {
+    /// 몇 박자 쉬는지. quiet 는 새것 없이 물어본 횟수. 한 박자가 2초면 처음 30초는 2초마다, 그 뒤로는 4초, 8초, 16초로 늘어난다
+    public static func turns(tied: Bool, online: Bool, quiet: Int) -> Int {
+        if tied { return 12 } // 종이 이어져 있으면 울릴 때 받는다. 놓쳤을 때만 이걸로 받는다
+        return online ? 1 << min(max(quiet - 14, 0), 3) : 1 << min(quiet, 2)
     }
 }
 

@@ -111,6 +111,23 @@ final class RulesTests: XCTestCase {
         }
     }
 
+    /// 종이 끊긴 채 조용하면 뜸하게 묻는다. 쉬지 않고 2초마다 물으면 한 시간에 1,800번이다
+    func testAsksLessWhenQuiet() {
+        var gaps: [Int] = []
+        while gaps.reduce(0, +) < 1800 { gaps.append(Pace.turns(tied: false, online: true, quiet: gaps.count)) }
+        XCTAssertEqual(Array(gaps.prefix(19)), Array(repeating: 1, count: 15) + [2, 4, 8, 8]); XCTAssertTrue((230...250).contains(gaps.count), "한 시간에 \(gaps.count)번")
+        XCTAssertEqual((0...3).map { Pace.turns(tied: false, online: false, quiet: $0) }, [1, 2, 4, 4]); XCTAssertEqual(Pace.turns(tied: true, online: true, quiet: 0), 12)
+    }
+
+    /// 한 번에 받는 200개의 답이 봉투 하나(16KB)에 담기고, 때가 그대로 돌아온다. 긴 글은 그림 글자를 반으로 자르지 않고 줄인다
+    func testReceiptsAndLongTextFitInOneEnvelope() throws {
+        let got = Envelope.Body.got((0..<200).map { _ in UUID() }, (0..<200).map { Date(timeIntervalSince1970: 1_798_000_000.123 + Double($0) * 0.137) }), json = try JSONEncoder().encode(got)
+        XCTAssertLessThan(json.count + 800, 16_384); XCTAssertEqual(try JSONDecoder().decode(Envelope.Body.self, from: json), got)
+        XCTAssertNil(try JSONDecoder().decode(Envelope.Body.self, from: Data(#"{"kind":"got","refs":[]}"#.utf8)).times)
+        let home = "👨‍👩‍👧‍👦", long = String(repeating: home, count: 1000).fit(4000)
+        XCTAssertEqual(long.replacingOccurrences(of: home, with: ""), ""); XCTAssertTrue((3980...4000).contains(long.utf16.count)); XCTAssertEqual("짧은 말".fit(4000), "짧은 말")
+    }
+
     func testEnvelopeIsPlainJSON() throws {
         let e = Envelope(id: UUID(), at: Date(timeIntervalSince1970: 1_798_000_000.123), body: .react(UUID(), "❤️"))
         XCTAssertEqual(try JSONDecoder().decode(Envelope.self, from: JSONEncoder().encode(e)), e)

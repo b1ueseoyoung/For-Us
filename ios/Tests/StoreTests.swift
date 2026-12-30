@@ -59,6 +59,44 @@ import XCTest
         XCTAssertEqual(b.messages.reversed().map(\.text), ["1", "2", "3", "4"]); XCTAssertEqual(a.messages.first?.stage, .got)
     }
 
+    func testAStormKeepsEveryMessageOnceInTheSameOrder() async {
+        await post.storm(true)
+        for i in 0..<60 {
+            let from: Store = i % 3 == 1 ? b : a
+            if i % 10 == 4 { from.send(photo: Data("사진 \(i)".utf8), ratio: 1) } else { from.send(text: "\(i)") }
+            if i % 12 == 5 { await post.cut(true) }
+            if i % 12 == 11 { await post.cut(false) }
+            await a.sync(); await b.sync(); await a.develop(); await b.develop()
+        }
+        await post.storm(false); await post.cut(false)
+        await until { let mail = await post.count, album = await post.photos; return mail == 0 && album == 0 && a.messages.count == 60 && b.messages.count == 60 && (a.messages + b.messages).allSatisfy { !$0.missing && $0.stage >= .got } }
+        let drops = await post.drops; XCTAssertGreaterThan(drops, 20)
+        XCTAssertEqual(Set(a.messages.map(\.id)).count, 60); XCTAssertEqual(a.messages.map(\.id), b.messages.map(\.id), "두 휴대폰에 같은 순서로 놓인다"); XCTAssertEqual(a.messages.map(\.at), b.messages.map(\.at))
+        for (x, y) in zip(a.messages, b.messages) { XCTAssertEqual(x.text, y.text); XCTAssertEqual(x.photo, y.photo) }
+        for mine in [true, false] { let n = a.messages.filter { $0.mine == mine }.compactMap { $0.text.flatMap(Int.init) }; XCTAssertEqual(n, n.sorted(by: >), "한 사람이 쓴 순서는 바뀌지 않는다") }
+    }
+
+    func testQuietPhoneAsksLessOften() async {
+        await settle(); await post.forget()
+        let work = Task { await a.run(every: 0.01) } // 한 박자가 2초 대신 0.01초
+        try? await Task.sleep(for: .seconds(2)); let quiet = await post.asked
+        XCTAssertTrue((8...45).contains(quiet), "200박자 동안 \(quiet)번 물었다. 쉬지 않으면 200번이다")
+        let m = b.send(text: "자?"); await until { a.message(m.id) != nil }
+        await post.forget(); try? await Task.sleep(for: .milliseconds(300)); let soon = await post.asked
+        XCTAssertGreaterThanOrEqual(soon, 2, "새것이 오면 다시 자주 묻는다")
+        work.cancel()
+    }
+
+    func testManyReadsFitInEnvelopes() async {
+        for i in 0..<450 { a.send(text: "\(i)") }
+        await until { await post.count == 0 && a.messages.allSatisfy { $0.stage >= .got } }
+        for _ in 0..<5 { b.older() }
+        b.see(); XCTAssertEqual(b.messages.count, 450); XCTAssertTrue(b.messages.allSatisfy(\.seen))
+        for _ in 0..<5 { a.older() }
+        await until { a.messages.allSatisfy { $0.stage == .read } }
+        XCTAssertEqual(a.messages.count, 450)
+    }
+
     func testPlansAreSharedAndNotesAreNot() async {
         let m = a.send(text: "토요일 7시에 성수역에서 볼까?"), n = a.send(text: "나 복숭아 알레르기 있잖아"); await settle()
         let plan = a.remember(m)!; XCTAssertNil(a.remember(m), "같은 말은 한 번만 기억한다")
@@ -286,19 +324,32 @@ actor Post {
     /// 사진이 7일을 넘겨 지워진 것처럼
     func expire(_ on: Bool) { gone = on }
     var count: Int { box.count }
+    /// 물어본 횟수
+    private(set) var asked = 0
+    func forget() { asked = 0 }
+    /// 넷에 한 번씩 끊긴다. 서버에 닿기 전일 수도, 닿은 뒤에 답만 잃을 수도 있다
+    private var dice: UInt64?, last = Date.distantPast
+    private(set) var drops = 0
+    func storm(_ on: Bool) { dice = on ? 7 : nil }
+    func shake() throws {
+        guard let d = dice else { return }
+        let next = d &* 6364136223846793005 &+ 1442695040888963407; dice = next
+        if (next >> 33) % 4 == 0 { drops += 1; throw RelayError.offline }
+    }
+    private func stamp() -> Date { last = max(.now, last.addingTimeInterval(0.001)); return last }
     func cut(_ on: Bool) { down = on }
     func loseAck(_ on: Bool) { deaf = on }
-    private func line() throws { if down { throw RelayError.offline } }
+    private func line() throws { if down { throw RelayError.offline }; try shake() }
 
     struct Window: Relay {
         let post: Post, me: Int, thinks: Bool
         func invite() async throws -> String { "123456" }
         func accept(_ code: String) async throws { try await post.link() }
         func linked() async throws -> Date? { try await post.when() }
-        func send(_ id: UUID, _ body: Envelope.Body) async throws { try await post.put(1 - me, id, body) }
+        func send(_ id: UUID, _ body: Envelope.Body) async throws { try await post.put(1 - me, id, body); try await post.shake() }
         func pull() async throws -> [Envelope] { try await post.take(me) }
-        func ack(_ ids: [UUID]) async throws { try await post.drop(me, ids) }
-        func put(_ id: UUID, _ photo: Data) async throws { try await post.keep(id, photo) }
+        func ack(_ ids: [UUID]) async throws { try await post.drop(me, ids); try await post.shake() }
+        func put(_ id: UUID, _ photo: Data) async throws { try await post.keep(id, photo); try await post.shake() }
         func fetch(_ id: UUID) async throws -> Data { try await post.show(id) }
         func drop(_ id: UUID) async throws { await post.toss(id) }
         func leave() async throws { try await post.part() }
@@ -320,7 +371,7 @@ actor Post {
     }
     private func link() throws { try line(); day = .now }
     private func when() throws -> Date? { try line(); return day }
-    private func put(_ to: Int, _ id: UUID, _ body: Envelope.Body) throws { try line(); if day == nil { throw RelayError.notLinked }; if !box.contains(where: { $0.mail.id == id }) { box.append((to, Envelope(id: id, at: .now, body: body))) } }
-    private func take(_ me: Int) throws -> [Envelope] { try line(); return box.filter { $0.to == me }.map(\.mail) }
+    private func put(_ to: Int, _ id: UUID, _ body: Envelope.Body) throws { try line(); if day == nil { throw RelayError.notLinked }; if !box.contains(where: { $0.mail.id == id }) { box.append((to, Envelope(id: id, at: stamp(), body: body))) } }
+    private func take(_ me: Int) throws -> [Envelope] { asked += 1; try line(); return Array(box.filter { $0.to == me }.map(\.mail).prefix(200)) }
     private func drop(_ me: Int, _ ids: [UUID]) throws { if deaf { throw RelayError.offline }; try line(); box.removeAll { $0.to == me && ids.contains($0.mail.id) } }
 }

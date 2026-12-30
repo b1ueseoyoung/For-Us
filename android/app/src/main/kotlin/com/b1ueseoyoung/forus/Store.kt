@@ -17,6 +17,7 @@ import com.b1ueseoyoung.forus.core.Flag
 import com.b1ueseoyoung.forus.core.Glance
 import com.b1ueseoyoung.forus.core.ID
 import com.b1ueseoyoung.forus.core.Mask
+import com.b1ueseoyoung.forus.core.Pace
 import com.b1ueseoyoung.forus.core.Plan
 import com.b1ueseoyoung.forus.core.Play
 import com.b1ueseoyoung.forus.core.Plus
@@ -139,6 +140,8 @@ class Store(
     private var glancedOnce = false
     private var checked = false
     private var tied = false
+    /** 종이 끊긴 동안 새것 없이 물어본 횟수. 주고받은 것이 있으면 처음부터 센다 */
+    private var quiet = 0
     private var developing = false
     private var room = 90
     private var round: Job? = null
@@ -278,7 +281,11 @@ class Store(
         if (shut) return
         val fresh = messages.filter { !it.mine && !it.seen }
         if (fresh.isEmpty()) return
-        box.all { fresh.forEach { box.put(it.copy(seen = true)) }; box.queue(UUID.randomUUID(), Envelope.Body.read(fresh.map { it.id })) }; commit()
+        box.all {
+            fresh.forEach { box.put(it.copy(seen = true)) }
+            fresh.map { it.id }.chunked(200).forEach { box.queue(UUID.randomUUID(), Envelope.Body.read(it)) } // 봉투 하나에 담기는 만큼
+        }
+        commit()
     }
 
     fun older() { room += 90; reload() }
@@ -436,7 +443,7 @@ class Store(
 
     // MARK: 배달
 
-    private fun commit() { reload(); settle() }
+    private fun commit() { quiet = 0; reload(); settle() }
     /** 화면을 떠나도 끝까지 주고받는다 */
     fun settle() { scope.launch { sync(); develop() } }
     private fun reload() {
@@ -447,13 +454,20 @@ class Store(
     }
     private fun remind() { memories = box.memories(); glance() }
 
-    /** 앱이 보이는 동안 계속 돈다. 종이 이어져 있으면 울릴 때 받고, 끊겨 있으면 자주 물어본다 */
+    /** 앱이 보이는 동안 계속 돈다. 종이 이어져 있으면 울릴 때 받고, 끊겨 있으면 물어본다. 조용하면 뜸하게 묻는다([Pace]) */
     suspend fun run(every: Long) {
-        checked = false
+        checked = false; quiet = 0
         try {
             coroutineScope {
-                launch { relay.bell().collect { tied = it; sync(); scope.launch { develop() } } }
-                while (true) { sync(); this@Store.scope.launch { develop() }; delay(if (tied) 25_000 else every) }
+                launch { relay.bell().collect { if (tied != it) quiet = 0; tied = it; sync(); scope.launch { develop() } } }
+                while (true) {
+                    val was = online
+                    sync(); this@Store.scope.launch { develop() }
+                    if (online && !was) quiet = 0
+                    var turns = 0
+                    do { delay(every); turns += 1 } while (turns < Pace.turns(tied, online, quiet))
+                    quiet += 1
+                }
             }
         } finally { tied = false }
     }
@@ -487,11 +501,15 @@ class Store(
             val mail = relay.pull()
             online = true
             if (mail.isEmpty()) return
+            quiet = 0
+            // 이미 받은 사진이 또 왔다. 보낸 쪽이 답을 못 들어 다시 올린 것이니 서버에서 다시 치운다
+            val twice = mail.filter { it.body.kind == "photo" && message(it.id)?.missing == false }.map { it.id }
             box.all { mail.forEach(::open) }
             reload()
-            val said = mail.filter { it.body.kind == "text" || it.body.kind == "photo" }.map { it.id }
-            if (said.isNotEmpty()) relay.send(UUID.randomUUID(), Envelope.Body.got(said))
+            val said = mail.filter { it.body.kind == "text" || it.body.kind == "photo" }.mapNotNull { message(it.id) }
+            if (said.isNotEmpty()) relay.send(UUID.randomUUID(), Envelope.Body.got(said.map { it.id }, said.map { it.at }))
             relay.ack(mail.map { it.id })
+            for (id in twice) quietly { relay.drop(id) }
             again = true // 남은 봉투와, 받고 나서 답할 것이 있을 수 있다
         } catch (e: CancellationException) { throw e } catch (e: RelayError) {
             when (e.why) {
@@ -539,7 +557,10 @@ class Store(
             "react" -> message(b.refs?.firstOrNull())?.let { box.put(it.copy(yourEmoji = b.emoji)) }
             "got", "read" -> {
                 val stage = if (b.kind == "got") Message.Stage.GOT else Message.Stage.READ
-                b.refs.orEmpty().forEach { id -> message(id)?.let { if (it.mine && it.stage < stage) box.put(it.copy(stage = stage)) } }
+                b.refs.orEmpty().forEachIndexed { i, id ->
+                    val m = message(id)?.takeIf { it.mine } ?: return@forEachIndexed
+                    box.put(m.copy(stage = maxOf(m.stage, stage), at = b.times?.getOrNull(i) ?: m.at)) // 내 시계 대신 상대 휴대폰에 적힌 때로 맞춘다
+                }
             }
             "card" -> b.card?.let { c -> edit { copy(you = c) } }
             "plan" -> {
