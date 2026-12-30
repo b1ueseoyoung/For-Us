@@ -31,7 +31,7 @@
    supabase db push
    supabase functions deploy
    ```
-3. Authentication 의 URL Configuration → **Redirect URLs** 에 `forus://auth` 를 넣습니다.
+3. Authentication 의 URL Configuration → **Redirect URLs** 에 `forus://auth` 와 웹 버전의 주소 `https://<GitHub 이름>.github.io/For-Us/app/` 를 넣습니다. 마지막 `/` 까지 같아야 로그인한 뒤에 돌아옵니다.
 4. Authentication 의 Sign In / Providers 에서 **Email 을 끕니다.** 앱에는 이메일 가입이 없습니다.
 
 ## 2. Apple
@@ -169,7 +169,7 @@ Google 은 유료 등급에서도 부정 사용을 막으려고 보낸 글을 �
 ## 내놓기 전에
 
 - `legal/` 의 개인정보 처리방침, 이용약관, 계정 지우기에 운영자 이름, 연락처, 시행일을 적습니다. 초안이므로 법률 검토를 받으세요.
-- 저장소의 Settings → Pages 에서 **Source 를 GitHub Actions** 로 고릅니다. 그 뒤로는 `main` 의 `legal/` 이 바뀔 때마다 `https://<GitHub 이름>.github.io/For-Us/` 에 올라갑니다.
+- 저장소의 Settings → Pages 에서 **Source 를 GitHub Actions** 로 고릅니다. 그 뒤로는 `main` 의 `legal/` 이나 `web/` 이 바뀔 때마다 `https://<GitHub 이름>.github.io/For-Us/` 에 올라갑니다. 웹 버전은 그 아래 `app/` 입니다.
 - 구독을 켜려면 App Store Connect 의 사용권 계약(EULA)에 `legal/terms.md` 를 넣습니다.
 - 신고는 Supabase 의 SQL Editor 에서 봅니다. 확인한 뒤 그 계정을 막으려면 Authentication → Users 에서 `about` 의 번호를 찾아 Ban 하거나 지웁니다.
 
