@@ -1,6 +1,6 @@
 name: android
 on:
-  push: { branches: [app], paths: ["android/**", "server/**", .github/workflows/android.yml] }
+  push: { branches: [app], paths: ["android/**", "server/**", "eval/**", .github/workflows/android.yml] }
 permissions: { contents: write }
 env: { GH_TOKEN: "${{ github.token }}" }
 # 맥에서 도는 아이폰 검사와 서로 멈추지 않게 따로 묶는다
@@ -31,7 +31,8 @@ jobs:
           set -o pipefail
           eval "$(cd server && supabase status -o env 2>/dev/null | grep -E '^(API_URL|ANON_KEY)=')"
           node server/test/bell.mjs > /dev/null 2>&1 &
-          (cd android && FORUS_URL="$API_URL" FORUS_KEY="$ANON_KEY" FORUS_BELL=http://127.0.0.1:9998 gradle --console=plain :core:test 2>&1) | tee "$RUNNER_TEMP/out/test.log"
+          (cd android && FORUS_URL="$API_URL" FORUS_KEY="$ANON_KEY" FORUS_BELL=http://127.0.0.1:9998 FORUS_EVAL="$RUNNER_TEMP/out/eval" gradle --console=plain :core:test 2>&1) | tee "$RUNNER_TEMP/out/test.log"
+          node eval/score.mjs "$RUNNER_TEMP/out/eval" --gate | tee -a "$GITHUB_STEP_SUMMARY"
       - name: 결과 남기기
         if: ${{ !cancelled() }}
         run: |

@@ -32,7 +32,8 @@ jobs:
           export FORUS_URL="$API_URL" FORUS_KEY="$ANON_KEY"
           psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -qc "insert into public.hooks values ('push', 'http://api.supabase.internal:8000/functions/v1/push', 'local-push') on conflict do nothing"
           node --test server/test/live.test.mjs 2>&1 | tee "$RUNNER_TEMP/out/live.log" || bad=1
-          (cd ios/Core && swift test 2>&1) | tee "$RUNNER_TEMP/out/core.log" || bad=1
+          (cd ios/Core && FORUS_EVAL="$RUNNER_TEMP/out/eval" swift test 2>&1) | tee "$RUNNER_TEMP/out/core.log" || bad=1
+          node eval/score.mjs "$RUNNER_TEMP/out/eval" --gate | tee -a "$GITHUB_STEP_SUMMARY" || bad=1
           docker logs supabase_edge_runtime_forus 2>&1 | grep -viE "secret|key|token|eyJ" | tail -60 > "$RUNNER_TEMP/out/edge.log" || true
           [ -z "${bad:-}" ]
       - name: 결과 남기기
