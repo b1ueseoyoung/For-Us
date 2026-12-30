@@ -7,28 +7,29 @@ public enum Remember {
     private static let very = "(?:진짜|너무|제일|젤|완전|정말|딱|더)"
     private static let food = "(?:국|탕|찜|전|면|회|밥|빵|떡|볶이|찌개|커피|맥주|소주|막걸리|와인|치킨|피자|족발|보쌈|곱창|초밥|국수|만두|케이크|아이스크림)"
     private static let allergy = Rx(#"알레르기|알러지"#)
-    private static let taste = Rx(#"좋아하|좋아해|좋더라|싫어|싫더라|최애|취향|내\s?스타일|질색|극혐|부담스러|(?:은|는)\s(?:식감|냄새|맛|향|느낌)이?\s좀\s?그래|에\s?(?:완전\s?|푹\s?)?(?:빠졌|꽂혔)|(?:먹|마시)으?면\s[^\n]*(?:두드러기|배\s?아|탈\s?나|체해|가려|토해)|못\s?(?:먹(?!었|겠|을래|고 )|마[셔시](?!었))|안\s?(?:먹(?!었|을|고 |어도|어\?)|마[셔시](?!었))|^(?:나|난|나는|나도)\s[^\n]*별로야"#)
+    private static let taste = Rx(#"좋아하|좋아해|좋더라|싫어|싫더라|최애|취향|내\s?스타일|질색|극혐|부담스러|무서워해|(?:은|는)\s(?:식감|냄새|맛|향|느낌)이?\s좀\s?그래|에\s?(?:완전\s?|푹\s?)?(?:빠졌|꽂혔)|(?:먹|마시)으?면\s[^\n]*(?:두드러기|배\s?아|탈\s?나|체해|가려|간지러|토해)|못\s?(?:먹(?!었|겠|을래|고 )|마[셔시](?!었))|안\s?(?:먹(?!었|을|고 |어도|어\?)|마[셔시](?!었))|^(?:나|난|나는|나도)\s[^\n]*별로야"#)
     private static let good = Rx(#"(?:[가-힣][이가]|거|게)\s*\#(very)?\s*좋아(?=[\s.!~ㅎㅋ]*$)"#)
-    private static let mood = Rx(#"날씨|기분|컨디션|네가|너가|자기가|이게|그게"#)
-    private static let fact = Rx(#"(?:옷|신발|반지|발)\s?사이즈|반지[^\n]{0,4}\d+호|혈액형|왼손잡이|공포증|멀미|이름은\s[가-힣]+야"#)
+    private static let mood = Rx(#"날씨|기분|컨디션|네가|니가|너가|자기가|이게|그게"#)
+    private static let fact = Rx(#"(?:옷|신발|반지|발)\s?사이즈|반지[^\n]{0,4}\d+호|혈액형|왼손잡이|공포증|멀미|이름은\s[가-힣]+야|^(?:나|난|나는)\s[^\n]*[가-힣](?<![고아양대슬])파(?:야|임|이야)?[\s.!~ㅎㅋ]*$|(?<!오늘|지금)[은는]\s[^\n]{1,12}만\s?(?:써|마셔|먹어|입어|신어|발라)[\s.!~ㅎㅋ]*$"#)
     private static let wish = Rx(#"고\s?싶(?!지)|[가와]\s?보자|가볼(?![게께])|먹어\s?보자|맛집(?![^\n]*\?)|(?:예쁘|이쁘|귀엽|멋지)더라|갖고파|탐[나난]|[땡당](?:긴다|겨|기네)|(?<!약|밥|아침|점심|저녁)\s꼭\s?먹어야|\#(food)(?:이|가)?\s*(?:진짜|너무|자꾸|또)?\s*생각[나난]|(?:소원|로망)이|(?:예쁘|이쁘|귀엽|멋지)다[\s,!~]*사\s?줘|^(?:우리\s)?(?:언젠가|나중에|다음에|담에|언제)\s[^\n]*가자"#)
     private static let pointing = Rx(#"여기|거기|저기|[이저그](?:거|건)"#)
 
     // 적어 둘 바람이 아닌 말: 보고 싶은 사람, 쉬고 싶은 마음, 묻는 말
-    private static let miss = Rx(#"^(?:(?:나도|나|너|네가|자기|너무|진짜|벌써|많이|또|빨리|얼른|당장|엄청|완전|오늘|이제)[\s.,!~]+)*(?:보고|집에?\s?가고)\s?싶|화장실"#)
+    private static let miss = Rx(#"^(?:(?:나도|나|너|네가|자기|너무|진짜|벌써|많이|또|빨리|얼른|당장|엄청|완전|오늘|이제)[\s.,!~]+)*(?:보고|집에?\s?가고|밥\s?먹고)\s?싶|화장실"#)
     private static let seeing = Rx(#"(?:^|[^가해어아워려타여겨쳐셔러져떠켜서써\s]\s+)보고\s?싶"#)
     private static let sight = Rx(#"(?:영화|전시|전시회|공연|뮤지컬|연극|드라마|콘서트|경기|바다|야경|노을|일출|일몰|해돋이|불꽃놀이|축제|벚꽃|단풍|눈|별|오로라)\s?(?:꼭|진짜|너무|같이)?\s*보고\s?싶"#)
-    private static let feeling = Rx(#"(?:^|\s)(?:쉬|자|눕|듣|안|안기|울|죽|말하|얘기하|하|있|주|퇴근하|씻|놀|그만두|끝내|그만하|나가)고\s?싶"#)
+    private static let feeling = Rx(#"(?:^|\s)(?:쉬|자|눕|듣|안|안기|울|죽|말하|얘기하|하|있|주|퇴근하|씻|놀|그만두|끝내|그만하|나가)고\s?싶|(?:^|\s)안\s?[가-힣]{1,2}고\s?싶"#)
     private static let asking = Rx(#"뭐(?!니)|뭘|무슨|어떤|어디|왜|누구|(?:사람|말|거|데|곳)\s?있(?:어|었어|니|나)\??$"#)
     private static let denying = Rx(#"기\s?\#(very)?\s*싫|(?:좋아|싫어)(?:하니까|하면|하겠|할)|요일|출근|야근|[거건게]\s?아[니닌냐]"#)
 
     // 날짜나 시각이 있어도 약속이 아닌 말: 지난 일, 날씨, 인사, 지금 하는 일
     private static let ahead = Rx(#"내일|모레|글피|다음|담주|(?<![가-힣])낼(?=\s)"#)
     private static let before = Rx(#"지난|저번|작년|어제|그저께|엊그제|아까|방금|벌써"#)
-    private static let booked = Rx(#"예약|예매|잡았|잡혔|정했|약속|끊었|신청|기로\s?했"#)
+    private static let booked = Rx(#"예약|예매|잡았|잡혔|정했|약속|끊었|신청|기로\s?[했한]"#)
     private static let propose = Rx(#"(?<![혼남여과피모각의환부])자(?=[\s.,!?~ㅋㅎ]|$)|[갈볼할]래|볼까|갈까|어때"#)
-    private static let idle = Rx(#"(?:비|눈)\s?(?:가\s|이\s)?(?:[오온와올]|내[리려])|날씨|추[워울]|춥|더[워울]|덥|싫|그런지|괜찮|힘들|피곤|[화파]이팅|내일\s?.요일|언제|몇\s?시"#)
+    private static let idle = Rx(#"(?:비|눈)\s?(?:가\s|이\s)?(?:[오온와올]|내[리려])|날씨|추[워울]|춥|더[워울]|덥|싫|그런지|괜찮|힘들|피곤|야근|늦잠|[화파]이팅|내일\s?.요일|언제|몇\s?시"#)
     private static let open = Rx(#"뭐|어디"#)
+    private static let turn = Rx(#"(?:뭐|어디)[^\n?]*\?\s*\S"#) // 물은 다음에 다른 말을 이었다
     private static let later = Rx(#"연락|알려|말해|얘기|답장"#)
     private static let promise = Rx(#"(?:연락|전화|톡|카톡)할[게께]|알람|시간\s?(?:돼|되|있|괜찮)"#)
     private static let bye = Rx(#"(?:내일|낼)\s?(?:보자|봐)"#)
@@ -42,11 +43,11 @@ public enum Remember {
         guard let w = Dates.read(text, from: base, calendar: calendar) else { return false }
         if !w.hasTime && calendar.isDate(w.at, inSameDayAs: base) && text.contains("오늘") { return false }
         if before.test(text) || (past(text) && !ahead.test(text) && !booked.test(text)) { return false }
-        if promise.test(text) || (!w.hasTime && (bye.test(text) || open.test(text))) || (telling.test(text) && Dates.day(text, from: base, calendar: calendar) == nil) { return false }
+        if promise.test(text) || (!w.hasTime && (bye.test(text) || (open.test(text) && !(propose.test(text) && turn.test(text))))) || (telling.test(text) && Dates.day(text, from: base, calendar: calendar) == nil) { return false }
         return propose.test(text) || (!idle.test(text) && (w.hasTime || !later.test(text)))
     }
     public static func detect(_ raw: String, at base: Date, calendar: Calendar = .current) -> Kind? {
-        let text = raw.precomposedStringWithCanonicalMapping
+        let text = raw.tidy
         if text.isEmpty { return nil }
         if allergy.test(text) { return .taste }
         let plan = planned(text, at: base, calendar: calendar)
@@ -69,12 +70,12 @@ public enum Remember {
 
     // 앞에 있는 규칙이 먼저 걸린다.
     private static let heads: [(String, Rx)] = [
-        ("못 먹는 거", Rx(#"\s*(?:(?:진짜|아예|잘|절대)?\s*(?:알레르기|알러지|못\s?(?:먹(?!었|겠|을래|고 )|마[셔시](?!었))|안\s?(?:먹(?!었|을|고 |어도|어\?)|마[셔시](?!었)))|(?:만\s)?(?:먹|마시)으?면\s[^\n]*(?:두드러기|배\s?아|탈\s?나|체해|가려|토해))"#)),
-        ("싫어하는 거", Rx(#"\s*(?:별로\s)?안\s?좋아[하해]|\s*좋아하지\s?(?:는\s)?않|\s*\#(very)?\s*(?:싫어|싫더라|별로야|질색|극혐|부담스러)|\s(?:식감|냄새|맛|향|느낌)이?\s좀\s?그래"#)),
+        ("못 먹는 거", Rx(#"\s*(?:(?:진짜|아예|잘|절대)?\s*(?:알레르기|알러지|못\s?(?:먹(?!었|겠|을래|고 )|마[셔시](?!었))|안\s?(?:먹(?!었|을|고 |어도|어\?)|마[셔시](?!었)))|(?:만\s)?(?:먹|마시)으?면\s[^\n]*(?:두드러기|배\s?아|탈\s?나|체해|가려|간지러|토해))"#)),
+        ("싫어하는 거", Rx(#"\s*(?:별로\s)?안\s?좋아[하해]|\s*좋아하지\s?(?:는\s)?않|\s*\#(very)?\s*(?:싫어|싫더라|별로야|질색|극혐|부담스러|무서워해)|\s(?:식감|냄새|맛|향|느낌)이?\s좀\s?그래"#)),
         ("먹고 싶은 거", Rx(#"\s*(?:꼭|진짜|너무|한번)?\s*(?:먹(?:고\s?싶|어\s?보|으러\s?(?:가고\s?싶|가자|갈래))|먹어야\s?[돼해]|[땡당](?:긴다|겨|기네))|(?<=\#(food))(?:이|가)?\s*(?:진짜|너무|자꾸|또)?\s*생각[나난]"#)),
         ("가고 싶은 곳", Rx(#"\s*(?:꼭|진짜|너무|한번|같이)?\s*(?:놀러\s*)?(?:가\s?보|와\s?보[자고]|가고\s?싶|가볼|가는\s?[게거]\s*(?:내\s)?(?:소원|꿈|로망)|가자)"#)),
         ("갖고 싶은 거", Rx(#"\s*\#(very)?\s*(?:갖고|사고\s?싶|장만하고\s?싶|(?:예쁘|이쁘|귀엽|멋지)더라|탐[나난]|(?:예쁘|이쁘|귀엽|멋지)다[\s,!~]*사\s?줘)"#)),
-        ("좋아하는 거", Rx(#"\s*\#(very)?\s*(?:좋아하|좋아해|좋더라|좋아(?=[\s.!~ㅎㅋ]*$)|내\s?(?:스타일|취향))|에\s?(?:완전\s?|푹\s?)?(?:빠졌|꽂혔)"#)),
+        ("좋아하는 거", Rx(#"\s*\#(very)?\s*(?:좋아하|좋아해|좋더라|좋아(?=[\s.!~ㅎㅋ]*$)|내\s?(?:스타일|취향)|취향\s?저격)|에\s?(?:완전\s?|푹\s?)?(?:빠졌|꽂혔)"#)),
     ]
     private static let favorite = Rx(#"최애(?:는|가)?\s+([^\n.!?~]+?)(?:이야|야|임|이지|지)?[\s.!~ㅎㅋ]*$"#)
     private static let toYou = Rx(#"^(?:너|넌|네가|자기)(?=[는도]?\s)"#)
@@ -92,11 +93,11 @@ public enum Remember {
 
     /// "나 복숭아 알레르기 있잖아" → 못 먹는 거 / 복숭아 (알레르기)
     public static func note(_ raw: String) -> Note {
-        let text = raw.precomposedStringWithCanonicalMapping
+        let text = raw.tidy
         let about = toYou.test(text)
         if let f = favorite.first(text) { return Note(list: "좋아하는 거", title: f[1]!.trimmed, aboutListener: about) }
         guard let (list, hit) = heads.lazy.compactMap({ list, rx in rx.first(text).map { (list, $0) } }).first else {
-            return Note(list: Note.other, title: text, aboutListener: about)
+            return Note(list: Note.other, title: raw.precomposedStringWithCanonicalMapping, aboutListener: about)
         }
         var t = hit.before
         if let cut = stop.hits(t).last { t = (t as NSString).substring(from: NSMaxRange(cut.result.range)) }
@@ -108,7 +109,7 @@ public enum Remember {
             } else if subject.test(hit[0]!) && ((last == "이" && closed && !named.test(t)) || (last == "가" && !closed)) { t.removeLast() }
         }
         if list == "가고 싶은 곳" { t = toPlace.replace(t, "") }
-        if t.isEmpty || only.test(t) { return Note(list: list, title: text, aboutListener: about) }
+        if t.isEmpty || only.test(t) { return Note(list: list, title: raw.precomposedStringWithCanonicalMapping, aboutListener: about) }
         return Note(list: list, title: allergy.test(hit[0]!) ? "\(t) (알레르기)" : t, aboutListener: about)
     }
 
@@ -117,9 +118,9 @@ public enum Remember {
     /// 말에 나온 곳 이름
     static func spot(_ text: String) -> String? { place.first(text)?[1] }
 
-    private static let at = Rx(#"([가-힣A-Za-z0-9]{1,12}\s(?:앞|옆|근처|뒤|입구|정문|로비|집|댁|[A-Za-z0-9]{1,12})|[가-힣A-Za-z0-9]{2,12}|집)에서(?=\s|$)"#)
+    private static let at = Rx(#"([가-힣A-Za-z0-9]{1,12}\s(?:앞|옆|근처|뒤|입구|정문|로비|집|댁|\d{1,2}번\s?출구|[A-Za-z0-9]{1,12})|[가-힣A-Za-z0-9]{2,12}|집)에서(?=\s|$)"#)
     private static let site = Rx(#"(?:[가-힣]{0,10}[^랑고에서은는이가을를도러야다자어아해지요\s]\s)?[가-힣]{0,10}(?:공항|공원|야구장|축구장|스키장|경기장|영화관|미술관|박물관|시장|백화점|터미널|해수욕장|수목원)"#)
-    private static let more = Rx(#"정동진|강남|잠실|용산|명동|종로|신촌|합정|압구정|북촌|서촌|익선동|남산|한강|수원|전주|춘천|양양|통영|거제|남해|가평|양평|파주|롯데월드|에버랜드|일본|도쿄|오사카|후쿠오카"#)
+    private static let more = Rx(#"정동진|건대|대학로|동대문|광화문|가로수길|문래|신림|판교|분당|일산|인천|송도|대구|대전|광주|울산|포항|해운대|광안리|서면|강남|잠실|용산|명동|종로|신촌|합정|압구정|북촌|서촌|익선동|남산|한강|수원|전주|춘천|양양|통영|거제|남해|가평|양평|파주|롯데월드|에버랜드|일본|도쿄|오사카|후쿠오카"#)
 
     /// 약속에서 만날 곳: "회사 앞에서", "잠실 야구장"
     static func venue(_ raw: String) -> String? {
@@ -168,8 +169,8 @@ public enum Remember {
     private static func short(_ long: String) -> String { let s = long.oneLine; return s.count > 60 ? s.prefix(59) + "…" : s }
 
     private static let masked = Rx(#"\[[^\]]+\]"#)
-    private static let dayWord = Rx(#"(?:(?:이번|다다음|다음)\s?(?:주\s?)?|담\s?주\s?)?[일월화수목금토](?:요일|욜)(?:에|날|부터)?|(?:이번|다다음|다음)\s?(?:주\s)?주말(?:에)?|주말에|오늘|내일|모레|글피|(?<![가-힣])낼(?=\s|\d|$)|\d{4}[-.]\d{1,2}[-.]\d{1,2}(?:에)?|(?<![\d/.])\d{1,2}/\d{1,2}(?=\s|$|에)(?:에)?|^\d{1,2}\.\d{1,2}(?=\s|에)(?:에)?|\d{1,2}월\s?\d{1,2}일(?:에)?|(?:(?:이번|다음|담)\s?달\s?)\d{1,2}일(?:에)?|(?<!\d)\d{1,2}일(?:에(?!\s?(?:한|\d))|날)"#)
-    private static let timeWord = Rx(#"(?:\#(Dates.part)\s?)?(?:\d{1,2}시(?!간)|(?<![가-힣])(?:한|두|세|네|다섯|여섯|일곱|여덟|아홉|열한|열두|열)\s?시(?![간도])|\d{1,2}:\d{2}(?!\d))\s?(?:\d{1,2}분|반(?=에|쯤|까|부|이|인|\s|$|[.,!?~]))?(?:쯤)?(?:까지|부터|에(?!서)|에서(?=\s*\d))?"#)
+    private static let dayWord = Rx(#"(?:(?:이번|다다음|다음)\s?(?:주\s?)?|담\s?주\s?)?[일월화수목금토](?:요일|욜)(?:에|날|부터)?|(?:이번|다다음|다음)\s?(?:주\s)?주말(?:에)?|주말에|오늘|내일|모레|글피|(?<![가-힣])낼(?=\s|\d|$)|\d{4}[-.]\d{1,2}[-.]\d{1,2}(?:에)?|(?<![\d/.])\d{1,2}/\d{1,2}(?=\s|$|에)(?:에)?|^\d{1,2}\.\d{1,2}(?=\s|에)(?:에)?|\d{1,2}월\s?\d{1,2}일(?:에)?|(?:(?:이번|다음|담)\s?달\s?)\d{1,2}일(?:에)?|(?<!\d)\d{1,2}일(?:에(?!\s?(?:한|\d))|날|(?=\s?\d{1,2}시(?!간)|\s[^\n]*(?:예약|예매|약속)))"#)
+    private static let timeWord = Rx(#"(?:\#(Dates.part)\s?)?(?:\d{1,2}시(?!간)|(?<![가-힣])(?:한|두|세|네|다섯|여섯|일곱|여덟|아홉|열한|열두|열)\s?시(?![간도])|\d{1,2}:\d{2}(?!\d))\s?(?:\d{1,2}분|반(?=에|쯤|까|부|이|인|\s|$|[.,!?~]))?(?:쯤|꺼)?(?:까지|부터|에(?!서)|에서(?=\s*\d))?"#)
     private static let partWord = Rx(#"(?<![가-힣])\#(Dates.part)에\s"#)
     private static let done = Rx(#"(예약|예매)\s?(?:했어|할게|해\s?[놨뒀]어|완료)[\s.!~]*$"#)
     private static let has = Rx(#"\s(?:있어|있대|있음)[\s.!~]*$"#)
@@ -183,7 +184,7 @@ public enum Remember {
     }
     /// 날짜와 시각을 뺀 말
     private static func plain(_ raw: String) -> String {
-        gaps.replace([Dates.not, masked, dayWord, timeWord, partWord].reduce(raw.precomposedStringWithCanonicalMapping) { $1.replace($0, " ") }, " ").trimmed
+        gaps.replace([Dates.not, masked, dayWord, timeWord, partWord].reduce(raw.tidy) { $1.replace($0, " ") }, " ").trimmed
     }
     /// "내일 5시에 한강 야경 보러 갈까?" → "한강 야경"
     public static func brief(_ raw: String) -> String {

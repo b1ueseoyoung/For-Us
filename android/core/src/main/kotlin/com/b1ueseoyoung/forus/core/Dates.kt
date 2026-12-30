@@ -22,7 +22,7 @@ object Dates {
     private val monthDay = Regex("""(\d{1,2})월\s?(\d{1,2})일""")
     private val slash = Regex("""(?<![\d/.])(\d{1,2})/(\d{1,2})(?=\s|$|에|날|\()""")
     private val dot = Regex("""^(\d{1,2})\.(\d{1,2})(?=\s|에|\()""")
-    private val inMonth = Regex("""(?:(이번|다음|담)\s?달\s?)(\d{1,2})일|(?<![\d월~-])(\d{1,2})일(?=에(?!\s?(?:한|\d))|날|부터|까지|\s?(?:오전|오후|새벽|아침|점심|저녁|밤))""")
+    private val inMonth = Regex("""(?:(이번|다음|담)\s?달\s?)(\d{1,2})일|(?<![\d월~-])(\d{1,2})일(?=에(?!\s?(?:한|\d))|날|부터|까지|\s?(?:오전|오후|새벽|아침|점심|저녁|밤)|\s?\d{1,2}시(?!간)|\s[^\n]*(?:예약|예매|약속))""")
     private val weekday = Regex("""(이번\s?주|다다음\s?주|다음\s?주|담\s?주)?\s?([일월화수목금토])(?:요일|욜)""")
     private val weekend = Regex("""(이번|다다음|다음|담)\s?(?:주\s)?주말|주말에""")
     private val tomorrow = Regex("""내일|(?<![가-힣])낼(?=\s|\d|$|은|도)""")
@@ -42,6 +42,7 @@ object Dates {
         Regex("추석|한가위") to "2026-09-25 2027-09-15 2028-10-03 2029-09-22 2030-09-12 2031-10-01 2032-09-19 2033-09-08 2034-09-27 2035-09-16",
     )
     private val time = Regex("""(?:(오전|오후|새벽|아침|점심|저녁|밤)\s?)?(?:(\d{1,2})시(?!간)|(?<![가-힣])(한|두|세|네|다섯|여섯|일곱|여덟|아홉|열한|열두|열)\s?시(?![간도])|(\d{1,2}):(\d{2})(?!\d))\s?(?:(\d{1,2})분|(반)(?=에|쯤|까|부|이|인|\s|$|[.,!?~]))?""")
+    private val night = Regex("""영화|공연|콘서트|뮤지컬|연극|야구|술|한잔|맥주|소주|치맥|회식|퇴근""") // 8시부터 11시까지는 이런 말이 있으면 밤으로 읽는다
     private val hours = listOf("한", "두", "세", "네", "다섯", "여섯", "일곱", "여덟", "아홉", "열", "열한", "열두")
 
     fun read(text: String, from: Instant, zone: ZoneId = ZoneId.systemDefault()): When? {
@@ -52,7 +53,7 @@ object Dates {
 
     /** 말에 적힌 날. 해가 없으면 앞으로 올 가장 가까운 날이다 */
     internal fun day(raw: String, today: LocalDate): LocalDate? {
-        val text = not.swap(raw.whole, "")
+        val text = not.swap(raw.tidy, "")
         fun make(y: Int, m: Int, d: Int): LocalDate? = if (m in 1..12 && d in 1..31) LocalDate.of(y, m, 1).plusDays(d - 1L) else null
         fun next(m: Int, d: Int): LocalDate? = make(today.year, m, d)?.let { if (it < today) make(today.year + 1, m, d) else it }
         full.find(text)?.let { make(it.int(1)!!, it.int(2)!!, it.int(3)!!) }?.let { return it }
@@ -83,14 +84,15 @@ object Dates {
 
     /** 말에 적힌 시각. 오전, 오후가 없으면 1~7시는 오후로 본다. 밤 12시부터는 다음 날이라 24가 넘는다 */
     internal fun clock(raw: String): Pair<Int, Int>? {
-        val t = time.find(not.swap(raw.whole, "")) ?: return null
+        val text = not.swap(raw.tidy, "")
+        val t = time.find(text) ?: return null
         val h = t.int(2) ?: t.group(3)?.let { hours.indexOf(it) + 1 } ?: t.int(4)!!
         if (h > 24) return null
         val hour = when (t.group(1)) {
             "새벽", "오전" -> h % 12 + if (h > 12) 12 else 0
             "밤" -> if (h == 12) 24 else if (h < 5) h + 24 else if (h < 12) h + 12 else h
             "아침" -> h
-            null -> if (h in 1..7) h + 12 else h
+            null -> if (h in 1..7 || (h in 8..11 && night.test(text))) h + 12 else h
             else -> if (h < 12) h + 12 else h
         }
         return hour to if (t.group(7) != null) 30 else minOf(t.int(6) ?: t.int(5) ?: 0, 59)

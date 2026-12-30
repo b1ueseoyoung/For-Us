@@ -87,3 +87,101 @@
 {"said": "영화 3관 F열 12번", "what": null, "hide": []}
 {"said": "새로 4명 왔어", "what": null, "hide": []}
 {"said": "실제로 20분밖에 안 걸려", "what": null, "hide": []}
+{"said":"우리집 역삼 123-4 2층 비번1234*","what":"비밀번호","hide":["1234*","123-4"],"rough":true}
+{"said":"낼7시반 성수역앞","what":null,"hide":[],"rough":true}
+{"said":"비번 0 4 1 2","what":"비밀번호","hide":["0 4 1 2"],"rough":true}
+{"said":"현관비번 1379별","what":"비밀번호","hide":["1379"],"rough":true}
+{"said":"비번까먹음 ㅠ","what":null,"hide":[],"rough":true}
+{"said":"공동현관 #0412#열고들어와","what":"비밀번호","hide":["0412"],"rough":true}
+{"said":"와파비번 love1225","what":"비밀번호","hide":["love1225"],"rough":true}
+{"said":"낼 비번이라 쉼","what":null,"hide":[],"rough":true}
+{"said":"도어락 8282야","what":"비밀번호","hide":["8282"],"rough":true}
+{"said":"넷플비번 minho0412!","what":"비밀번호","hide":["minho0412!"],"rough":true}
+{"said":"12/25 6시반","what":null,"hide":[],"rough":true}
+{"said":"비번 걍 니생일 0412","what":"비밀번호","hide":["0412"],"rough":true}
+{"said":"비번은 우리 사귄날 240315","what":"비밀번호","hide":["240315"],"rough":true}
+{"said":"1월2일-3일 여행","what":null,"hide":[],"rough":true}
+{"said":"문열쇠번호 7788누르고별표","what":"비밀번호","hide":["7788"],"rough":true}
+{"said":"3-4인분 시켜","what":null,"hide":[],"rough":true}
+{"said":"공일공 1234 5678","what":"전화번호","hide":["1234 5678"],"rough":true}
+{"said":"공1공-1234-5678","what":"전화번호","hide":["1234-5678"],"rough":true}
+{"said":"1,234원 남음","what":null,"hide":[],"rough":true}
+{"said":"폰바꿨어 01098765432임","what":"전화번호","hide":["01098765432"],"rough":true}
+{"said":"010.9876.5432 문자줘","what":"전화번호","hide":["010.9876.5432"],"rough":true}
+{"said":"10000원만 보내줘","what":null,"hide":[],"rough":true}
+{"said":"울엄마번호 010-2222-3333저장해","what":"전화번호","hide":["010-2222-3333"],"rough":true}
+{"said":"번호 1234 5678 앞에 010","what":"전화번호","hide":["1234 5678"],"rough":true}
+{"said":"5만원 보냈어","what":null,"hide":[],"rough":true}
+{"said":"국민 12345678901234 이쪽으로 쏴","what":"계좌번호","hide":["12345678901234"],"rough":true}
+{"said":"카뱅 3333-01-2345678 입금좀","what":"계좌번호","hide":["3333-01-2345678"],"rough":true}
+{"said":"버스 1234번 타","what":null,"hide":[],"rough":true}
+{"said":"토스 1000-1234-5678 보내줘","what":"계좌번호","hide":["1000-1234-5678"],"rough":true}
+{"said":"신한 110123456789 ㄱㄱ","what":"계좌번호","hide":["110123456789"],"rough":true}
+{"said":"2호선 3번출구","what":null,"hide":[],"rough":true}
+{"said":"우리은행1002-123-456789","what":"계좌번호","hide":["1002-123-456789"],"rough":true}
+{"said":"농협 3021234567891 임","what":"계좌번호","hide":["3021234567891"],"rough":true}
+{"said":"영화 1관 F열 12번","what":null,"hide":[],"rough":true}
+{"said":"계좌 3333012345678 카카오","what":"계좌번호","hide":["3333012345678"],"rough":true}
+{"said":"카드번호 1234567890123456 유효기간 12/28","what":"카드번호","hide":["1234567890123456"],"rough":true}
+{"said":"성수동 카페 2층","what":null,"hide":[],"rough":true}
+{"said":"cvc는 123이야","what":"카드번호","hide":["123"],"rough":true}
+{"said":"4000 1234 5678 9010 이걸로 결제해","what":"카드번호","hide":["4000 1234 5678 9010"],"rough":true}
+{"said":"KTX 123열차 4호차","what":null,"hide":[],"rough":true}
+{"said":"주번 950101-2345678","what":"주민등록번호","hide":["2345678"],"rough":true}
+{"said":"민증번호 9501012345678","what":"주민등록번호","hide":["9501012345678"],"rough":true}
+{"said":"몸무게 63.5","what":null,"hide":[],"rough":true}
+{"said":"주소 강남구 논현로 508 3층","what":"상세 주소","hide":["논현로 508"],"rough":true}
+{"said":"245 신어","what":null,"hide":[],"rough":true}
+{"said":"울집 망원동 57-132 302호","what":"상세 주소","hide":["57-132","302호"],"rough":true}
+{"said":"신림동 1432-5번지로 택배시켜","what":"상세 주소","hide":["1432-5"],"rough":true}
+{"said":"롯데타워 117층 가봤어","what":null,"hide":[],"rough":true}
+{"said":"힐스테이트 102동1304호야","what":"상세 주소","hide":["102동","1304호"],"rough":true}
+{"said":"푸르지오 3단지 304동 501호","what":"상세 주소","hide":["304동","501호"],"rough":true}
+{"said":"100일 200일 챙기자","what":null,"hide":[],"rough":true}
+{"said":"서울시마포구월드컵로12길 34","what":"상세 주소","hide":["월드컵로12길 34"],"rough":true}
+{"said":"자취방 B102호","what":"상세 주소","hide":["102호"],"rough":true}
+{"said":"2026년 12월 25일","what":null,"hide":[],"rough":true}
+{"said":"여기로와 봉은사로 114길12","what":"상세 주소","hide":["114길12"],"rough":true}
+{"said":"메일 minho0412@example.com 으로","what":"이메일","hide":["minho0412@example.com"],"rough":true}
+{"said":"오늘 12345보 걸었다","what":null,"hide":[],"rough":true}
+{"said":"지메일jiwoo.k95@example.com임","what":"이메일","hide":["jiwoo.k95@example.com"],"rough":true}
+{"said":"비번 바꿈 이제 5577이야","what":"비밀번호","hide":["5577"],"rough":true,"seen":true}
+{"said":"집비번은 4885*야","what":"비밀번호","hide":["4885"],"rough":true,"seen":true}
+{"said":"현관 0815 누르고 들어와","what":"비밀번호","hide":["0815"],"rough":true,"seen":true}
+{"said":"ㅂㅂ 1029","what":"비밀번호","hide":["1029"],"rough":true,"seen":true}
+{"said":"사물함 비번 내생일뒤집은거 2140","what":"비밀번호","hide":["2140"],"rough":true,"seen":true}
+{"said":"아이디 forus01 비번 forus!2024","what":"비밀번호","hide":["forus!2024"],"rough":true,"seen":true}
+{"said":"넷플 비번 qwer1234임","what":"비밀번호","hide":["qwer1234"],"rough":true,"seen":true}
+{"said":"핀번호 902817","what":"비밀번호","hide":["902817"],"rough":true,"seen":true}
+{"said":"엄마폰 01022223333","what":"전화번호","hide":["01022223333"],"rough":true,"seen":true}
+{"said":"010-88887777","what":"전화번호","hide":["88887777"],"rough":true,"seen":true}
+{"said":"공일공팔팔팔팔칠칠칠칠","what":"전화번호","hide":["팔팔팔팔칠칠칠칠"],"rough":true,"seen":true}
+{"said":"새번호야 010 5555 0101","what":"전화번호","hide":["5555 0101"],"rough":true,"seen":true}
+{"said":"국민은행 602101-04-123456 엄마","what":"계좌번호","hide":["602101-04-123456"],"rough":true,"seen":true}
+{"said":"하나 123-456789-01207","what":"계좌번호","hide":["123-456789-01207"],"rough":true,"seen":true}
+{"said":"기업은행 01012345678015","what":"계좌번호","hide":["01012345678015"],"rough":true,"seen":true}
+{"said":"카카오뱅크로 보내줘 3333012345679","what":"계좌번호","hide":["3333012345679"],"rough":true,"seen":true}
+{"said":"카드 5555-4444-3333-2222","what":"카드번호","hide":["5555-4444-3333-2222"],"rough":true,"seen":true}
+{"said":"주민번호 뒷자리 2345678","what":"주민등록번호","hide":["2345678"],"rough":true,"seen":true}
+{"said":"990101 2345678","what":"주민등록번호","hide":["2345678"],"rough":true,"seen":true}
+{"said":"강서구 화곡로 302 5층","what":"상세 주소","hide":["화곡로 302"],"rough":true,"seen":true}
+{"said":"상도동 211-37 지하","what":"상세 주소","hide":["211-37"],"rough":true,"seen":true}
+{"said":"자이아파트 1203동 804호","what":"상세 주소","hide":["804호"],"rough":true,"seen":true}
+{"said":"택배 여기로 광명시 오리로 801","what":"상세 주소","hide":["오리로 801"],"rough":true,"seen":true}
+{"said":"원룸 207호 앞에 두고가","what":"상세 주소","hide":["207호"],"rough":true,"seen":true}
+{"said":"메일은 love.jw@example.com","what":"이메일","hide":["love.jw@example.com"],"rough":true,"seen":true}
+{"said":"비번인데 집에있음","what":null,"hide":[],"rough":true,"seen":true}
+{"said":"1시 20분 기차","what":null,"hide":[],"rough":true,"seen":true}
+{"said":"7-8시쯤","what":null,"hide":[],"rough":true,"seen":true}
+{"said":"2027년 1월 1일","what":null,"hide":[],"rough":true,"seen":true}
+{"said":"치킨 2마리 18000원","what":null,"hide":[],"rough":true,"seen":true}
+{"said":"3층 화장실 앞","what":null,"hide":[],"rough":true,"seen":true}
+{"said":"지하철 9호선 급행","what":null,"hide":[],"rough":true,"seen":true}
+{"said":"1588 전화해봐","what":null,"hide":[],"rough":true,"seen":true}
+{"said":"키 175 몸무게 70","what":null,"hide":[],"rough":true,"seen":true}
+{"said":"로또 3 11 19 24 33 41","what":null,"hide":[],"rough":true,"seen":true}
+{"said":"2:30 영화","what":null,"hide":[],"rough":true,"seen":true}
+{"said":"강남대로 막혀","what":null,"hide":[],"rough":true,"seen":true}
+{"said":"2026년 마지막날","what":null,"hide":[],"rough":true,"seen":true}
+{"said":"100원만","what":null,"hide":[],"rough":true,"seen":true}
+{"said":"쿠폰 5000원 할인","what":null,"hide":[],"rough":true,"seen":true}

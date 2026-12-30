@@ -6,10 +6,11 @@ import { gold } from "./score.mjs";
 const dir = process.argv[2], gap = +(process.env.EVAL_GAP ?? 4500), wait = (ms) => new Promise((r) => setTimeout(r, ms));
 mkdirSync(dir, { recursive: true });
 process.env.SUPABASE_URL = "http://db"; process.env.SUPABASE_SERVICE_ROLE_KEY = "x";
-const real = globalThis.fetch; let status = 0;
+const real = globalThis.fetch; let status = 0, used = null;
 globalThis.fetch = async (url, o) => {
   if (String(url).startsWith("http://db/")) return new Response("99"); // 횟수를 세는 자리
-  const a = await real(url, o); status = a.status; return a;
+  const a = await real(url, o); status = a.status;
+  used = a.ok ? (await a.clone().json()).usageMetadata ?? null : null; return a;
 };
 const load = async (n) => (await import(`../server/supabase/functions/${n}/index.ts`)).default;
 const [remember, course] = [await load("remember"), await load("course")];
@@ -18,7 +19,7 @@ const me = `x.${Buffer.from('{"sub":"me"}').toString("base64url")}.x`;
 const ask = async (f, body) => {
   for (let i = 0; ; i++) {
     const from = Date.now(), a = await f(new Request("http://f/", { method: "POST", headers: { authorization: `Bearer ${me}`, apikey: "x" }, body: JSON.stringify(body) })), ms = Date.now() - from, got = await a.json();
-    if (a.ok) return { ...got, ms };
+    if (a.ok) return { ...got, ms, tokens: used && [used.promptTokenCount, used.totalTokenCount - used.promptTokenCount] };
     if (![429, 503].includes(status) || i === 4) return { error: `${got.error} ${status}` };
     await wait(20_000 * (i + 1));
   }
@@ -28,7 +29,7 @@ const spoken = (at) => { const [d, t] = at.split("T"); return `${d} ${"일월화
 const out = [];
 for (const x of gold().filter((x) => x.kind)) {
   const a = await ask(remember, { text: x.said, at: spoken(x.at) });
-  out.push(a.error ? { said: x.said, error: a.error } : { said: x.said, ...a.item, ms: a.ms });
+  out.push(a.error ? { said: x.said, error: a.error } : { said: x.said, ...a.item, ms: a.ms, tokens: a.tokens });
   writeFileSync(`${dir}/ai.jsonl`, out.map((l) => JSON.stringify(l)).join("\n") + "\n");
   if (out.length >= 8 && out.every((l) => l.error)) { console.log(`::error::AI 가 답하지 않는다: ${a.error}`); process.exit(1); }
   await wait(gap);

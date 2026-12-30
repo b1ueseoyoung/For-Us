@@ -14,7 +14,7 @@ public enum Dates {
     private static let monthDay = Rx(#"(\d{1,2})월\s?(\d{1,2})일"#)
     private static let slash = Rx(#"(?<![\d/.])(\d{1,2})/(\d{1,2})(?=\s|$|에|날|\()"#)
     private static let dot = Rx(#"^(\d{1,2})\.(\d{1,2})(?=\s|에|\()"#)
-    private static let inMonth = Rx(#"(?:(이번|다음|담)\s?달\s?)(\d{1,2})일|(?<![\d월~-])(\d{1,2})일(?=에(?!\s?(?:한|\d))|날|부터|까지|\s?(?:오전|오후|새벽|아침|점심|저녁|밤))"#)
+    private static let inMonth = Rx(#"(?:(이번|다음|담)\s?달\s?)(\d{1,2})일|(?<![\d월~-])(\d{1,2})일(?=에(?!\s?(?:한|\d))|날|부터|까지|\s?(?:오전|오후|새벽|아침|점심|저녁|밤)|\s?\d{1,2}시(?!간)|\s[^\n]*(?:예약|예매|약속))"#)
     private static let weekday = Rx(#"(이번\s?주|다다음\s?주|다음\s?주|담\s?주)?\s?([일월화수목금토])(?:요일|욜)"#)
     private static let weekend = Rx(#"(이번|다다음|다음|담)\s?(?:주\s)?주말|주말에"#)
     private static let tomorrow = Rx(#"내일|(?<![가-힣])낼(?=\s|\d|$|은|도)"#)
@@ -34,6 +34,7 @@ public enum Dates {
         (Rx("추석|한가위"), "2026-09-25 2027-09-15 2028-10-03 2029-09-22 2030-09-12 2031-10-01 2032-09-19 2033-09-08 2034-09-27 2035-09-16"),
     ]
     private static let time = Rx(#"(?:(오전|오후|새벽|아침|점심|저녁|밤)\s?)?(?:(\d{1,2})시(?!간)|(?<![가-힣])(한|두|세|네|다섯|여섯|일곱|여덟|아홉|열한|열두|열)\s?시(?![간도])|(\d{1,2}):(\d{2})(?!\d))\s?(?:(\d{1,2})분|(반)(?=에|쯤|까|부|이|인|\s|$|[.,!?~]))?"#)
+    private static let night = Rx(#"영화|공연|콘서트|뮤지컬|연극|야구|술|한잔|맥주|소주|치맥|회식|퇴근"#) // 8시부터 11시까지는 이런 말이 있으면 밤으로 읽는다
     private static let hours = ["한", "두", "세", "네", "다섯", "여섯", "일곱", "여덟", "아홉", "열", "열한", "열두"]
 
     public static func read(_ text: String, from base: Date, calendar cal: Calendar = .current) -> When? {
@@ -45,7 +46,7 @@ public enum Dates {
 
     /// 말에 적힌 날. 해가 없으면 앞으로 올 가장 가까운 날이다
     static func day(_ raw: String, from base: Date, calendar cal: Calendar = .current) -> Date? {
-        let text = not.replace(raw.precomposedStringWithCanonicalMapping, ""), today = cal.startOfDay(for: base), year = cal.component(.year, from: base)
+        let text = not.replace(raw.tidy, ""), today = cal.startOfDay(for: base), year = cal.component(.year, from: base)
         func plus(_ n: Int, _ d: Date? = nil) -> Date { cal.date(byAdding: .day, value: n, to: d ?? today)! }
         func make(_ y: Int, _ m: Int, _ d: Int) -> Date? {
             guard (1...12).contains(m), (1...31).contains(d) else { return nil }
@@ -81,14 +82,15 @@ public enum Dates {
 
     /// 말에 적힌 시각. 오전, 오후가 없으면 1~7시는 오후로 본다. 밤 12시부터는 다음 날이라 24가 넘는다
     static func clock(_ raw: String) -> (hour: Int, minute: Int)? {
-        guard let t = time.first(not.replace(raw.precomposedStringWithCanonicalMapping, "")) else { return nil }
+        let text = not.replace(raw.tidy, "")
+        guard let t = time.first(text) else { return nil }
         let h = t.int(2) ?? t[3].flatMap { hours.firstIndex(of: $0) }.map { $0 + 1 } ?? t.int(4)!
         guard h <= 24 else { return nil }
         let hour = switch t[1] {
         case "새벽", "오전": h % 12 + (h > 12 ? 12 : 0)
         case "밤": h == 12 ? 24 : h < 5 ? h + 24 : h < 12 ? h + 12 : h
         case "아침": h
-        case nil: (1...7).contains(h) ? h + 12 : h
+        case nil: (1...7).contains(h) || ((8...11).contains(h) && night.test(text)) ? h + 12 : h
         default: h < 12 ? h + 12 : h
         }
         return (hour, t[7] != nil ? 30 : min(t.int(6) ?? t.int(5) ?? 0, 59))
