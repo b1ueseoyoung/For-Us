@@ -25,6 +25,14 @@ globalThis.fetch = async (url, o = {}) => {
 const ask = (body, headers = { authorization: "Bearer me", apikey: "anon" }) => new Request("http://f/", { method: "POST", headers, body: JSON.stringify(body) });
 const id = "3f0c6c1e-0000-4000-8000-000000000001", room = "aaaaaaaa-0000-4000-8000-000000000001";
 
+test("웹에서도 부를 수 있게 답하고, 먼저 물을 때는 아무 일도 하지 않는다", async () => {
+  for (const f of [remember, erase]) {
+    const before = await f(new Request("http://f/", { method: "OPTIONS", headers: { origin: "https://web.example", "access-control-request-headers": "authorization,apikey,content-type" } }));
+    assert.equal(before.status, 204); assert.equal(before.headers.get("access-control-allow-origin"), "*"); for (const h of ["authorization", "apikey", "content-type"]) assert.ok(before.headers.get("access-control-allow-headers").includes(h));
+  }
+  assert.equal(calls.length, 0); const out = await remember(ask({ text: "가", at: "x" }, {})); assert.equal(out.status, 401); assert.equal(out.headers.get("access-control-allow-origin"), "*", "거절할 때도 까닭이 웹에 보인다");
+});
+
 test("S3 서명은 AWS 문서의 예와 같다", async () => {
   const b = { endpoint: "https://examplebucket.s3.amazonaws.com", region: "us-east-1", key: "AKIAIOSFODNN7EXAMPLE", secret: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY" };
   const url = await sign(b, "GET", "test.txt", 86400, {}, new Date("2013-05-24T00:00:00Z"));

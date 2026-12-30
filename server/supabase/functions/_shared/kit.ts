@@ -11,11 +11,14 @@ export class Stop extends Error {
   status: number;
   constructor(status: number, code: string) { super(code); this.status = status; }
 }
-export const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+/** 웹 버전은 다른 주소에서 부른다. 쿠키를 쓰지 않아서 로그인 표를 가진 사람만 답을 받는다 */
+const open = { "access-control-allow-origin": "*", "access-control-allow-headers": "authorization, apikey, content-type", "access-control-max-age": "86400" };
+export const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...open, "content-type": "application/json" } });
 
 /** 오류의 내용에는 받은 글이 섞일 수 있어서 이름만 남긴다 */
 export const serve = (work: (r: Request) => Promise<Response>) => {
   const safe = async (r: Request) => {
+    if (r.method === "OPTIONS") return new Response(null, { status: 204, headers: open });
     try { return await work(r); } catch (e) {
       if (e instanceof Stop) return json({ error: e.message }, e.status);
       console.error("failed", (e as Error)?.name);
