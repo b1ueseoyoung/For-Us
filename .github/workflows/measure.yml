@@ -1,0 +1,48 @@
+name: measure
+# 정확도와 서버 성능을 숫자로 잰다. 오래 걸리고 AI 횟수를 쓰므로 커밋 제목에 [정확도] 나 [성능] 이 있을 때만 돈다
+on: { push: { branches: [app] } }
+permissions: { contents: write }
+env: { GH_TOKEN: "${{ github.token }}" }
+concurrency: { group: "measure-${{ github.ref }}-${{ contains(github.event.head_commit.message, '[정확도]') }}-${{ contains(github.event.head_commit.message, '[성능]') }}" }
+
+jobs:
+  ai:
+    if: ${{ contains(github.event.head_commit.message, '[정확도]') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - name: AI 정확도 재기
+        env: { GEMINI_KEY: "${{ secrets.GEMINI_KEY }}" }
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          [ -n "$GEMINI_KEY" ] || { echo "::error::저장소의 Actions Secrets 에 GEMINI_KEY 가 없다"; exit 1; }
+          node eval/ai.mjs "$RUNNER_TEMP/out" && node eval/score.mjs "$RUNNER_TEMP/out" --gate | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: 결과 남기기
+        if: ${{ !cancelled() }}
+        run: sh ios/ci/publish.sh eval-ai "$RUNNER_TEMP/out"
+
+  load:
+    if: ${{ contains(github.event.head_commit.message, '[성능]') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: supabase/setup-cli@v3
+        with: { version: latest }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - name: 서버 켜기
+        run: sh server/test/up.sh
+      - name: 성능 재기
+        run: |
+          set -o pipefail; mkdir -p "$RUNNER_TEMP/out"
+          eval "$(cd server && supabase status -o env 2>/dev/null | grep -E '^(API_URL|ANON_KEY|JWT_SECRET)=')"; export API_URL ANON_KEY JWT_SECRET
+          node server/test/load.mjs "$RUNNER_TEMP/out" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: 결과 남기기
+        if: ${{ !cancelled() }}
+        run: |
+          docker logs supabase_realtime_forus 2>&1 | grep -iE "limit|error|too_many" | grep -viE "secret|key|token|eyJ" | cut -c1-300 | sort | uniq -c | sort -rn | head -20 > "$RUNNER_TEMP/out/realtime.log" || true
+          sh ios/ci/publish.sh load "$RUNNER_TEMP/out"
