@@ -328,7 +328,7 @@ struct Topic: Identifiable, Equatable {
     }
 
     private func add(_ m: Message, _ body: Envelope.Body) -> Message {
-        context.insert(m)
+        context.insert(m); room = 90 // 보내면 맨 아래로 내려가니 거슬러 불러온 말은 접는다. 몇만 개를 들고 있으면 느려진다
         queue(m.id, body); commit()
         return m
     }

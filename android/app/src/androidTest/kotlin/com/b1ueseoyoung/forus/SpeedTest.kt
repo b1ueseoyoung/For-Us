@@ -75,7 +75,7 @@ class SpeedTest {
         val r = time("대화 11,000건인 계절의 리포트 만들기", 20.0) { Report.make(term, s) }
         val card = time("공유 그림(1080×1920) 그리기", 5.0) { r.picture(app, Format.RECAP, "민호", Part.entries.toSet(), "") }; assertEquals(1920, card.height)
         assertTrue(time("2년 전 첫 말까지 거슬러 가기", 30.0) { s.reveal(start) })
-        time("그 상태에서 글 보내기", 10.0) { s.send("이거 기억나?") }
+        time("그 상태에서 글 보내기", 10.0) { s.send("이거 기억나?") }; assertEquals(90, s.messages.size, "보내면 거슬러 불러온 말은 접는다")
         scope.cancel(); app.deleteDatabase("speed.db"); app.deleteSharedPreferences("speed-pair"); album.deleteRecursively(); Unit
     }
 }

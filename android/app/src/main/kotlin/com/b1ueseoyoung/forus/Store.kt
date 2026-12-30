@@ -257,7 +257,7 @@ class Store(
         return add(m, Envelope.Body.photo(ratio))
     }
     fun send(play: Play): Message = add(Message(mine = true, text = play.say, game = Wire.encodeToString(Play.serializer(), play)), Envelope.Body.play(play))
-    private fun add(m: Message, body: Envelope.Body): Message { box.all { box.put(m); box.queue(m.id, body) }; commit(); return m }
+    private fun add(m: Message, body: Envelope.Body): Message { box.all { box.put(m); box.queue(m.id, body) }; room = 90; commit(); return m } // 보내면 맨 아래로 내려가니 거슬러 불러온 말은 접는다
 
     fun finish(m: Message) = change(m.id) { copy(played = true) }
     private fun change(id: UUID?, change: Message.() -> Message) { val m = message(id) ?: return; box.put(m.change()); reload() }

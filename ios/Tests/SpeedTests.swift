@@ -53,6 +53,6 @@ import XCTest
         let r = await time("대화 11,000건인 계절의 리포트 만들기", within: 20) { await Report.make(term, s) }
         let card = try await time("공유 그림(1080×1920) 그리기", within: 5) { try XCTUnwrap(r.picture(Format.recap, partner: "민호", show: Set(Part.allCases), line: "")) }; XCTAssertEqual(card.size.height * card.scale, 1920)
         let found = await time("2년 전 첫 말까지 거슬러 가기", within: 30) { s.reveal(start) }; XCTAssertTrue(found)
-        _ = await time("그 상태에서 글 보내기", within: 10) { s.send(text: "이거 기억나?") }
+        _ = await time("그 상태에서 글 보내기", within: 10) { s.send(text: "이거 기억나?") }; XCTAssertEqual(s.messages.count, 90, "보내면 거슬러 불러온 말은 접는다")
     }
 }
