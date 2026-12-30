@@ -1,5 +1,5 @@
 begin;
-select plan(35);
+select plan(38);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'a@example.com'), ('00000000-0000-0000-0000-00000000000b', 'b@example.com'), ('00000000-0000-0000-0000-00000000000c', 'c@example.com');
@@ -46,6 +46,9 @@ select is(public.letter('10000000-0000-0000-0000-000000000001', '00000000-0000-0
 select pg_temp.be('b');
 select public.device(repeat('ab', 32), true);
 select is((select count(*)::int from public.devices), 1, '한 휴대폰은 마지막에 로그인한 사람의 것');
+select throws_ok($$select public.device('fcm:APA91b-' || repeat('xY_9', 30))$$, '23514', null, '아이폰의 번호가 아니다');
+select lives_ok($$select public.device('fcm:APA91b-' || repeat('xY_9', 30), android => true)$$, '안드로이드 휴대폰을 적는다');
+select is((select count(*)::int from public.devices where android and user_id = '00000000-0000-0000-0000-00000000000b'), 1, '어느 쪽으로 보낼지 안다');
 
 -- AI 횟수와 구독
 select is(public.spend(), -2, '나이를 확인하지 않으면 AI 를 쓸 수 없다');

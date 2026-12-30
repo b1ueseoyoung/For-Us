@@ -51,14 +51,16 @@ const b64url = (b: Uint8Array) => btoa(String.fromCharCode(...b)).replaceAll("+"
 export const hex = (b: ArrayBuffer) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
 export const sha256 = async (s: string) => hex(await crypto.subtle.digest("SHA-256", utf8(s)));
 
-/** Apple 의 .p8 열쇠로 서명한 표. 알림을 보낼 때와 Apple 로그인을 끊을 때 쓴다 */
-export async function appleToken(claims: Record<string, unknown>, keyId: string, p8: string) {
-  const der = Uint8Array.from(atob(p8.replace(/-----[^-]+-----/g, "").replace(/\\n|\s/g, "")), (c) => c.charCodeAt(0));
-  const key = await crypto.subtle.importKey("pkcs8", der, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
-  const head = `${b64url(utf8(JSON.stringify({ alg: "ES256", kid: keyId })))}.${b64url(utf8(JSON.stringify(claims)))}`;
-  const mark = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, utf8(head));
-  return `${head}.${b64url(new Uint8Array(mark))}`;
+async function seal(head: Record<string, unknown>, claims: Record<string, unknown>, pem: string, kind: EcKeyImportParams | RsaHashedImportParams, mark: AlgorithmIdentifier | EcdsaParams) {
+  const der = Uint8Array.from(atob(pem.replace(/-----[^-]+-----/g, "").replace(/\\n|\s/g, "")), (c) => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey("pkcs8", der, kind, false, ["sign"]);
+  const text = `${b64url(utf8(JSON.stringify(head)))}.${b64url(utf8(JSON.stringify(claims)))}`;
+  return `${text}.${b64url(new Uint8Array(await crypto.subtle.sign(mark, key, utf8(text))))}`;
 }
+/** Apple 의 .p8 열쇠로 서명한 표. 알림을 보낼 때와 Apple 로그인을 끊을 때 쓴다 */
+export const appleToken = (claims: Record<string, unknown>, keyId: string, p8: string) => seal({ alg: "ES256", kid: keyId }, claims, p8, { name: "ECDSA", namedCurve: "P-256" }, { name: "ECDSA", hash: "SHA-256" });
+/** Google 의 서비스 계정 열쇠로 서명한 표. 안드로이드에 알림을 보낼 때 쓴다 */
+export const googleToken = (claims: Record<string, unknown>, pem: string) => seal({ alg: "RS256", typ: "JWT" }, claims, pem, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, { name: "RSASSA-PKCS1-v1_5" });
 
 /** 길이가 달라도, 어디서 틀려도 같은 시간이 걸리게 견준다 */
 export async function same(a: string | null, b: string) {

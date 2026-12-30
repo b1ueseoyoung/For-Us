@@ -28,12 +28,13 @@ test("종은 내 우편함에 온 것만 울리고, 내용은 담지 않는다",
 });
 
 test("앱이 꺼져 있으면 알림이 간다", async () => {
-  const [a, b] = await pair(), token = "cd".repeat(32), id = crypto.randomUUID();
-  assert.ok((await post("rest/v1/rpc/device", { token, sandbox: true }, b.token)).status < 300);
+  const [a, b] = await pair(), token = "cd".repeat(32), droid = "fcm:APA91b_" + "xY9-".repeat(30), id = crypto.randomUUID();
+  assert.ok((await post("rest/v1/rpc/device", { token, sandbox: true }, b.token)).status < 300); assert.ok((await post("rest/v1/rpc/device", { token: droid, android: true, shows: true }, b.token)).status < 300);
   await post("rest/v1/rpc/send", { id: crypto.randomUUID(), body: { kind: "read", refs: [] } }, a.token); // 읽었다는 봉투는 알리지 않는다
   await post("rest/v1/rpc/send", { id, body: { kind: "text", text: "집 도착했어" } }, a.token);
-  let pushed = [];
-  for (let i = 0; i < 80 && !pushed.length; i++) { await wait(250); pushed = (await (await fetch("http://127.0.0.1:9999/pushed")).json()).filter((p) => p.path.endsWith(token)); }
+  let pushed = [], google = [];
+  for (let i = 0; i < 80 && !(pushed.length && google.length); i++) { await wait(250); const all = await (await fetch("http://127.0.0.1:9999/pushed")).json(); pushed = all.filter((p) => p.path.endsWith(token)); google = all.filter((p) => p.body.message?.token === droid); }
+  assert.equal(google.length, 1); assert.deepEqual(google[0].body.message.data, { kind: "text", id, body: "집 도착했어" }); assert.equal(google[0].headers.authorization, "Bearer pass");
   assert.equal(pushed.length, 1); assert.equal(pushed[0].path, `/3/device/${token}`); assert.equal(pushed[0].body.aps.alert.body, "집 도착했어"); assert.equal(pushed[0].body.id, id); assert.equal(pushed[0].body.aps.badge, 1);
 });
 

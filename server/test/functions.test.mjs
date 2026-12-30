@@ -3,11 +3,12 @@ import assert from "node:assert/strict";
 import { generateKeyPairSync, verify } from "node:crypto";
 import { test, beforeEach } from "node:test";
 
-const { privateKey, publicKey } = generateKeyPairSync("ec", { namedCurve: "P-256" });
+const { privateKey, publicKey } = generateKeyPairSync("ec", { namedCurve: "P-256" }), rsa = generateKeyPairSync("rsa", { modulusLength: 2048 });
 Object.assign(process.env, {
   SUPABASE_URL: "http://db", SUPABASE_SERVICE_ROLE_KEY: "service", PUSH_SECRET: "ring", PRO_SECRET: "pay", GEMINI_KEY: "g",
   APPLE_TEAM: "TEAM", APPLE_KEY_ID: "KID", APPLE_KEY: privateKey.export({ type: "pkcs8", format: "pem" }).replaceAll("\n", "\\n"), APPLE_BUNDLE: "app.forus",
   S3_ENDPOINT: "https://r2.example/", S3_REGION: "auto", S3_KEY: "k", S3_SECRET: "s", S3_BUCKET: "photos",
+  FIREBASE: JSON.stringify({ project_id: "forus", client_email: "bell@forus", token_uri: "https://oauth2.googleapis.com/token", private_key: rsa.privateKey.export({ type: "pkcs8", format: "pem" }) }),
 });
 const load = async (n) => (await import(`../supabase/functions/${n}/index.ts`)).default;
 const [photo, remember, push, pro, join, erase, course] = await Promise.all(["photo", "remember", "push", "pro", "join", "erase", "course"].map(load));
@@ -106,6 +107,22 @@ test("알림: 봉투를 읽어 Apple 에 넘기고, 지운 휴대폰은 뺀다",
   answers = {}; assert.deepEqual(await (await push(ask({ id, to: id }, { "x-forus-key": "ring" }))).json(), { sent: 0 });
 });
 
+test("알림: 안드로이드에는 Google 로 내용만 보내고, 한쪽이 막혀도 다른 쪽에는 보낸다", async () => {
+  const token = "fcm:APA91b_" + "x".repeat(140), dead = "old:APA91b-" + "y".repeat(140), iphone = "ab".repeat(32), ring = () => push(ask({ id, to: id }, { "x-forus-key": "ring" }));
+  answers = {
+    "rpc/letter": { kind: "text", text: "토요일 7시?", badge: 2, devices: [{ token, sandbox: false, android: true }, { token: dead, sandbox: false, android: true }, { token: iphone, sandbox: true }] },
+    "oauth2.googleapis.com": { access_token: "pass" }, "messages:send": (_, o) => o.body.includes(dead) ? new Response("{}", { status: 404 }) : new Response("{}"), [iphone]: () => { throw new TypeError("끊김"); },
+  };
+  const seen = [], keep = console.error; console.error = (...a) => seen.push(a.join(" ")); assert.deepEqual(await (await ring()).json(), { sent: 1 }); console.error = keep; assert.deepEqual(seen, ["apns TypeError"]);
+  const one = calls.find((c) => c.url === "https://fcm.googleapis.com/v1/projects/forus/messages:send" && c.body.includes(token));
+  assert.equal(one.headers.authorization, "Bearer pass"); assert.deepEqual(JSON.parse(one.body), { message: { token, data: { kind: "text", id, body: "토요일 7시?" }, android: { priority: "HIGH", ttl: "604800s" } } });
+  assert.ok(calls.some((c) => c.url.endsWith("rpc/deafen") && c.body.includes(dead)), "앱을 지운 휴대폰은 뺀다"); assert.equal(calls.filter((c) => c.url.endsWith("rpc/deafen")).length, 1);
+  const asked = calls.filter((c) => c.url.includes("oauth2")); const [h, c, s] = asked[0].body.get("assertion").split(".");
+  assert.ok(verify("sha256", Buffer.from(`${h}.${c}`), rsa.publicKey, Buffer.from(s, "base64url")), "Google 이 확인할 수 있는 서명"); assert.equal(JSON.parse(Buffer.from(c, "base64url")).scope, "https://www.googleapis.com/auth/firebase.messaging");
+  calls = []; answers["rpc/letter"] = { kind: "text", text: "비밀 이야기", badge: 1, devices: [{ token, sandbox: false, android: true, shows: false }] }; await ring();
+  assert.equal(calls.filter((c) => c.url.includes("oauth2")).length, 0, "받은 표를 다시 쓴다"); assert.equal(JSON.parse(calls.at(-1).body).message.data.body, "메시지를 보냈어요"); assert.ok(!calls.at(-1).body.includes("비밀"));
+});
+
 test("구독: 끝나는 때를 적고, 다른 권한은 지나친다", async () => {
   const e = { type: "RENEWAL", app_user_id: id, entitlement_ids: ["pro"], expiration_at_ms: 2e12, event_timestamp_ms: 1.9e12 }, go = (event, key = "pay") => pro(ask({ event }, { authorization: key }));
   await go(e); assert.deepEqual(JSON.parse(calls[0].body), { who: id, until_ms: 2e12, heard_ms: 1.9e12 });
@@ -115,11 +132,13 @@ test("구독: 끝나는 때를 적고, 다른 권한은 지나친다", async () 
   assert.equal((await go(e, "no")).status, 401);
 });
 
-test("초대 링크는 아이폰에서 앱을 연다", async () => {
+test("초대 링크는 휴대폰에서 앱을 연다", async () => {
   const go = (c, agent) => join(new Request(`http://f/join?c=${c}`, { headers: { "user-agent": agent } }));
   assert.equal((await go("482913", "iPhone")).headers.get("location"), "forus://join/482913");
   assert.match(await (await go("482913", "Windows")).text(), /482913/);
-  assert.equal((await go("4829%0d%0a", "iPhone")).status, 404);
+  assert.equal((await go("4829%0d%0a", "iPhone")).status, 404); assert.equal((await go("4829%0d%0a", "Android")).status, 404);
+  assert.equal((await go("482913", "Linux; Android 16")).headers.get("location"), "intent://join/482913#Intent;scheme=forus;package=com.b1ueseoyoung.forus;S.browser_fallback_url=http%3A%2F%2Fdb%2Ffunctions%2Fv1%2Fjoin%3Fc%3D482913%26web%3D1;end");
+  assert.match(await (await go("482913&web=1", "Linux; Android 16")).text(), /482913/, "앱이 없으면 코드를 보여 준다");
 });
 
 test("계정 지우기: Apple 연결도 끊고, Apple 이 답하지 않아도 지운다", async () => {
