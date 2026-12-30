@@ -70,7 +70,7 @@ class ScreenTest {
     private fun enabled(s: String): Boolean = until { line(some(s, true).first()).all { it.isEnabled } } == true
     private fun checked(s: String): Boolean = until { line(some(s, true).first()).firstOrNull { it.isCheckable }?.isChecked } ?: fail("‘$s’ 는 켜고 끄는 것이 아니다")
     private val field get() = see(By.res("field"))
-    private val typed: String get() = field.text.orEmpty()
+    private val typed: String get() = this.field.text.orEmpty()
     /** 칸을 눌러 적는다. 이미 적힌 것 뒤에 잇지 않고 새로 적는다 */
     private fun write(box: () -> UiObject2, s: String) { again { box().click() }; pause(0.5); again { box().text = s }; pause(0.2) }
     private fun say(s: String) { write({ field }, s); tap("보내기") }
