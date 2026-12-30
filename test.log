@@ -1,0 +1,107 @@
+> Task :core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:compileKotlin UP-TO-DATE
+> Task :core:compileJava NO-SOURCE
+> Task :core:processResources NO-SOURCE
+> Task :core:classes UP-TO-DATE
+> Task :core:jar UP-TO-DATE
+> Task :core:compileTestKotlin UP-TO-DATE
+> Task :core:compileTestJava NO-SOURCE
+> Task :core:processTestResources NO-SOURCE
+> Task :core:testClasses UP-TO-DATE
+
+> Task :core:test
+
+CourseTest > nearestOrderKeepsWrittenTimes PASSED
+
+CourseTest > answersThatLoseAPlaceAreNotUsed PASSED
+
+CourseTest > picksTheBranchNearTheOthers PASSED
+
+CourseTest > timesAreCountedHere PASSED
+
+CourseTest > calendarNameHasNoTime PASSED
+
+CourseTest > travelIsEstimatedFromDistance PASSED
+
+CourseTest > courseTravelsAsOneMessage PASSED
+
+EvalTest > answers PASSED
+
+EvalTest > masks PASSED
+
+GlanceTest > bellFrames PASSED
+
+GlanceTest > planStaysUntilItIsOver PASSED
+
+GlanceTest > thoughtIsCheckedBeforeUse PASSED
+
+GlanceTest > widgetReadsBackWhatTheAppWrote PASSED
+
+PlayTest > wheelIsFairAndLooksTheSameOnBothPhones PASSED
+
+PlayTest > showsTheIPhonesResult PASSED
+
+PlayTest > readsWhatIsTyped PASSED
+
+PlayTest > knowsWhenTheyCannotDecide PASSED
+
+PlayTest > brokenPlaysAreNotDrawn PASSED
+
+PlayTest > ladderGivesEveryChoreOnce PASSED
+
+RulesTest > asksLessWhenQuiet PASSED
+
+RulesTest > readsWhatTheIPhoneWrites PASSED
+
+RulesTest > colors PASSED
+
+RulesTest > masksPersonalInfo PASSED
+
+RulesTest > countsLettersAsSeen PASSED
+
+RulesTest > countsDays PASSED
+
+RulesTest > receiptsFitInOneEnvelope PASSED
+
+RulesTest > shortensToOneLine PASSED
+
+RulesTest > readsDates PASSED
+
+RulesTest > writesWhatTheIPhoneReads PASSED
+
+RulesTest > detects PASSED
+
+RulesTest > readsWhatTheWebWrites PASSED
+
+SeasonTest > countsWhatEachSeasonTells PASSED
+
+SeasonTest > tellsTheStoryOfTalks PASSED
+
+SeasonTest > splitsTheYearIntoSeasons PASSED
+
+SeasonTest > newsStaysForTwoWeeks PASSED
+
+SeasonTest > nicknamesFollowTheSeason PASSED
+
+SeasonTest > nicknameIsWhatStandsOut PASSED
+
+ServerTest > callsAgainWhenTheLineDrops PASSED
+
+ServerTest > thinkingIsCounted PASSED
+
+ServerTest > bellRings PASSED
+
+ServerTest > knowsWhichWaysAreOpen PASSED
+
+ServerTest > twoPeople PASSED
+
+ServerTest > photoGoesThroughStorage PASSED
+
+ServerTest > leaving PASSED
+
+ServerTest > guessingIsLimited PASSED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798615566363.json
+
+BUILD SUCCESSFUL in 11s
+4 actionable tasks: 1 executed, 3 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.4/userguide/configuration_cache_enabling.html

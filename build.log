@@ -1,0 +1,33 @@
+
+Welcome to Gradle 9.9.4!
+
+Here are the highlights of this release:
+ - Performance improvements for Kotlin DSL compilation
+ - Test filtering for non-method JUnit Platform tests
+ - Wrapper settings preserved on upgrade
+ - Predefined groups in the Problems API
+
+For more details see https://docs.gradle.org/9.9.4/release-notes.html
+
+Starting a Gradle Daemon (subsequent builds will be faster)
+> Task :core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:processResources NO-SOURCE
+> Task :core:processTestResources NO-SOURCE
+
+> Task :core:compileKotlin
+w: file:///home/runner/work/For-Us/For-Us/android/core/src/main/kotlin/com/b1ueseoyoung/forus/core/Season.kt:98:74 Unused return value of 'getOrPut'.
+w: file:///home/runner/work/For-Us/For-Us/android/core/src/main/kotlin/com/b1ueseoyoung/forus/core/Season.kt:99:64 Unused return value of 'getOrPut'.
+
+> Task :core:compileJava NO-SOURCE
+> Task :core:classes UP-TO-DATE
+> Task :core:jar
+> Task :core:compileTestKotlin
+> Task :core:compileTestJava NO-SOURCE
+> Task :core:testClasses UP-TO-DATE
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798615488094.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/For-Us/For-Us/android/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 1m 24s
+3 actionable tasks: 3 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.4/userguide/configuration_cache_enabling.html
