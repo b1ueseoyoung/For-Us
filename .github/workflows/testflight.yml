@@ -11,11 +11,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: 준비
-        env: { ASC_KEY: "${{ secrets.ASC_KEY }}", HOST: "${{ vars.FORUS_HOST }}", KEY: "${{ vars.FORUS_KEY }}", SHOP: "${{ vars.FORUS_SHOP }}" }
+        env: { ASC_KEY: "${{ secrets.ASC_KEY }}" }
         run: |
-          for v in ASC_KEY TEAM KEY_ID ISSUER HOST KEY; do [ -n "$(printenv $v)" ] || { echo "::error::$v 가 비어 있다. SETUP.md 를 본다"; exit 1; }; done
+          for v in ASC_KEY TEAM KEY_ID ISSUER; do [ -n "$(printenv $v)" ] || { echo "::error::$v 가 비어 있다. SETUP.md 를 본다"; exit 1; }; done
           (umask 077; printf '%s\n' "$ASC_KEY" > "$RUNNER_TEMP/asc.p8")
-          printf 'FORUS_HOST = %s\nFORUS_KEY = %s\nFORUS_SHOP = %s\n' "$HOST" "$KEY" "$SHOP" > ios/Config.local.xcconfig
+          grep -qE '^FORUS_HOST = .+' ios/Config.xcconfig || { echo "::error::ios/Config.xcconfig 에 서버 주소가 없다"; exit 1; } # 없으면 가입 화면에서 멈추는 앱이 나간다
           sh ios/ci/prep.sh
       - name: 빌드
         working-directory: ios
