@@ -1,0 +1,27 @@
+Test Case '-[ForUSUITests.ScreenTests testCourseWithoutAI]' started.
+Test Case '-[ForUSUITests.ScreenTests testCourseWithoutAI]' passed (90.581 seconds).
+Test Case '-[ForUSUITests.ScreenTests testDark]' started.
+Test Case '-[ForUSUITests.ScreenTests testDark]' passed (37.522 seconds).
+Test Case '-[ForUSUITests.ScreenTests testDarkPages]' started.
+Test Case '-[ForUSUITests.ScreenTests testDarkPages]' passed (34.351 seconds).
+Test Case '-[ForUSUITests.ScreenTests testEnded]' started.
+Test Case '-[ForUSUITests.ScreenTests testEnded]' passed (27.426 seconds).
+Test Case '-[ForUSUITests.ScreenTests testKeyboardStays]' started.
+Test Case '-[ForUSUITests.ScreenTests testKeyboardStays]' passed (178.943 seconds).
+Test Case '-[ForUSUITests.ScreenTests testLadder]' started.
+Test Case '-[ForUSUITests.ScreenTests testLadder]' passed (68.513 seconds).
+Test Case '-[ForUSUITests.ScreenTests testMemo]' started.
+Test Case '-[ForUSUITests.ScreenTests testMemo]' passed (108.915 seconds).
+Test Case '-[ForUSUITests.ScreenTests testPressRightAfterLaunch]' started.
+Test Case '-[ForUSUITests.ScreenTests testPressRightAfterLaunch]' passed (85.024 seconds).
+Test Case '-[ForUSUITests.ScreenTests testReport]' started.
+Test Case '-[ForUSUITests.ScreenTests testReport]' passed (215.850 seconds).
+Test Case '-[ForUSUITests.ScreenTests testSettings]' started.
+Test Case '-[ForUSUITests.ScreenTests testSettings]' passed (92.419 seconds).
+Test Case '-[ForUSUITests.ScreenTests testWheel]' started.
+Test Case '-[ForUSUITests.ScreenTests testWheel]' passed (55.598 seconds).
+Test Case '-[ForUSUITests.ScreenTests testWritePlan]' started.
+Test Case '-[ForUSUITests.ScreenTests testWritePlan]' passed (50.493 seconds).
+Test Case '-[ForUSUITests.ScreenTests testYoung]' started.
+Test Case '-[ForUSUITests.ScreenTests testYoung]' passed (49.052 seconds).
+** TEST EXECUTE SUCCEEDED **

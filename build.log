@@ -1,0 +1,65 @@
+      |                                                                                                                       `- warning: 'SKProduct' is deprecated: first deprecated in iOS 18.0 - Use Product.
+      |                                                                                    `- warning: 'SKPaymentTransaction' is deprecated: first deprecated in iOS 18.0 - Use PurchaseResult from Product.purchase(confirmIn:options:).
+      |                                                                                   `- warning: 'SKProductsResponse' is deprecated: first deprecated in iOS 18.0 - Get products using Product.products(for:).
+      |                                                                              `- warning: 'SKPayment' is deprecated: first deprecated in iOS 18.0 - Use Product.purchase(confirmIn:options:).
+      |                                                                  `- warning: 'SKRequestDelegate' is deprecated: first deprecated in iOS 18.0 - No longer supported.
+      |                                                               `- warning: 'SKPaymentQueueDelegate' is deprecated: first deprecated in iOS 18.0 - No longer supported.
+      |                                                               `- warning: 'SKPaymentTransactionObserver' is deprecated: first deprecated in iOS 18.0 - Use StoreKit 2 Transaction APIs.
+      |                                                              `- warning: 'SKProductsRequestDelegate' is deprecated: first deprecated in iOS 18.0 - Get products using Product.products(for:).
+      |                                                            `- warning: 'SKPaymentQueueDelegate' is deprecated: first deprecated in iOS 18.0 - No longer supported.
+      |                                                            `- warning: 'SKPaymentTransactionObserver' is deprecated: first deprecated in iOS 18.0 - Use StoreKit 2 Transaction APIs.
+      |                                             `- warning: 'SKPaymentQueue' is deprecated: first deprecated in iOS 18.0 - No longer supported.
+      |                                             `- warning: 'SKProduct' is deprecated: first deprecated in iOS 18.0 - Use Product.
+      |                                          `- warning: 'SKPaymentQueue' is deprecated: first deprecated in iOS 18.0 - No longer supported.
+      |                                         `- warning: 'SKPaymentTransaction' is deprecated: first deprecated in iOS 18.0 - Use PurchaseResult from Product.purchase(confirmIn:options:).
+      |                                         `- warning: 'SKProduct' is deprecated: first deprecated in iOS 18.0 - Use Product.
+      |                                         `- warning: 'SKProductDiscount' is deprecated: first deprecated in iOS 18.0 - Use Product.SubscriptionOffer.
+      |                                         `- warning: 'SKStorefront' is deprecated: first deprecated in iOS 18.0 - Use Storefront.
+      |                            `- warning: 'SKPaymentTransaction' is deprecated: first deprecated in iOS 18.0 - Use PurchaseResult from Product.purchase(confirmIn:options:).
+      |                           `- warning: 'SKRequest' is deprecated: first deprecated in iOS 18.0 - No longer supported.
+      |                          `- warning: 'SKProductsRequest' is deprecated: first deprecated in iOS 18.0 - Use Product.products(for:).
+      |                       `- warning: 'SKPaymentQueue' is deprecated: first deprecated in iOS 18.0 - No longer supported.
+      |                  `- warning: 'SKRequest' is deprecated: first deprecated in iOS 18.0 - No longer supported.
+** TEST BUILD SUCCEEDED **
+/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/RevenueCat.framework/Headers/RevenueCat-Swift.h:10033:41: warning: 'SKPaymentTransaction' is deprecated: first deprecated in iOS 18.0 - Use PurchaseResult from Product.purchase(confirmIn:options:).
+/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/RevenueCat.framework/Headers/RevenueCat-Swift.h:10059:41: warning: 'SKStorefront' is deprecated: first deprecated in iOS 18.0 - Use Storefront.
+/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/RevenueCat.framework/Headers/RevenueCat-Swift.h:7459:28: warning: 'SKPaymentTransaction' is deprecated: first deprecated in iOS 18.0 - Use PurchaseResult from Product.purchase(confirmIn:options:).
+/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/RevenueCat.framework/Headers/RevenueCat-Swift.h:7467:28: warning: 'SKPaymentTransaction' is deprecated: first deprecated in iOS 18.0 - Use PurchaseResult from Product.purchase(confirmIn:options:).
+/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/RevenueCat.framework/Headers/RevenueCat-Swift.h:7475:63: warning: 'SKPaymentQueueDelegate' is deprecated: first deprecated in iOS 18.0 - No longer supported.
+/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/RevenueCat.framework/Headers/RevenueCat-Swift.h:7476:45: warning: 'SKPaymentQueue' is deprecated: first deprecated in iOS 18.0 - No longer supported.
+/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/RevenueCat.framework/Headers/RevenueCat-Swift.h:7480:63: warning: 'SKPaymentTransactionObserver' is deprecated: first deprecated in iOS 18.0 - Use StoreKit 2 Transaction APIs.
+/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/RevenueCat.framework/Headers/RevenueCat-Swift.h:7481:23: warning: 'SKPaymentQueue' is deprecated: first deprecated in iOS 18.0 - No longer supported.
+/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/RevenueCat.framework/Headers/RevenueCat-Swift.h:7481:84: warning: 'SKPaymentTransaction' is deprecated: first deprecated in iOS 18.0 - Use PurchaseResult from Product.purchase(confirmIn:options:).
+/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/RevenueCat.framework/Headers/RevenueCat-Swift.h:7482:119: warning: 'SKProduct' is deprecated: first deprecated in iOS 18.0 - Use Product.
+/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/RevenueCat.framework/Headers/RevenueCat-Swift.h:7482:23: warning: 'SKPaymentQueue' is deprecated: first deprecated in iOS 18.0 - No longer supported.
+/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/RevenueCat.framework/Headers/RevenueCat-Swift.h:7482:78: warning: 'SKPayment' is deprecated: first deprecated in iOS 18.0 - Use Product.purchase(confirmIn:options:).
+/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/RevenueCat.framework/Headers/RevenueCat-Swift.h:7605:62: warning: 'SKProductsRequestDelegate' is deprecated: first deprecated in iOS 18.0 - Get products using Product.products(for:).
+/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/RevenueCat.framework/Headers/RevenueCat-Swift.h:7606:26: warning: 'SKProductsRequest' is deprecated: first deprecated in iOS 18.0 - Use Product.products(for:).
+/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/RevenueCat.framework/Headers/RevenueCat-Swift.h:7606:83: warning: 'SKProductsResponse' is deprecated: first deprecated in iOS 18.0 - Get products using Product.products(for:).
+/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/RevenueCat.framework/Headers/RevenueCat-Swift.h:7607:27: warning: 'SKRequest' is deprecated: first deprecated in iOS 18.0 - No longer supported.
+/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/RevenueCat.framework/Headers/RevenueCat-Swift.h:7608:18: warning: 'SKRequest' is deprecated: first deprecated in iOS 18.0 - No longer supported.
+/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/RevenueCat.framework/Headers/RevenueCat-Swift.h:9656:60: warning: 'SKPaymentQueueDelegate' is deprecated: first deprecated in iOS 18.0 - No longer supported.
+/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/RevenueCat.framework/Headers/RevenueCat-Swift.h:9657:45: warning: 'SKPaymentQueue' is deprecated: first deprecated in iOS 18.0 - No longer supported.
+/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/RevenueCat.framework/Headers/RevenueCat-Swift.h:9661:28: warning: 'SKPaymentTransaction' is deprecated: first deprecated in iOS 18.0 - Use PurchaseResult from Product.purchase(confirmIn:options:).
+/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/RevenueCat.framework/Headers/RevenueCat-Swift.h:9666:60: warning: 'SKPaymentTransactionObserver' is deprecated: first deprecated in iOS 18.0 - Use StoreKit 2 Transaction APIs.
+/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/RevenueCat.framework/Headers/RevenueCat-Swift.h:9667:23: warning: 'SKPaymentQueue' is deprecated: first deprecated in iOS 18.0 - No longer supported.
+/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/RevenueCat.framework/Headers/RevenueCat-Swift.h:9667:84: warning: 'SKPaymentTransaction' is deprecated: first deprecated in iOS 18.0 - Use PurchaseResult from Product.purchase(confirmIn:options:).
+/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/RevenueCat.framework/Headers/RevenueCat-Swift.h:9668:23: warning: 'SKPaymentQueue' is deprecated: first deprecated in iOS 18.0 - No longer supported.
+/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/RevenueCat.framework/Headers/RevenueCat-Swift.h:9668:84: warning: 'SKPaymentTransaction' is deprecated: first deprecated in iOS 18.0 - Use PurchaseResult from Product.purchase(confirmIn:options:).
+/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/RevenueCat.framework/Headers/RevenueCat-Swift.h:9669:119: warning: 'SKProduct' is deprecated: first deprecated in iOS 18.0 - Use Product.
+/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/RevenueCat.framework/Headers/RevenueCat-Swift.h:9669:23: warning: 'SKPaymentQueue' is deprecated: first deprecated in iOS 18.0 - No longer supported.
+/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/RevenueCat.framework/Headers/RevenueCat-Swift.h:9669:78: warning: 'SKPayment' is deprecated: first deprecated in iOS 18.0 - Use Product.purchase(confirmIn:options:).
+/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/RevenueCat.framework/Headers/RevenueCat-Swift.h:9670:23: warning: 'SKPaymentQueue' is deprecated: first deprecated in iOS 18.0 - No longer supported.
+/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/RevenueCat.framework/Headers/RevenueCat-Swift.h:9671:42: warning: 'SKPaymentQueue' is deprecated: first deprecated in iOS 18.0 - No longer supported.
+/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/RevenueCat.framework/Headers/RevenueCat-Swift.h:9697:66: warning: 'SKRequestDelegate' is deprecated: first deprecated in iOS 18.0 - No longer supported.
+/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/RevenueCat.framework/Headers/RevenueCat-Swift.h:9698:27: warning: 'SKRequest' is deprecated: first deprecated in iOS 18.0 - No longer supported.
+/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/RevenueCat.framework/Headers/RevenueCat-Swift.h:9699:18: warning: 'SKRequest' is deprecated: first deprecated in iOS 18.0 - No longer supported.
+/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/RevenueCat.framework/Headers/RevenueCat-Swift.h:9804:45: warning: 'SKProduct' is deprecated: first deprecated in iOS 18.0 - Use Product.
+/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/RevenueCat.framework/Headers/RevenueCat-Swift.h:9806:41: warning: 'SKProduct' is deprecated: first deprecated in iOS 18.0 - Use Product.
+/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/RevenueCat.framework/Headers/RevenueCat-Swift.h:9972:41: warning: 'SKProductDiscount' is deprecated: first deprecated in iOS 18.0 - Use Product.SubscriptionOffer.
+/Users/runner/work/For-Us/For-Us/ios/App/Notify.swift:5:65: warning: conformance of 'Notify' to protocol 'UNUserNotificationCenterDelegate' crosses into main actor-isolated code and can cause data races; this is an error in the Swift 6 language mode
+Executable=/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/ForUS.app/ForUS
+[Dict]
+ForUSPush.appex
+ForUSTests.xctest
+ForUSWidget.appex

@@ -1,0 +1,5 @@
+Test Case '-[ForUSCoreTests.BellTests testRingsAndCallsAgainWhenTheLineDrops]' started.
+Test Case '-[ForUSCoreTests.BellTests testRingsAndCallsAgainWhenTheLineDrops]' passed (3.095 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 3.095 (3.096) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 3.095 (3.096) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 3.095 (3.105) seconds
