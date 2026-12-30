@@ -38,10 +38,10 @@ jobs:
           grep -hE "^e: |FAILED|went wrong" "$RUNNER_TEMP"/out/*.log | sort -u | head -8 | sed 's/^/::error::/' || true
           sh ios/ci/publish.sh android-core "$RUNNER_TEMP/out"
 
-  # 앱을 빌드한다
+  # 앱을 빌드하고, 에뮬레이터에서 손으로 쓰듯 움직이며 화면을 찍는다
   app:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6.3.0
@@ -53,9 +53,26 @@ jobs:
           mkdir -p "$RUNNER_TEMP/out"
           sh android/setup.sh
           set -o pipefail
-          (cd android && gradle --console=plain --continue :app:assembleDebug 2>&1) | tee "$RUNNER_TEMP/out/build.log"
+          (cd android && gradle --console=plain --continue :app:assembleDebug :app:assembleDebugAndroidTest 2>&1) | tee "$RUNNER_TEMP/out/build.log"
+      # 가상 휴대폰이 하드웨어 가속을 쓰게 한다
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: 화면 검사
+        uses: reactivecircus/android-emulator-runner@v2.38.0
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          cores: 4
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -timezone Asia/Seoul
+          script: sh android/ci/screens.sh "$RUNNER_TEMP/out"
       - name: 결과 남기기
         if: ${{ !cancelled() }}
         run: |
-          grep -hE "^e: |FAILED|went wrong" "$RUNNER_TEMP"/out/*.log | sort -u | head -8 | sed 's/^/::error::/' || true
+          grep -hE "^e: |FAILED|went wrong|^[0-9]+\) " "$RUNNER_TEMP"/out/*.log | sort -u | head -8 | sed 's/^/::error::/' || true
           sh ios/ci/publish.sh android-screens "$RUNNER_TEMP/out"
