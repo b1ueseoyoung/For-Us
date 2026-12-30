@@ -1,0 +1,9 @@
+SPEED 앱을 켜고 최근 대화 읽기: 3ms
+SPEED 글 보내기: 3ms
+SPEED 지난 대화 90개 더 읽기: 2ms
+SPEED 한 달 사진 찾기: 1ms
+SPEED 밀린 말 200개 받기: 39ms
+SPEED 대화 11,000건인 계절의 리포트 만들기: 1297ms
+SPEED 공유 그림(1080×1920) 그리기: 9ms
+SPEED 2년 전 첫 말까지 거슬러 가기: 270ms
+SPEED 그 상태에서 글 보내기: 2ms

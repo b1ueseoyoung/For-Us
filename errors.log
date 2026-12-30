@@ -1,0 +1,400 @@
+12-30 16:31:38.821  2745  2924 E DialerRestVvmCarrierService: com.android.dialer.voicemail.service.impl.vvmclients.rest.RestVvmCarrierService.getMsisdn:420 Retrieved phone number in an unexpected format: +15551234567 [CONTEXT disable_client_error_logging=true ]
+12-30 16:31:38.821  2745  2924 E DialerRestVvmCarrierService: zxo: MEDIUM
+12-30 16:31:38.821  2745  2924 E DialerRestVvmCarrierService: 	at a.cN(PG:15)
+12-30 16:31:38.821  2745  2924 E DialerRestVvmCarrierService: 	at pxq.apply(PG:489)
+12-30 16:31:38.821  2745  2924 E DialerRestVvmCarrierService: 	at zcp.apply(PG:13)
+12-30 16:31:38.821  2745  2924 E DialerRestVvmCarrierService: 	at aaka.d(PG:3)
+12-30 16:31:38.821  2745  2924 E DialerRestVvmCarrierService: 	at aakb.run(PG:38)
+12-30 16:31:38.821  2745  2924 E DialerRestVvmCarrierService: 	at umz.run(PG:7)
+12-30 16:31:38.821  2745  2924 E DialerRestVvmCarrierService: 	at aadu.run(PG:44)
+12-30 16:31:38.821  2745  2924 E DialerRestVvmCarrierService: 	at tdt.run(PG:78)
+12-30 16:31:38.821  2745  2924 E DialerRestVvmCarrierService: 	at cp.run(PG:143)
+12-30 16:31:38.821  2745  2924 E DialerRestVvmCarrierService: 	at java.lang.Thread.run(Thread.java:1119)
+12-30 16:31:38.821  2745  2924 E DialerRestVvmCarrierService: 	at uoe.run(PG:61)
+12-30 16:31:38.907   482  4744 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-30 16:31:38.941  1661  2039 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 16:31:39.010   482  4744 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-30 16:31:39.012  2745  2924 E DialerRestVvmCarrierService: com.android.dialer.voicemail.service.impl.vvmclients.rest.RestVvmCarrierService.getMsisdn:420 Retrieved phone number in an unexpected format: +15551234567 [CONTEXT disable_client_error_logging=true ]
+12-30 16:31:39.012  2745  2924 E DialerRestVvmCarrierService: zxo: MEDIUM
+12-30 16:31:39.012  2745  2924 E DialerRestVvmCarrierService: 	at a.cN(PG:15)
+12-30 16:31:39.012  2745  2924 E DialerRestVvmCarrierService: 	at pxq.apply(PG:489)
+12-30 16:31:39.012  2745  2924 E DialerRestVvmCarrierService: 	at zcp.apply(PG:13)
+12-30 16:31:39.012  2745  2924 E DialerRestVvmCarrierService: 	at aaka.d(PG:3)
+12-30 16:31:39.012  2745  2924 E DialerRestVvmCarrierService: 	at aakb.run(PG:38)
+12-30 16:31:39.012  2745  2924 E DialerRestVvmCarrierService: 	at umz.run(PG:7)
+12-30 16:31:39.012  2745  2924 E DialerRestVvmCarrierService: 	at aadu.run(PG:44)
+12-30 16:31:39.012  2745  2924 E DialerRestVvmCarrierService: 	at tdt.run(PG:78)
+12-30 16:31:39.012  2745  2924 E DialerRestVvmCarrierService: 	at cp.run(PG:143)
+12-30 16:31:39.012  2745  2924 E DialerRestVvmCarrierService: 	at java.lang.Thread.run(Thread.java:1119)
+12-30 16:31:39.012  2745  2924 E DialerRestVvmCarrierService: 	at uoe.run(PG:61)
+12-30 16:31:39.209  1661  2163 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 16:31:39.216  1661  2487 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 16:31:39.485  1661  2036 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 16:31:39.763  1661  1985 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 16:31:39.799  1661  2032 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 16:31:39.982  1661  2167 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 16:31:39.997  1661  2167 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 16:31:40.000  1661  2163 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 16:31:40.035  1661  2032 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 16:31:42.279   670  3220 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-30 16:31:42.544  1661  2036 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 16:31:42.666  1661  2159 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 16:31:42.771  1661  2036 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 16:31:45.434  1661  1661 E InputConnectionWrapper: InputConnectionWrapper.waitForInputConnectionFutureInternal():1688 Failed to get the input connection call's result.
+12-30 16:31:45.434  1661  1661 E InputConnectionWrapper: java.util.concurrent.TimeoutException: Waited 100 milliseconds (plus 5 milliseconds, 909406 nanoseconds delay) for qfs@b7e9e11[status=PENDING, info=[task=[running=[RUNNING ON ICWrapper-1], euq@b38ab76]]]
+12-30 16:31:45.434  1661  1661 E InputConnectionWrapper: 	at qcq.get(PG:52)
+12-30 16:31:45.434  1661  1661 E InputConnectionWrapper: 	at kcs.e(PG:10)
+12-30 16:31:45.434  1661  1661 E InputConnectionWrapper: 	at kcs.d(PG:20)
+12-30 16:31:45.434  1661  1661 E InputConnectionWrapper: 	at kcs.s(PG:56)
+12-30 16:31:45.434  1661  1661 E InputConnectionWrapper: 	at kfo.k(PG:7)
+12-30 16:31:45.434  1661  1661 E InputConnectionWrapper: 	at kfo.j(PG:40)
+12-30 16:31:45.434  1661  1661 E InputConnectionWrapper: 	at kfo.f(PG:37)
+12-30 16:31:45.434  1661  1661 E InputConnectionWrapper: 	at dbj.v(PG:90)
+12-30 16:31:45.434  1661  1661 E InputConnectionWrapper: 	at kgn.onStartInput(PG:206)
+12-30 16:31:45.434  1661  1661 E InputConnectionWrapper: 	at android.inputmethodservice.InputMethodService.doStartInput(InputMethodService.java:3521)
+12-30 16:31:45.434  1661  1661 E InputConnectionWrapper: 	at android.inputmethodservice.InputMethodService$InputMethodImpl.startInput(InputMethodService.java:879)
+12-30 16:31:45.434  1661  1661 E InputConnectionWrapper: 	at android.inputmethodservice.InputMethodService$InputMethodImpl.dispatchStartInput(InputMethodService.java:908)
+12-30 16:31:45.434  1661  1661 E InputConnectionWrapper: 	at android.inputmethodservice.IInputMethodWrapper.executeMessage(IInputMethodWrapper.java:201)
+12-30 16:31:45.434  1661  1661 E InputConnectionWrapper: 	at com.android.internal.os.HandlerCaller$MyHandler.handleMessage(HandlerCaller.java:44)
+12-30 16:31:45.434  1661  1661 E InputConnectionWrapper: 	at android.os.Handler.dispatchMessage(Handler.java:110)
+12-30 16:31:45.434  1661  1661 E InputConnectionWrapper: 	at android.os.Looper.loopOnce(Looper.java:248)
+12-30 16:31:45.434  1661  1661 E InputConnectionWrapper: 	at android.os.Looper.loop(Looper.java:338)
+12-30 16:31:45.434  1661  1661 E InputConnectionWrapper: 	at android.app.ActivityThread.main(ActivityThread.java:9067)
+12-30 16:31:45.434  1661  1661 E InputConnectionWrapper: 	at java.lang.reflect.Method.invoke(Native Method)
+12-30 16:31:45.434  1661  1661 E InputConnectionWrapper: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:593)
+12-30 16:31:45.434  1661  1661 E InputConnectionWrapper: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:932)
+12-30 16:31:45.444  1661  2028 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 16:31:45.534  1661  2163 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 16:31:45.709  1661  1661 E InputConnectionWrapper: InputConnectionWrapper.waitForInputConnectionFutureInternal():1688 Failed to get the input connection call's result.
+12-30 16:31:45.709  1661  1661 E InputConnectionWrapper: java.util.concurrent.TimeoutException: Waited 100 milliseconds (plus 167008 nanoseconds delay) for qfs@8cf8fc6[status=PENDING, info=[task=[running=[RUNNING ON ICWrapper-1], euq@752bb87]]]
+12-30 16:31:45.709  1661  1661 E InputConnectionWrapper: 	at qcq.get(PG:52)
+12-30 16:31:45.709  1661  1661 E InputConnectionWrapper: 	at kcs.e(PG:10)
+12-30 16:31:45.709  1661  1661 E InputConnectionWrapper: 	at kcs.d(PG:20)
+12-30 16:31:45.709  1661  1661 E InputConnectionWrapper: 	at kcs.s(PG:56)
+12-30 16:31:45.709  1661  1661 E InputConnectionWrapper: 	at kfo.k(PG:7)
+12-30 16:31:45.709  1661  1661 E InputConnectionWrapper: 	at kfo.j(PG:40)
+12-30 16:31:45.709  1661  1661 E InputConnectionWrapper: 	at kfo.f(PG:37)
+12-30 16:31:45.709  1661  1661 E InputConnectionWrapper: 	at dbj.v(PG:90)
+12-30 16:31:45.709  1661  1661 E InputConnectionWrapper: 	at kgn.onStartInput(PG:206)
+12-30 16:31:45.709  1661  1661 E InputConnectionWrapper: 	at android.inputmethodservice.InputMethodService.doStartInput(InputMethodService.java:3521)
+12-30 16:31:45.709  1661  1661 E InputConnectionWrapper: 	at android.inputmethodservice.InputMethodService$InputMethodImpl.restartInput(InputMethodService.java:891)
+12-30 16:31:45.709  1661  1661 E InputConnectionWrapper: 	at android.inputmethodservice.InputMethodService$InputMethodImpl.dispatchStartInput(InputMethodService.java:906)
+12-30 16:31:45.709  1661  1661 E InputConnectionWrapper: 	at android.inputmethodservice.IInputMethodWrapper.executeMessage(IInputMethodWrapper.java:201)
+12-30 16:31:45.709  1661  1661 E InputConnectionWrapper: 	at com.android.internal.os.HandlerCaller$MyHandler.handleMessage(HandlerCaller.java:44)
+12-30 16:31:45.709  1661  1661 E InputConnectionWrapper: 	at android.os.Handler.dispatchMessage(Handler.java:110)
+12-30 16:31:45.709  1661  1661 E InputConnectionWrapper: 	at android.os.Looper.loopOnce(Looper.java:248)
+12-30 16:31:45.709  1661  1661 E InputConnectionWrapper: 	at android.os.Looper.loop(Looper.java:338)
+12-30 16:31:45.709  1661  1661 E InputConnectionWrapper: 	at android.app.ActivityThread.main(ActivityThread.java:9067)
+12-30 16:31:45.709  1661  1661 E InputConnectionWrapper: 	at java.lang.reflect.Method.invoke(Native Method)
+12-30 16:31:45.709  1661  1661 E InputConnectionWrapper: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:593)
+12-30 16:31:45.709  1661  1661 E InputConnectionWrapper: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:932)
+12-30 16:31:45.721  1661  2032 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 16:31:45.848   482  4814 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-30 16:31:45.880  1661  4713 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 16:31:45.951   482  4814 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-30 16:31:46.061   482  4814 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-30 16:31:46.139  1661  2037 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 16:31:46.162   482  4814 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-30 16:31:46.272   482  4814 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-30 16:31:46.375   482  4814 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-30 16:31:46.478   482  4814 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-30 16:31:46.586   482  4814 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-30 16:31:46.686   482  4814 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-30 16:31:46.790   482  4814 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-30 16:31:46.894   482  4814 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-30 16:31:47.003   482  4814 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-30 16:31:47.106   482  4814 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-30 16:31:47.211   482  4814 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-30 16:31:47.314   482  4814 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-30 16:31:47.418   482  4814 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-30 16:31:47.526   482  4814 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-30 16:31:48.545  1661  2028 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 16:31:48.667  1661  2164 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 16:31:48.745  1661  2037 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 16:31:49.678  1661  2032 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 16:31:49.770  1661  2690 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 16:31:49.817  1661  2037 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 16:31:52.309  1661  2032 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 16:31:52.406  1661  2164 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 16:31:52.613  1661  2032 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 16:31:53.534  4828  4828 E ndroid.calendar: Not starting debugger since process cannot load the jdwp agent.
+12-30 16:31:53.652  1661  2037 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 16:31:53.655  4842  4842 E earchbox:search: Not starting debugger since process cannot load the jdwp agent.
+12-30 16:31:53.804  1661  2164 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 16:31:53.834  4828  4886 E ashmem  : Pinning is deprecated since Android Q. Please use trim or other methods.
+12-30 16:31:53.990  4842  4891 E ashmem  : Pinning is deprecated since Android Q. Please use trim or other methods.
+12-30 16:31:54.281  4842  4842 E rdv     : onError
+12-30 16:31:54.281  4842  4842 E rdv     : afvv: errorCode: 65561, engine: 2
+12-30 16:31:54.281  4842  4842 E rdv     : 	at auki.a(PG:23)
+12-30 16:31:54.281  4842  4842 E rdv     : 	at abhl.hv(PG:13)
+12-30 16:31:54.281  4842  4842 E rdv     : 	at fyqd.e(PG:9)
+12-30 16:31:54.281  4842  4842 E rdv     : 	at ahbi.d(PG:154)
+12-30 16:31:54.281  4842  4842 E rdv     : 	at ahbi.iW(PG:26)
+12-30 16:31:54.281  4842  4842 E rdv     : 	at abhm.c(PG:102)
+12-30 16:31:54.281  4842  4842 E rdv     : 	at abhn.run(PG:1)
+12-30 16:31:54.281  4842  4842 E rdv     : 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:524)
+12-30 16:31:54.281  4842  4842 E rdv     : 	at java.util.concurrent.FutureTask.run(FutureTask.java:317)
+12-30 16:31:54.281  4842  4842 E rdv     : 	at aggv.run(PG:20)
+12-30 16:31:54.281  4842  4842 E rdv     : 	at aght.run(PG:3)
+12-30 16:31:54.281  4842  4842 E rdv     : 	at aght.run(PG:3)
+12-30 16:31:54.281  4842  4842 E rdv     : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1156)
+12-30 16:31:54.281  4842  4842 E rdv     : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:651)
+12-30 16:31:54.281  4842  4842 E rdv     : 	at java.lang.Thread.run(Thread.java:1119)
+12-30 16:31:54.281  4842  4842 E rdv     : 	at aggj.run(PG:42)
+12-30 16:31:54.281  4842  4842 E rdv     : Caused by: afvx: errorCode: 65586, engine: 2
+12-30 16:31:54.281  4842  4842 E rdv     : 	at abhl.hv(PG:6)
+12-30 16:31:54.281  4842  4842 E rdv     : 	... 14 more
+12-30 16:31:54.281  4842  4842 E rdv     : Caused by: afvt: errorCode: 401, engine: 2
+12-30 16:31:54.281  4842  4842 E rdv     : 	at rds.b(PG:30)
+12-30 16:31:54.281  4842  4842 E rdv     : 	at abii.hJ(PG:11)
+12-30 16:31:54.281  4842  4842 E rdv     : 	at ahbi.d(PG:129)
+12-30 16:31:54.281  4842  4842 E rdv     : 	... 12 more
+12-30 16:31:54.297  1661  2037 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 16:31:54.359   482  4823 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-30 16:31:54.843   670  1231 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-30 16:31:54.867   670  1064 E system_server: No package ID 7f found for resource ID 0x7f0801e3.
+12-30 16:31:54.867   670  1064 E system_server: No package ID 7f found for resource ID 0x7f14045e.
+12-30 16:31:54.868   670  1064 E system_server: No package ID 7f found for resource ID 0x7f14045f.
+12-30 16:31:54.883   670  1064 E system_server: No package ID 7f found for resource ID 0x7f0801e3.
+12-30 16:31:54.883   670  1064 E system_server: No package ID 7f found for resource ID 0x7f14045e.
+12-30 16:31:54.885   670  1064 E system_server: No package ID 7f found for resource ID 0x7f14045f.
+12-30 16:31:54.945   670  1231 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.WALLET
+12-30 16:31:54.956  1259  1259 E SmsApplication: com.google.android.apps.messaging lost android:read_cell_broadcasts:  (fixing)
+12-30 16:31:55.045  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:55.055  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:55.062  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:55.062  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:55.063  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:55.077  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:55.078  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:55.083  1259  1259 E SmsApplication: com.google.android.apps.messaging lost android:read_cell_broadcasts:  (fixing)
+12-30 16:31:55.104  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:55.105  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:55.105  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:55.106  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:55.106  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:55.106  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:55.106  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:55.111  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:55.111  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:55.112  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:55.112  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:55.113  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:55.113  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:55.113  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:55.114  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:55.114  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:55.115  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:55.115  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:55.119  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:55.167  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:55.168  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:55.168  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:55.169  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:56.210  2959  5007 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(wmsSync-VRI[WrapperControlledActivity]#0) as ready
+12-30 16:31:56.210  2959  5007 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(VRI[WrapperControlledActivity]#1) as ready
+12-30 16:31:56.299  4828  5029 E GoogleApiManager: Failed to get service from broker. 
+12-30 16:31:56.299  4828  5029 E GoogleApiManager: java.lang.SecurityException: Unknown calling package name 'com.google.android.gms'.
+12-30 16:31:56.299  4828  5029 E GoogleApiManager: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3340)
+12-30 16:31:56.299  4828  5029 E GoogleApiManager: 	at android.os.Parcel.createException(Parcel.java:3324)
+12-30 16:31:56.299  4828  5029 E GoogleApiManager: 	at android.os.Parcel.readException(Parcel.java:3307)
+12-30 16:31:56.299  4828  5029 E GoogleApiManager: 	at android.os.Parcel.readException(Parcel.java:3249)
+12-30 16:31:56.299  4828  5029 E GoogleApiManager: 	at aywi.a(:com.google.android.gms@252635038@25.26.35 (260800-783060121):36)
+12-30 16:31:56.299  4828  5029 E GoogleApiManager: 	at ayup.z(:com.google.android.gms@252635038@25.26.35 (260800-783060121):143)
+12-30 16:31:56.299  4828  5029 E GoogleApiManager: 	at aybo.run(:com.google.android.gms@252635038@25.26.35 (260800-783060121):42)
+12-30 16:31:56.299  4828  5029 E GoogleApiManager: 	at android.os.Handler.handleCallback(Handler.java:995)
+12-30 16:31:56.299  4828  5029 E GoogleApiManager: 	at android.os.Handler.dispatchMessage(Handler.java:103)
+12-30 16:31:56.299  4828  5029 E GoogleApiManager: 	at cirt.mw(:com.google.android.gms@252635038@25.26.35 (260800-783060121):1)
+12-30 16:31:56.299  4828  5029 E GoogleApiManager: 	at cirt.dispatchMessage(:com.google.android.gms@252635038@25.26.35 (260800-783060121):5)
+12-30 16:31:56.299  4828  5029 E GoogleApiManager: 	at android.os.Looper.loopOnce(Looper.java:248)
+12-30 16:31:56.299  4828  5029 E GoogleApiManager: 	at android.os.Looper.loop(Looper.java:338)
+12-30 16:31:56.299  4828  5029 E GoogleApiManager: 	at android.os.HandlerThread.run(HandlerThread.java:85)
+12-30 16:31:56.492  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:56.493  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:56.493  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:56.493  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:56.493  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:56.494  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:56.494  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:56.497  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:56.498  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:56.499  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:56.502  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:56.502  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:56.503  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:56.504  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:56.504  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:56.505  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:56.506  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:56.506  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:56.506  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:56.506  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:56.507  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:56.507  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:56.507  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:56.507  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:56.508  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:56.545  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:56.546  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:56.547  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:56.553  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:56.556  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:56.558  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:56.558  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:56.635  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:56.636  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:56.636  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:56.796  2959  5052 E SetupLibrary: [SetupCompatServiceProvider] Context#bindService did not succeed.
+12-30 16:31:57.009  1259  1259 E SmsApplication: com.google.android.apps.messaging lost android:read_cell_broadcasts:  (fixing)
+12-30 16:31:57.071   670  1064 E system_server: No package ID 7f found for resource ID 0x7f0801e3.
+12-30 16:31:57.071   670  1064 E system_server: No package ID 7f found for resource ID 0x7f14045e.
+12-30 16:31:57.071   670  1064 E system_server: No package ID 7f found for resource ID 0x7f14045f.
+12-30 16:31:57.072   670  1231 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-30 16:31:57.075  1259  1259 E SmsApplication: com.google.android.apps.messaging lost android:read_cell_broadcasts:  (fixing)
+12-30 16:31:57.091   670  1064 E system_server: No package ID 7f found for resource ID 0x7f0801e3.
+12-30 16:31:57.091   670  1064 E system_server: No package ID 7f found for resource ID 0x7f14045e.
+12-30 16:31:57.091   670  1064 E system_server: No package ID 7f found for resource ID 0x7f14045f.
+12-30 16:31:57.130   670  1231 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.WALLET
+12-30 16:31:57.164  1661  2159 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 16:31:57.173  1661  2167 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 16:31:57.173  1661  2159 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 16:31:57.215  1661  2032 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 16:31:57.609  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:57.610  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:57.613  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:57.613  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:57.614  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:57.614  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:57.614  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:57.617  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:57.618  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:57.618  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:57.618  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:57.618  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:57.619  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:57.620  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:57.620  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:57.621  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:57.621  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:57.621  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:57.622  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:57.622  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:57.623  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:57.623  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:57.623  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:57.624  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:57.625  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:57.629  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:57.629  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:57.727  5076  5076 E ocessService0:0: Not starting debugger since process cannot load the jdwp agent.
+12-30 16:31:57.853  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:57.853  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:57.857  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:57.857  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:57.857  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:57.857  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:57.857  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:57.857  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:57.858  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:57.858  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:57.858  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:57.858  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:57.858  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:57.859  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:57.860  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:57.929  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:57.930  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:57.931  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:57.931  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:57.931  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:57.931  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:57.932  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:57.932  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:58.015  2959  2959 E MESA    : Failed to open rendernode: No such file or directory
+12-30 16:31:58.163  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:58.170  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:58.184  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:58.185  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:58.185  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:58.188  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:58.407  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:58.429  2959  2959 E ActivityThread: Failed to find provider info for com.google.android.setupwizard.partner
+12-30 16:31:58.721  1661  1985 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 16:31:58.721  1661  2028 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 16:31:58.909  1661  2490 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 16:31:58.925  1661  2163 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 16:31:58.925  1661  2039 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 16:31:58.962  1661  2036 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 16:31:59.767   670  3220 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-30 16:32:00.727  1661  2037 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 16:32:00.838  1661  4713 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 16:32:00.919  1661  2032 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 16:32:03.386  1661  2028 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 16:32:03.500  1661  2167 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 16:32:03.566  1661  2036 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 16:32:03.999   670  3220 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-30 16:32:04.551  1661  2032 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 16:32:04.593  1661  2028 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 16:32:04.784  1661  4812 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 16:32:04.849  1661  4713 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 16:32:05.152  1661  2028 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 16:32:06.294  4828  5029 E GoogleApiManager: Failed to get service from broker. 
+12-30 16:32:06.294  4828  5029 E GoogleApiManager: java.lang.SecurityException: Unknown calling package name 'com.google.android.gms'.
+12-30 16:32:06.294  4828  5029 E GoogleApiManager: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3340)
+12-30 16:32:06.294  4828  5029 E GoogleApiManager: 	at android.os.Parcel.createException(Parcel.java:3324)
+12-30 16:32:06.294  4828  5029 E GoogleApiManager: 	at android.os.Parcel.readException(Parcel.java:3307)
+12-30 16:32:06.294  4828  5029 E GoogleApiManager: 	at android.os.Parcel.readException(Parcel.java:3249)
+12-30 16:32:06.294  4828  5029 E GoogleApiManager: 	at aywi.a(:com.google.android.gms@252635038@25.26.35 (260800-783060121):36)
+12-30 16:32:06.294  4828  5029 E GoogleApiManager: 	at ayup.z(:com.google.android.gms@252635038@25.26.35 (260800-783060121):143)
+12-30 16:32:06.294  4828  5029 E GoogleApiManager: 	at aybo.run(:com.google.android.gms@252635038@25.26.35 (260800-783060121):42)
+12-30 16:32:06.294  4828  5029 E GoogleApiManager: 	at android.os.Handler.handleCallback(Handler.java:995)
+12-30 16:32:06.294  4828  5029 E GoogleApiManager: 	at android.os.Handler.dispatchMessage(Handler.java:103)
+12-30 16:32:06.294  4828  5029 E GoogleApiManager: 	at cirt.mw(:com.google.android.gms@252635038@25.26.35 (260800-783060121):1)
+12-30 16:32:06.294  4828  5029 E GoogleApiManager: 	at cirt.dispatchMessage(:com.google.android.gms@252635038@25.26.35 (260800-783060121):5)
+12-30 16:32:06.294  4828  5029 E GoogleApiManager: 	at android.os.Looper.loopOnce(Looper.java:248)
+12-30 16:32:06.294  4828  5029 E GoogleApiManager: 	at android.os.Looper.loop(Looper.java:338)
+12-30 16:32:06.294  4828  5029 E GoogleApiManager: 	at android.os.HandlerThread.run(HandlerThread.java:85)
+12-30 16:32:06.665  1661  2032 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 16:32:06.806  1661  2490 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 16:32:06.949  1661  2032 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 16:32:09.712  1661  2028 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 16:32:09.769  1661  4812 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 16:32:09.868  1661  2032 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 16:32:10.713  1107  1287 E FrameTracker: force finish cuj, time out: J<SPLASHSCREEN_EXIT_ANIM>
+12-30 16:32:15.646   482  5131 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-30 16:32:15.668  1661  2690 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 16:32:15.671  1661  2162 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 16:32:15.672  1661  2164 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 16:32:15.765   482  5131 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-30 16:32:15.854  1661  2028 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 16:32:15.871   482  5131 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-30 16:32:15.971   482  5131 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-30 16:32:16.079   482  5131 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-30 16:32:16.115  1661  2037 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 16:32:16.119  1661  1985 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 16:32:16.182   482  5131 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-30 16:32:16.280  1661  2690 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 16:32:16.287   482  5131 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-30 16:32:16.318  1661  2162 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 16:32:16.329  1661  2162 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 16:32:16.377  1661  2036 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 16:32:16.390   482  5131 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-30 16:32:16.494   482  5131 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-30 16:32:16.600   482  5131 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-30 16:32:16.702   482  5131 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-30 16:32:16.806   482  5131 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-30 16:32:16.910   482  5131 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-30 16:32:17.014   482  5131 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-30 16:32:18.921  1661  2028 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 16:32:19.032  1661  2159 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 16:32:19.075  1661  2032 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 16:32:19.683   670  3220 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-30 16:32:21.733  1661  2037 E DelightKLPDownloader: DelightKLPDownloader.getBestAvailableLocale():123 klp for ko is not found
+12-30 16:32:21.839  1661  2159 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 16:32:21.927  1661  2036 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 16:32:24.623  1661  2164 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 16:32:24.624  1661  2039 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 16:32:24.624  1661  4812 E MDDSuperpacks: MDDSuperpacks.parseManifest():476 cannot find metadata for delight_overrides
+12-30 16:32:24.657  1661  2036 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-30 16:32:25.809   670  3220 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-30 16:32:30.924   670  2309 E ActivityManager: Unable to freeze binder for 2954: -11
