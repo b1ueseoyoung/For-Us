@@ -97,7 +97,11 @@ Google 은 유료 등급에서도 부정 사용을 막으려고 보낸 글을 �
 두 곳 모두 돌아올 주소(Redirect URI)는 `https://<ref>.supabase.co/auth/v1/callback` 입니다.
 
 - **카카오**: [Kakao Developers](https://developers.kakao.com) 에서 앱을 만들고 카카오 로그인을 켭니다. REST API 키와 Client Secret 을 Supabase 의 Kakao 칸에 넣습니다. 이메일 동의 항목은 비즈 앱이라야 쓸 수 있으므로, 쓰지 않는다면 Supabase 의 Kakao 설정에서 **Allow users without an email** 을 켭니다.
-- **Google**: [Google Auth Platform](https://console.cloud.google.com/auth/clients) 에서 **Web application** 클라이언트를 만들고 ID 와 Secret 을 Supabase 의 Google 칸에 넣습니다.
+- **Google**
+  1. [Google Auth Platform](https://console.cloud.google.com/auth/overview) 에서 앱 이름을 `ForUS`, 사용자 유형을 **External(외부)** 로 정합니다.
+  2. [클라이언트 만들기](https://console.cloud.google.com/auth/clients/create)에서 **Web application(웹 애플리케이션)** 을 고르고, Authorized redirect URIs(승인된 리디렉션 URI)에 위의 주소를 넣습니다. 만든 직후에 나오는 Client Secret 은 [그때 한 번만 전부 보입니다](https://support.google.com/cloud/answer/15549257).
+  3. Supabase 의 Google 칸에 Client ID 와 Client Secret 을 넣고 켭니다. 두 값은 저장소에 올리지 않습니다.
+  4. 이름, 이메일, 프로필만 읽으므로 게시 상태가 Testing(테스트)이어도 [누구나 로그인할 수 있습니다](https://support.google.com/cloud/answer/15549945).
 - 심사 전에 로그인 단추에 카카오와 Google 의 공식 로고를 넣어야 합니다. 두 회사의 디자인 규정이 정한 그림을 써야 해서 아직 비워 두었습니다.
 
 ## 7. 구독: RevenueCat
