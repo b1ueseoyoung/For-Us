@@ -1,7 +1,7 @@
 name: pages
-# 개인정보 처리방침, 이용약관, 계정 지우기를 누구나 볼 수 있는 웹 주소로 내놓는다. Settings → Pages 의 Source 를 GitHub Actions 로 고르면 켜진다
+# 웹 버전(app/)과 개인정보 처리방침, 이용약관, 계정 지우기를 누구나 볼 수 있는 웹 주소로 내놓는다. Settings → Pages 의 Source 를 GitHub Actions 로 고르면 켜진다
 on:
-  push: { branches: [main], paths: ["legal/**", .github/pages.mjs, .github/workflows/pages.yml] }
+  push: { branches: [main], paths: ["legal/**", "web/**", "prototype/**", ios/Config.xcconfig, .github/pages.mjs, .github/workflows/pages.yml] }
   workflow_dispatch:
 permissions: { contents: read, pages: write, id-token: write }
 concurrency: { group: pages }
@@ -13,7 +13,7 @@ jobs:
     environment: { name: github-pages, url: "${{ steps.deploy.outputs.page_url }}" }
     steps:
       - uses: actions/checkout@v7
-      - run: node .github/pages.mjs site
+      - run: node .github/pages.mjs site && node web/build.mjs site/app
       - id: on
         env: { GH_TOKEN: "${{ github.token }}" }
         run: if gh api "repos/$GITHUB_REPOSITORY/pages" --silent; then echo "yes=true" >> "$GITHUB_OUTPUT"; else echo "::notice::Pages 가 꺼져 있어 올리지 않았다. SETUP.md 의 '내놓기 전에' 를 본다"; fi

@@ -1,6 +1,6 @@
 name: app
 on:
-  push: { branches: [app], paths-ignore: ["android/**", .github/workflows/android.yml] }
+  push: { branches: [app], paths-ignore: ["android/**", "web/**", "*.md", .github/workflows/android.yml, .github/workflows/web.yml] }
 permissions: { contents: write }
 env: { GH_TOKEN: "${{ github.token }}" }
 concurrency: { group: "checks-${{ github.ref }}", cancel-in-progress: true }
