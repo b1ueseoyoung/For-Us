@@ -1,5 +1,5 @@
 // 고른 말풍선 하나를 정리한다. 받은 글은 답을 돌려주는 순간 사라지고, 어디에도 적지 않는다.
-import { gemini, spend } from "../_shared/ai.ts";
+import { gemini, once } from "../_shared/ai.ts";
 import { json, serve, Stop } from "../_shared/kit.ts";
 
 const lists = ["좋아하는 거", "싫어하는 거", "못 먹는 거", "먹고 싶은 거", "가고 싶은 곳", "갖고 싶은 거", "기억할 것"];
@@ -27,6 +27,6 @@ const rules = `연인 사이 메신저에서 사용자가 고른 말 한마디�
 export default serve(async (r) => {
   const { text, at } = await r.json();
   if (typeof text !== "string" || !text.trim() || text.length > 1000 || typeof at !== "string" || at.length > 40) throw new Stop(400, "bad");
-  const think = gemini(), left = await spend(r);
-  return json({ item: await think(rules, `말한 때: ${at}\n말: ${JSON.stringify(text)}`, shape, 300), left });
+  const think = gemini();
+  return json(await once(r, async () => ({ item: await think(rules, `말한 때: ${at}\n말: ${JSON.stringify(text)}`, shape, 300) })));
 });

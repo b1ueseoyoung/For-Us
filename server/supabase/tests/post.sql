@@ -1,5 +1,5 @@
 begin;
-select plan(34);
+select plan(35);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'a@example.com'), ('00000000-0000-0000-0000-00000000000b', 'b@example.com'), ('00000000-0000-0000-0000-00000000000c', 'c@example.com');
@@ -11,7 +11,7 @@ select is((select count(*)::int from pg_tables where schemaname = 'public' and n
 select is((select count(*)::int from information_schema.role_table_grants where table_schema = 'public' and grantee in ('anon', 'authenticated')), 0, '테이블을 직접 다룰 수 없다');
 select is((select count(*)::int from pg_proc p where p.pronamespace = 'public'::regnamespace and has_function_privilege('anon', p.oid, 'execute')), 0, '로그인하지 않으면 함수를 부를 수 없다');
 select ok(not has_function_privilege('authenticated', 'public.sweep()', 'execute'), '청소는 사용자가 부를 수 없다');
-select is((select count(*)::int from (values ('public.letter(uuid,uuid)'), ('public.deafen(text)'), ('public.paid(uuid,bigint,bigint)')) f(n) where has_function_privilege('authenticated', n, 'execute')), 0, '서버의 함수는 사용자가 부를 수 없다');
+select is((select count(*)::int from (values ('public.letter(uuid,uuid)'), ('public.deafen(text)'), ('public.paid(uuid,bigint,bigint)'), ('public.giveback(uuid)')) f(n) where has_function_privilege('authenticated', n, 'execute')), 0, '서버의 함수는 사용자가 부를 수 없다');
 
 select pg_temp.be('a');
 create temp table code as select public.invite() as c;
@@ -53,6 +53,8 @@ select is((select count(*)::int from public.uses), 0, '그때는 횟수도 쓰�
 select lives_ok($$select public.grown(), public.grown()$$, '만 18세 이상이라고 확인한다. 두 번 해도 된다');
 select is((select min(public.spend()) from generate_series(1, 30)), 0, '한 달에 서른 번');
 select is(public.spend(), -1, '서른한 번째는 안 된다');
+select public.giveback('00000000-0000-0000-0000-00000000000b');
+select is(public.spend(), 0, 'AI 가 답하지 못한 한 번은 돌려준다');
 select public.paid('00000000-0000-0000-0000-00000000000a', (extract(epoch from now() + interval '1 day') * 1000)::bigint, 2000);
 select ok(public.pro() is not null and public.spend() is null, '상대가 구독하면 나도 마음껏 쓴다');
 select public.paid('00000000-0000-0000-0000-00000000000a', 0, 1000);

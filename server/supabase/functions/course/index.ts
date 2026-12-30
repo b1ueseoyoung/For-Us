@@ -1,5 +1,5 @@
 // 두 사람이 적은 장소의 순서를 정한다. 장소를 더하거나 빼지 않고, 시각은 휴대폰이 셈한다.
-import { gemini, spend } from "../_shared/ai.ts";
+import { gemini, once } from "../_shared/ai.ts";
 import { json, serve, Stop } from "../_shared/kit.ts";
 
 const shape = {
@@ -20,11 +20,12 @@ export default serve(async (r) => {
   const fine = n >= 2 && n <= 6 && places.every((p: unknown) => typeof p === "string" && p.trim() && p.length <= 40) && typeof at === "string" && at.length <= 40
     && Array.isArray(gaps) && gaps.length === n && gaps.every((g: unknown) => Array.isArray(g) && g.length === n && g.every((m) => Number.isInteger(m) && m >= -1 && m < 10_000));
   if (!fine) throw new Stop(400, "bad");
-  const think = gemini(), left = await spend(r);
-
-  const text = `시작하는 때: ${at}\n장소: ${JSON.stringify(places.map((name: string, i: number) => ({ i, name })))}\n장소 사이 이동 시간(분), 줄은 떠나는 곳, 칸은 가는 곳: ${JSON.stringify(gaps)}`;
-  const { stops } = await think(rules, text, shape, 600) ?? {};
-  const seen = Array.isArray(stops) ? [...new Set(stops.map((s) => s?.i))].filter((i) => Number.isInteger(i) && i >= 0 && i < n) : [];
-  if (seen.length !== n || stops.length !== n || !stops.every((s: { stay: unknown }) => Number.isFinite(s.stay))) throw new Stop(502, "ai"); // 빠지거나 지어낸 곳이 있다
-  return json({ stops: stops.map((s: { i: number; stay: number; tip?: unknown }) => ({ i: s.i, stay: Math.round(Math.min(Math.max(s.stay, 20), 300)), tip: typeof s.tip === "string" && s.tip.trim() ? s.tip.trim().slice(0, 40) : null })), left });
+  const think = gemini();
+  return json(await once(r, async () => {
+    const text = `시작하는 때: ${at}\n장소: ${JSON.stringify(places.map((name: string, i: number) => ({ i, name })))}\n장소 사이 이동 시간(분), 줄은 떠나는 곳, 칸은 가는 곳: ${JSON.stringify(gaps)}`;
+    const { stops } = await think(rules, text, shape, 600) ?? {};
+    const seen = Array.isArray(stops) ? [...new Set(stops.map((s) => s?.i))].filter((i) => Number.isInteger(i) && i >= 0 && i < n) : [];
+    if (seen.length !== n || stops.length !== n || !stops.every((s: { stay: unknown }) => Number.isFinite(s.stay))) throw new Stop(502, "ai"); // 빠지거나 지어낸 곳이 있다
+    return { stops: stops.map((s: { i: number; stay: number; tip?: unknown }) => ({ i: s.i, stay: Math.round(Math.min(Math.max(s.stay, 20), 300)), tip: typeof s.tip === "string" && s.tip.trim() ? s.tip.trim().slice(0, 40) : null })) };
+  }));
 });

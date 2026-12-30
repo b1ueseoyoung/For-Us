@@ -65,6 +65,18 @@ test("데이트 코스: 적은 장소만 순서를 바꿔 돌려주고, 지어�
   assert.equal(calls.length, 0, "잘못된 부탁에는 횟수를 쓰지 않는다"); answers["rpc/spend"] = -1; assert.equal((await course(ask(want))).status, 429); assert.equal(calls.length, 1); answers["rpc/spend"] = -2; assert.equal((await course(ask(want))).status, 403); assert.equal(calls.length, 2);
 });
 
+test("AI 가 바쁘면 다시 묻고, 끝내 답이 없으면 쓴 횟수를 돌려준다", async () => {
+  const seen = [], keep = console.error; console.error = (...a) => seen.push(a.join(" "));
+  const good = { candidates: [{ content: { parts: [{ text: '{"kind":"note"}' }] } }] }, me = { authorization: `Bearer x.${Buffer.from(JSON.stringify({ sub: id })).toString("base64url")}.y` };
+  const run = async (left, ...codes) => { calls = []; answers = { "rpc/spend": left, generateContent: () => { const c = codes.shift(); return c === 200 ? good : new Response("비밀 이야기", { status: c }); } }; const a = await remember(ask({ text: "비밀 이야기", at: "x" }, me)); return [a.status, calls.filter((c) => c.url.includes("generateContent")).length, calls.filter((c) => c.url.includes("giveback"))]; };
+  const [ok, no, plus, wrong] = [await run(5, 503, 200), await run(5, 429, 503, 429), await run(null, 400), await run(5, 403)];
+  console.error = keep;
+  assert.deepEqual(ok, [200, 2, []]);
+  assert.equal(no[0], 502); assert.equal(no[1], 3); assert.equal(no[2].length, 1); assert.deepEqual(JSON.parse(no[2][0].body), { who: id }); assert.equal(no[2][0].headers.apikey, "service");
+  assert.deepEqual(plus, [502, 1, []], "구독 중이면 세지 않으므로 돌려줄 것도 없다"); assert.equal(wrong[1], 1, "거절은 다시 묻지 않는다"); assert.equal(wrong[2].length, 1);
+  assert.deepEqual(seen, ["ai 429", "ai 400", "ai 403"], "까닭은 번호만 남긴다");
+});
+
 test("실패해도 받은 글을 기록에 남기지 않는다", async () => {
   const seen = [], keep = console.error; console.error = (...a) => seen.push(a.join(" "));
   answers = { "rpc/spend": () => { throw new TypeError("비밀 이야기"); } };
