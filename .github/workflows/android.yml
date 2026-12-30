@@ -4,7 +4,7 @@ on:
 permissions: { contents: write }
 env: { GH_TOKEN: "${{ github.token }}" }
 # 맥에서 도는 아이폰 검사와 서로 멈추지 않게 따로 묶는다
-concurrency: { group: "android-${{ github.ref }}", cancel-in-progress: true }
+concurrency: { group: "android-app-${{ github.ref }}", cancel-in-progress: true }
 
 jobs:
   # 규칙과 통신을 진짜 Supabase 에 붙여 검사한다
@@ -38,10 +38,9 @@ jobs:
           grep -hE "^e: |FAILED|went wrong" "$RUNNER_TEMP"/out/*.log | sort -u | head -8 | sed 's/^/::error::/' || true
           sh ios/ci/publish.sh android-core "$RUNNER_TEMP/out"
 
-  # 앱을 빌드하고, 에뮬레이터에서 손으로 쓰듯 움직이며 화면을 찍는다
-  app:
+  build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6.3.0
@@ -54,8 +53,32 @@ jobs:
           sh android/setup.sh
           set -o pipefail
           (cd android && gradle --console=plain --continue :app:assembleDebug :app:assembleDebugAndroidTest 2>&1) | tee "$RUNNER_TEMP/out/build.log"
+      # 안드로이드 휴대폰에 바로 깔아 볼 수 있는 앱 파일
+      - uses: actions/upload-artifact@v7
+        with: { name: ForUS-android, path: android/app/build/outputs/apk/debug/app-debug.apk }
+      - uses: actions/upload-artifact@v7
+        with: { name: test, path: android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk, retention-days: 1 }
+      - name: 결과 남기기
+        if: ${{ !cancelled() }}
+        run: |
+          grep -hE "^e: |went wrong" "$RUNNER_TEMP"/out/*.log | sort -u | head -8 | sed 's/^/::error::/' || true
+          sh ios/ci/publish.sh android-build "$RUNNER_TEMP/out"
+
+  # 에뮬레이터 셋이 나눠 맡아서, 손으로 쓰듯 움직이며 화면을 찍는다
+  screens:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy: { fail-fast: false, matrix: { part: [1, 2, 3] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: ForUS-android, path: android/app/build/outputs/apk/debug }
+      - uses: actions/download-artifact@v8
+        with: { name: test, path: android/app/build/outputs/apk/androidTest/debug }
       # 가상 휴대폰이 하드웨어 가속을 쓰게 한다
       - run: |
+          mkdir -p "$RUNNER_TEMP/out"
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
@@ -70,9 +93,32 @@ jobs:
           ram-size: 4096M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -timezone Asia/Seoul
-          script: sh android/ci/screens.sh "$RUNNER_TEMP/out"
+          script: sh android/ci/screens.sh "$RUNNER_TEMP/out" -e numShards 3 -e shardIndex $((${{ matrix.part }} - 1))
       - name: 결과 남기기
         if: ${{ !cancelled() }}
         run: |
-          grep -hE "^e: |FAILED|went wrong|^[0-9]+\) " "$RUNNER_TEMP"/out/*.log | sort -u | head -8 | sed 's/^/::error::/' || true
-          sh ios/ci/publish.sh android-screens "$RUNNER_TEMP/out"
+          grep -hE "^[0-9]+\) " "$RUNNER_TEMP"/out/*.log | sort -u | head -8 | sed 's/^/::error::/' || true
+          sh ios/ci/publish.sh "android-screens-${{ matrix.part }}" "$RUNNER_TEMP/out"
+
+  # 배포용은 쓰지 않는 코드를 덜어 내므로 따로 빌드해 본다
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6.3.0
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v6
+        with: { gradle-version: 9.9.4 }
+      - name: 배포용 빌드
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          sh android/setup.sh
+          set -o pipefail
+          (cd android && gradle --console=plain :app:assembleRelease 2>&1) | tee "$RUNNER_TEMP/out/build.log"
+          ls -l android/app/build/outputs/apk/release | tee -a "$RUNNER_TEMP/out/build.log"
+      - name: 결과 남기기
+        if: ${{ !cancelled() }}
+        run: |
+          grep -hE "^e: |^ERROR|Missing class|went wrong" "$RUNNER_TEMP"/out/*.log | sort -u | head -8 | sed 's/^/::error::/' || true
+          sh ios/ci/publish.sh android-release "$RUNNER_TEMP/out"

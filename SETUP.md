@@ -3,7 +3,7 @@
 코드는 다 있고, 아래 계정과 열쇠를 넣으면 진짜 서버에 붙습니다. 계정을 만들고 열쇠를 넣는 일은 직접 하셔야 합니다.
 1~3까지만 해도 두 사람이 글을 주고받을 수 있고, 나머지는 하나씩 켜면 됩니다. 켜지 않은 기능은 그 기능만 동작하지 않습니다.
 
-> **비밀 열쇠는 이 저장소에 올리지 마세요.** 앱에 넣는 것은 `ios/Config.xcconfig` 의 공개용 값 세 개뿐이고, 나머지는 Supabase 의 Secrets 에만 넣습니다.
+> **비밀 열쇠는 이 저장소에 올리지 마세요.** 앱에 넣는 것은 `ios/Config.xcconfig` 와 `android/gradle.properties` 의 공개용 값 세 개와 `google-services.json` 뿐이고, 나머지는 Supabase 의 Secrets 에만 넣습니다.
 
 | 순서 | 만들 것 | 켜지는 기능 | 돈 |
 |---|---|---|---|
@@ -14,6 +14,8 @@
 | 5 | Google AI(유료 등급) | AI로 정리하기 | 쓴 만큼 |
 | 6 | 카카오, Google 로그인 | 다른 로그인 | 무료 |
 | 7 | RevenueCat | 구독 | 무료로 시작 |
+| 8 | TestFlight | 아이폰 앱을 나눠 써 보기 | 2번에 포함 |
+| 9 | Firebase, Google Play | 안드로이드 알림, Play 스토어 | Firebase 는 무료, Play 는 등록비 |
 
 아래에서 `<ref>` 는 Supabase 프로젝트 번호(주소의 `<ref>.supabase.co`)입니다.
 
@@ -64,6 +66,13 @@ FORUS_HOST = <ref>.supabase.co
 FORUS_KEY = Supabase 의 publishable key (sb_publishable_ 로 시작)
 ```
 
+안드로이드는 `android/gradle.properties` 에 같은 값을 적습니다.
+
+```
+forus.host=<ref>.supabase.co
+forus.key=Supabase 의 publishable key
+```
+
 값이 있으면 앱은 진짜 서버에 붙습니다. 개발 빌드에서 가짜 상대를 다시 보려면 실행 인자에 `-demo hello` 를 넣습니다.
 
 ## 4. 사진: Cloudflare R2
@@ -110,7 +119,23 @@ GitHub 저장소의 Settings → Secrets and variables → Actions 에 아래를
 | Variable | `APPLE_TEAM` | 팀 ID |
 | Variable | `FORUS_HOST`, `FORUS_KEY`, `FORUS_SHOP` | 3번과 7번에서 앱에 넣은 값 |
 
+## 9. 안드로이드: Firebase 와 Google Play
+
+앱 파일(APK)을 안드로이드 휴대폰에 직접 깔아 쓰는 데는 아무 계정도 필요 없습니다. 로그인은 카카오와 Google 만 있고, Apple 로그인은 아직 넣지 않았습니다.
+
+**알림**
+
+1. [Firebase](https://console.firebase.google.com) 에서 프로젝트를 만들고 Android 앱을 `com.b1ueseoyoung.forus` 로 추가합니다. Google Analytics 는 켜지 않습니다.
+2. 받은 `google-services.json` 을 `android/app/` 에 넣습니다. 앱에 담겨 나가는 공개용 값입니다.
+3. 프로젝트 설정 → 서비스 계정에서 새 비공개 키(JSON)를 만들고, 파일의 내용 전체를 Supabase Secrets 의 `FIREBASE` 에 넣습니다. **이 파일은 저장소에 올리지 않습니다.**
+4. 2번의 `PUSH_SECRET` 과 `public.hooks` 도 필요합니다. 아이폰 알림을 먼저 켰다면 이미 되어 있습니다.
+
+**Google Play**
+
+1. [Play Console](https://play.google.com/console) 에 개발자로 등록합니다. 개인 계정은 테스터 12명이 14일 동안 이어서 써 본 뒤에야 정식으로 내놓을 수 있습니다([Google 의 안내](https://support.google.com/googleplay/android-developer/answer/14151465)).
+2. 구독은 Play Console 에 한 달 3,900원, 1년 29,000원 상품을 만들고, RevenueCat 에 Play Store 앱을 추가해 같은 `pro` 에 붙입니다. 공개 키(`goog_` 로 시작)를 `android/gradle.properties` 의 `forus.shop` 에 적습니다.
+
 ## 내놓기 전에
 
 - `legal/privacy.md` 에 운영자 이름, 연락처, 시행일을 적고, 누구나 볼 수 있는 웹 주소에도 올립니다. 초안이므로 법률 검토를 받으세요.
-- 앱을 내놓은 뒤 App Store 주소를 Supabase Secrets 의 `STORE_URL` 에 넣으면, 앱이 없는 사람이 초대 링크를 눌렀을 때 그리로 갑니다.
+- 앱을 내놓은 뒤 App Store 주소를 Supabase Secrets 의 `STORE_URL` 에 넣으면, 앱이 없는 사람이 초대 링크를 눌렀을 때 그리로 갑니다. Play 스토어 주소는 `PLAY_URL` 에 넣습니다.

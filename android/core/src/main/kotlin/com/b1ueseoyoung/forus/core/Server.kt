@@ -76,6 +76,10 @@ class Server(private val url: String, private val key: String, session: Session?
     override suspend fun pull(): List<Envelope> = call("pull", JsonElement.serializer()).jsonArray.mapNotNull { runCatching { Wire.decodeFromJsonElement(Envelope.serializer(), it) }.getOrNull() }
     override suspend fun ack(ids: List<UUID>) { call("ack", JsonElement.serializer()) { put("ids", Wire.encodeToJsonElement(ListSerializer(Id), ids)) } }
     override suspend fun leave() { call("leave", JsonElement.serializer()) }
+    override suspend fun device(phone: String, shows: Boolean?) {
+        if (shows == null) call("undevice", JsonElement.serializer()) { put("token", phone) }
+        else call("device", JsonElement.serializer()) { put("token", phone); put("shows", shows); put("android", true) }
+    }
     override suspend fun plus(): Plus = Plus(call("quota", Int.serializer().nullable), date(call("pro", Double.serializer().nullable)))
     private fun check(answer: String) { if (answer != "ok") throw RelayError(RelayError.Why.of(answer) ?: RelayError.Why.BROKEN) }
     private fun date(ms: Double?): Instant? = ms?.let { Instant.ofEpochMilli(it.toLong()) }

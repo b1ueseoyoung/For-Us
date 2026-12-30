@@ -27,6 +27,4 @@ data class Glance(
         val nights = (1L..7L).map { now.day(zone).plusDays(it).start(zone) }
         return listOf(now) + (nights + plans.map { end(it, zone) }.filter { it > now && it < nights.last() }).toSortedSet()
     }
-    /** 알림으로 온 말을 적는다. 약속은 앱이 열릴 때 바뀐다 */
-    fun hear(kind: String, text: String, at: Instant): Glance = if (kind == "text" || kind == "photo") copy(last = Said(text.ifEmpty { "사진을 보냈어요" }, at)) else this
 }

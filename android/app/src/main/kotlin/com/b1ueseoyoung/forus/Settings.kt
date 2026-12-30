@@ -2,12 +2,9 @@ package com.b1ueseoyoung.forus
 
 import android.Manifest
 import android.app.Activity
-import android.app.NotificationManager
-import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
-import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -48,12 +45,6 @@ import java.time.Instant
 import java.time.LocalDate
 import kotlinx.coroutines.launch
 
-object Notify {
-    /** 휴대폰 설정에서 이 앱의 알림을 막아 두었는지 */
-    fun blocked(context: Context): Boolean = !context.getSystemService(NotificationManager::class.java).areNotificationsEnabled()
-    fun settings(context: Context) = context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
-}
-
 private enum class Leaving(val title: String) {
     LOGOUT("로그아웃"), UNLINK("연결 끊기"), ERASE("계정 삭제");
     fun say(partner: String) = when (this) {
@@ -74,7 +65,7 @@ fun SettingsView(back: () -> Unit, open: (Page) -> Unit) {
     var busy by remember { mutableStateOf(false) }
     var note by remember { mutableStateOf<String?>(null) }
     var blocked by remember { mutableStateOf(false) }
-    val permit = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { blocked = !it }
+    val permit = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { blocked = !it; if (it) Notify.join(store) }
     LaunchedEffect(Unit) { store.count() }
     LifecycleResumeEffect(Unit) { if (store.live) blocked = Notify.blocked(context); onPauseOrDispose {} } // 휴대폰 설정에서 바꾸고 돌아올 수 있다
 
@@ -83,6 +74,7 @@ fun SettingsView(back: () -> Unit, open: (Page) -> Unit) {
         if (blocked && Build.VERSION.SDK_INT >= 33 && (context as? Activity)?.shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS) == true) return permit.launch(Manifest.permission.POST_NOTIFICATIONS)
         if (blocked) return Notify.settings(context)
         notify(on, store.prefs.shows)
+        if (on) Notify.join(store)
     }
     fun lock(on: Boolean) {
         if (!on) return store.prefer { copy(lock = false) }

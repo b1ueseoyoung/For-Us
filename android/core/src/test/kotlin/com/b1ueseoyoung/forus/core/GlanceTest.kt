@@ -16,10 +16,9 @@ class GlanceTest {
         assertEquals(listOf(at(5, 12), at(5, 20)) + (6..12).map { at(it) }, g.moments(at(5, 12), seoul)) // 영화는 자정과 겹쳐서 한 번만
     }
 
-    @Test fun notificationChangesOnlyTheLastLine() {
-        val g = Glance("민호", Tint.APRICOT, Tint.LILAC, at(1)).hear("text", "보고 싶어", at(2)); assertEquals(Glance.Said("보고 싶어", at(2)), g.last)
-        val p = g.hear("photo", "", at(3)); assertEquals("사진을 보냈어요", p.last?.text); assertEquals(at(3), p.hear("plan", "약속", at(4)).last?.at)
-        assertEquals(p, Wire.decodeFromString(Glance.serializer(), Wire.encodeToString(Glance.serializer(), p)))
+    @Test fun widgetReadsBackWhatTheAppWrote() {
+        val g = Glance("민호", Tint.APRICOT, Tint.LILAC, at(1), Glance.Said("보고 싶어", at(2)), listOf(Glance.Coming("영화", When(at(6), false))))
+        assertEquals(g, Wire.decodeFromString(Glance.serializer(), Wire.encodeToString(Glance.serializer(), g)))
     }
 
     @Test fun bellFrames() {

@@ -2,20 +2,30 @@ package com.b1ueseoyoung.forus
 
 import android.content.ContentValues
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Point
+import android.net.Uri
 import android.os.Bundle
 import android.provider.MediaStore
+import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction
+import android.widget.FrameLayout
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
+import com.b1ueseoyoung.forus.core.Glance
+import com.b1ueseoyoung.forus.core.Tint
+import com.b1ueseoyoung.forus.core.When
+import com.b1ueseoyoung.forus.core.start
 import java.io.File
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
@@ -285,5 +295,36 @@ class ScreenTest {
     }
     @Test fun ended() {
         open("chat", "ended" to "1"); see("새로 연결하기"); see("연결을 끊었어요"); pause(0.5); shot("70-ended"); tap("새로 연결하기"); see("지우고 연결하기", true); pause(0.4); shot("71-ended-ask"); tap("지우고 연결하기"); see("초대 코드예요")
+    }
+
+    // MARK: 앱 밖
+
+    @Test fun link() {
+        open("code"); see("482913"); app.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("forus://join/135790")).setPackage(app.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); see("받은 코드로 연결할까요?"); pause(0.4); shot("94-link"); tap("연결하기"); see("민호와 연결됐어요")
+    }
+    @Test fun notice() {
+        phone.executeShellCommand("pm grant ${app.packageName} android.permission.POST_NOTIFICATIONS"); open("chat"); field; pause(0.5)
+        val home = app.applicationContext as ForUS
+        phone.pressHome(); inst.runOnMainSync { Notify.show(home, home.store(null), "a", "집 도착했어. 잘 자") }
+        phone.openNotification(); see("집 도착했어. 잘 자"); see("민호"); pause(1.0); shot("95-notice"); tapOn("집 도착했어. 잘 자"); field
+    }
+    /** 홈 화면에 붙는 그대로 그려 본다 */
+    @Test fun widget() {
+        val now = Instant.now()
+        val soon = Glance.Coming("성수역에서 저녁 데이트", When(LocalDate.now().plusDays(1).atTime(19, 0).atZone(ZoneId.systemDefault()).toInstant(), true))
+        val g = Glance("민호", Tint.APRICOT, Tint.LILAC, LocalDate.now().minusDays(284).start(), Glance.Said("집 도착했어. 잘 자", now), listOf(soon))
+        val long = g.copy(partner = "세상에서 제일 다정한 사람", start = LocalDate.now().minusDays(12345).start(), last = Glance.Said("오늘 저녁은 진짜 맛있는 거 먹자. 지난번에 못 간 그 우동집 어때? 예약은 내가 해 둘게. 늦지 않게 갈게", now))
+        fun draw(name: String, g: Glance?, w: Int, h: Int, night: Boolean = false) = inst.runOnMainSync {
+            val at = app.createConfigurationContext(Configuration(app.resources.configuration).apply { uiMode = (uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or if (night) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO })
+            val d = app.resources.displayMetrics.density
+            val v = Widget.view(at, g, now, w, h).apply(at, FrameLayout(at))
+            fun px(n: Int) = View.MeasureSpec.makeMeasureSpec((n * d).toInt(), View.MeasureSpec.EXACTLY)
+            v.measure(px(w), px(h)); v.layout(0, 0, v.measuredWidth, v.measuredHeight)
+            val b = Bitmap.createBitmap(v.width + 60, v.height + 60, Bitmap.Config.ARGB_8888)
+            android.graphics.Canvas(b).apply { drawColor(0xFF8D9BA8.toInt()); translate(30f, 30f); v.draw(this) }
+            File(dir, "$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
+        draw("w1-small", g, 170, 180); draw("w2-small-dark", g, 170, 180, true); draw("w3-small-plan", g.copy(last = null), 170, 180); draw("w4-small-long", long, 130, 120); draw("w5-empty", null, 170, 180)
+        draw("w6-medium", g, 350, 180); draw("w7-medium-dark", long, 350, 180, true); draw("w8-medium-quiet", g.copy(last = null, plans = emptyList()), 300, 110)
     }
 }

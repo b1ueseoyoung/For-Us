@@ -9,6 +9,8 @@ activity = "1.13.1"
 core = "1.20.0"
 lifecycle = "2.11.1"
 work = "2.12.0"
+firebase = "26.0.3"
+revenuecat = "11.12.0"
 test-runner = "1.7.0"
 uiautomator = "2.4.1"
 
@@ -25,6 +27,8 @@ compose-material3 = { module = "androidx.compose.material3:material3" }
 core = { module = "androidx.core:core-ktx", version.ref = "core" }
 lifecycle = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
 work = { module = "androidx.work:work-runtime", version.ref = "work" }
+firebase = { module = "com.google.firebase:firebase-messaging", version.ref = "firebase" }
+revenuecat = { module = "com.revenuecat.purchases:purchases", version.ref = "revenuecat" }
 test-runner = { module = "androidx.test:runner", version.ref = "test-runner" }
 uiautomator = { module = "androidx.test.uiautomator:uiautomator", version.ref = "uiautomator" }
 

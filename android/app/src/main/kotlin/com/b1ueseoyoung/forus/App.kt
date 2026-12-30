@@ -73,6 +73,10 @@ class ForUS : Application() {
     private var made: Store? = null
     var gate: Gate? = null
         private set
+    /** 앱이 화면에 보이는지 */
+    var seen = false
+
+    override fun onCreate() { super.onCreate(); Notify.start(this) }
 
     /** 서버 주소가 없는 개발 빌드는 가짜 상대가 답하는 미리보기로 켜진다 */
     fun store(intent: Intent?): Store {
@@ -89,9 +93,11 @@ class ForUS : Application() {
         if (BuildConfig.HOST.isEmpty() || key.isEmpty()) return Store(Closed, shelf, file, scope) // 가입 화면에서 멈춘다
         check(!key.startsWith("sb_secret_")) { "앱에는 publishable key 만 넣는다" }
         val vault = Vault(file)
-        val server = Server(url, key, vault.load(), vault::save)
+        val session = vault.load()
+        val server = Server(url, key, session, vault::save)
         val door = Gate(url, key, server, file).also { gate = it }
-        return Store(server, shelf, file, scope, door, atlas = PhoneAtlas(this), live = true)
+        val shop = if (BuildConfig.SHOP.isEmpty()) null else CatShop(this, BuildConfig.SHOP, session?.user, scope)
+        return Store(server, shelf, file, scope, door, shop, PhoneAtlas(this), live = true) { Widget.keep(this, it) }
     }
 }
 
@@ -119,7 +125,14 @@ class MainActivity : ComponentActivity() {
     }
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); setIntent(intent); arrived(intent) }
     override fun onResume() { super.onResume(); lock.front(); lifecycleScope.launch { delay(600); (application as ForUS).gate?.gaveUp() } }
-    override fun onStop() { super.onStop(); lock.back(); (application as ForUS).scope.launch { store.once() } }
+    override fun onStart() { super.onStart(); (application as ForUS).seen = true; if (store.live) Notify.clear(this) }
+    override fun onStop() {
+        super.onStop(); lock.back()
+        val app = application as ForUS
+        app.seen = false
+        if (store.live && store.pending) Deliver.plan(app) // 연결이 끊겼거나 보내는 중에 앱이 꺼져도 마저 보낸다
+        app.scope.launch { store.once() }
+    }
 
     private fun arrived(intent: Intent?) {
         val uri = intent?.data ?: return

@@ -1,6 +1,8 @@
 package com.b1ueseoyoung.forus
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.animateColorAsState
@@ -247,7 +249,11 @@ fun HomeView() {
     )
 
     LaunchedEffect(store.knocks) { if (store.knocks > 0) { stack.clear(); report = null; photo = null; shown = null; deciding = null; asking = null; toast = null; go(Tab.CHAT) } }
-    LaunchedEffect(Unit) { store.count() }
+    val permit = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { if (it) Notify.join(store) }
+    LaunchedEffect(Unit) {
+        if (store.live && store.prefs.bell) { if (Notify.asks(context)) permit.launch(android.Manifest.permission.POST_NOTIFICATIONS) else Notify.join(store) } // 둘이 이어진 뒤에 묻는다
+        store.count()
+    }
     // 바깥이 눌리거나 뒤로 가면 가장 위에 있는 것부터 닫는다
     BackHandler(tab == Tab.MEMORY && !stack.any) { go(Tab.CHAT) }
 
