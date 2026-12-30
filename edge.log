@@ -1,0 +1,23 @@
+Serving functions on http://127.0.0.1:54321/functions/v1/<function-name>
+ - http://127.0.0.1:54321/functions/v1/course
+ - http://127.0.0.1:54321/functions/v1/erase
+ - http://127.0.0.1:54321/functions/v1/join
+ - http://127.0.0.1:54321/functions/v1/photo
+ - http://127.0.0.1:54321/functions/v1/pro
+... and 2 more functions
+Using supabase-edge-runtime-1.83.0 (compatible with Deno v2.1.4)
+serving the request with supabase/functions/push
+serving the request with supabase/functions/pro
+serving the request with supabase/functions/pro
+serving the request with supabase/functions/pro
+serving the request with supabase/functions/erase
+serving the request with supabase/functions/photo
+serving the request with supabase/functions/photo
+serving the request with supabase/functions/photo
+serving the request with supabase/functions/photo
+serving the request with supabase/functions/photo
+serving the request with supabase/functions/photo
+serving the request with supabase/functions/remember
+serving the request with supabase/functions/course
+serving the request with supabase/functions/remember
+serving the request with supabase/functions/course

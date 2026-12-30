@@ -1,0 +1,155 @@
+Building for debugging...
+[Pre-planning 1 / 124]
+[Planning deferred tasks]
+[33 / 56] ForUSCore
+[34 / 56] ForUSCore
+/home/runner/work/For-Us/For-Us/ios/Core/Sources/ForUSCore/Server.swift:155:24: [1;33mwarning: [1;39mconformance of 'T' to protocol 'Decodable' may be isolated and cannot be passed to @concurrent context[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/isolated-conformances\IsolatedConformances]8;;\]
+[0;36m153 |[0;0m     private func function<T: Decodable>(_ name: String, _ args: some Encodable) async throws -> T { try await ask("functions/v1/\(name)", args) }
+[0;36m154 |[0;0m     private func ask<T: Decodable>(_ path: String, _ args: some Encodable) async throws -> T {
+[0;36m155 |[0;0m         try await Self.post(url.appending(path: path), key: key, bearer: try await current().access, args)
+    [0;36m|[0;0m                        `- [1;33mwarning: [1;39mconformance of 'T' to protocol 'Decodable' may be isolated and cannot be passed to @concurrent context[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/isolated-conformances\IsolatedConformances]8;;\]
+[0;36m156 |[0;0m     }
+[0;36m157 |[0;0m     /// 쓸 수 있는 세션. 곧 끝나면 새로 받는다. 여럿이 함께 물어도 한 번만 받는다
+
+/home/runner/work/For-Us/For-Us/ios/Core/Sources/ForUSCore/Server.swift:155:24: [1;33mwarning: [1;39mconformance of underlying type of 'some Encodable' to protocol 'Encodable' may be isolated and cannot be passed to @concurrent context[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/isolated-conformances\IsolatedConformances]8;;\]
+[0;36m153 |[0;0m     private func function<T: Decodable>(_ name: String, _ args: some Encodable) async throws -> T { try await ask("functions/v1/\(name)", args) }
+[0;36m154 |[0;0m     private func ask<T: Decodable>(_ path: String, _ args: some Encodable) async throws -> T {
+[0;36m155 |[0;0m         try await Self.post(url.appending(path: path), key: key, bearer: try await current().access, args)
+    [0;36m|[0;0m                        `- [1;33mwarning: [1;39mconformance of underlying type of 'some Encodable' to protocol 'Encodable' may be isolated and cannot be passed to @concurrent context[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/isolated-conformances\IsolatedConformances]8;;\]
+[0;36m156 |[0;0m     }
+[0;36m157 |[0;0m     /// 쓸 수 있는 세션. 곧 끝나면 새로 받는다. 여럿이 함께 물어도 한 번만 받는다
+
+[#IsolatedConformances]: <https://docs.swift.org/compiler/documentation/diagnostics/isolated-conformances>
+[45 / 63] ForUSCoreTests-product
+[46 / 63] ForUSCoreTests-product
+[52 / 63] ForUSCore-product
+[52 / 63] ForUSCoreTests-product
+[56 / 64] ForUSCoreTests-product
+[60 / 67] ForUSCoreTests-test-runner
+[64 / 67] ForUSCoreTests-test-runner
+[68 / 68] ForUSCoreTests-test-runner
+Build complete! (8.97 secs)
+Test Suite 'All tests' started at 2026-12-30 07:27:02.695
+Test Suite 'Debug-linux-x86_64.xctest' started at 2026-12-30 07:27:02.697
+Test Suite 'BellTests' started at 2026-12-30 07:27:02.697
+Test Case 'BellTests.testRingsAndCallsAgainWhenTheLineDrops' started at 2026-12-30 07:27:02.697
+/home/runner/work/For-Us/For-Us/ios/Core/Tests/ForUSCoreTests/BellTests.swift:7: BellTests.testRingsAndCallsAgainWhenTheLineDrops : Test skipped - 실시간 서버 흉내가 없다
+Test Case 'BellTests.testRingsAndCallsAgainWhenTheLineDrops' skipped (0.001 seconds)
+Test Suite 'BellTests' passed at 2026-12-30 07:27:02.699
+	 Executed 1 test, with 1 test skipped and 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'CourseTests' started at 2026-12-30 07:27:02.699
+Test Case 'CourseTests.testAnswersThatLoseAPlaceAreNotUsed' started at 2026-12-30 07:27:02.699
+Test Case 'CourseTests.testAnswersThatLoseAPlaceAreNotUsed' passed (0.102 seconds)
+Test Case 'CourseTests.testCalendarNameHasNoTime' started at 2026-12-30 07:27:02.801
+Test Case 'CourseTests.testCalendarNameHasNoTime' passed (0.001 seconds)
+Test Case 'CourseTests.testCourseTravelsAsOneMessage' started at 2026-12-30 07:27:02.801
+Test Case 'CourseTests.testCourseTravelsAsOneMessage' passed (0.002 seconds)
+Test Case 'CourseTests.testNearestOrderKeepsWrittenTimes' started at 2026-12-30 07:27:02.804
+Test Case 'CourseTests.testNearestOrderKeepsWrittenTimes' passed (0.001 seconds)
+Test Case 'CourseTests.testPicksTheBranchNearTheOthers' started at 2026-12-30 07:27:02.805
+Test Case 'CourseTests.testPicksTheBranchNearTheOthers' passed (0.0 seconds)
+Test Case 'CourseTests.testTimesAreCountedHere' started at 2026-12-30 07:27:02.805
+Test Case 'CourseTests.testTimesAreCountedHere' passed (0.0 seconds)
+Test Case 'CourseTests.testTravelIsEstimatedFromDistance' started at 2026-12-30 07:27:02.805
+Test Case 'CourseTests.testTravelIsEstimatedFromDistance' passed (0.0 seconds)
+Test Suite 'CourseTests' passed at 2026-12-30 07:27:02.805
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.106 (0.106) seconds
+Test Suite 'EvalTests' started at 2026-12-30 07:27:02.805
+Test Case 'EvalTests.testAnswers' started at 2026-12-30 07:27:02.805
+Test Case 'EvalTests.testAnswers' passed (0.122 seconds)
+Test Case 'EvalTests.testMasks' started at 2026-12-30 07:27:02.927
+Test Case 'EvalTests.testMasks' passed (0.007 seconds)
+Test Suite 'EvalTests' passed at 2026-12-30 07:27:02.935
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.129 (0.129) seconds
+Test Suite 'GlanceTests' started at 2026-12-30 07:27:02.935
+Test Case 'GlanceTests.testBellFrames' started at 2026-12-30 07:27:02.935
+Test Case 'GlanceTests.testBellFrames' passed (0.001 seconds)
+Test Case 'GlanceTests.testNotificationChangesOnlyTheLastLine' started at 2026-12-30 07:27:02.935
+Test Case 'GlanceTests.testNotificationChangesOnlyTheLastLine' passed (0.0 seconds)
+Test Case 'GlanceTests.testPlanStaysUntilItIsOver' started at 2026-12-30 07:27:02.935
+Test Case 'GlanceTests.testPlanStaysUntilItIsOver' passed (0.0 seconds)
+Test Case 'GlanceTests.testThoughtIsCheckedBeforeUse' started at 2026-12-30 07:27:02.935
+Test Case 'GlanceTests.testThoughtIsCheckedBeforeUse' passed (0.002 seconds)
+Test Suite 'GlanceTests' passed at 2026-12-30 07:27:02.937
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+Test Suite 'PlayTests' started at 2026-12-30 07:27:02.937
+Test Case 'PlayTests.testBrokenPlaysAreNotDrawn' started at 2026-12-30 07:27:02.937
+Test Case 'PlayTests.testBrokenPlaysAreNotDrawn' passed (0.0 seconds)
+Test Case 'PlayTests.testKnowsWhenTheyCannotDecide' started at 2026-12-30 07:27:02.937
+Test Case 'PlayTests.testKnowsWhenTheyCannotDecide' passed (0.0 seconds)
+Test Case 'PlayTests.testLadderGivesEveryChoreOnce' started at 2026-12-30 07:27:02.937
+Test Case 'PlayTests.testLadderGivesEveryChoreOnce' passed (0.167 seconds)
+Test Case 'PlayTests.testReadsWhatIsTyped' started at 2026-12-30 07:27:03.104
+Test Case 'PlayTests.testReadsWhatIsTyped' passed (0.001 seconds)
+Test Case 'PlayTests.testWheelIsFairAndLooksTheSameOnBothPhones' started at 2026-12-30 07:27:03.105
+Test Case 'PlayTests.testWheelIsFairAndLooksTheSameOnBothPhones' passed (0.008 seconds)
+Test Suite 'PlayTests' passed at 2026-12-30 07:27:03.113
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.175 (0.175) seconds
+Test Suite 'RulesTests' started at 2026-12-30 07:27:03.113
+Test Case 'RulesTests.testAsksLessWhenQuiet' started at 2026-12-30 07:27:03.113
+Test Case 'RulesTests.testAsksLessWhenQuiet' passed (0.001 seconds)
+Test Case 'RulesTests.testColors' started at 2026-12-30 07:27:03.114
+Test Case 'RulesTests.testColors' passed (0.001 seconds)
+Test Case 'RulesTests.testCountsDays' started at 2026-12-30 07:27:03.114
+Test Case 'RulesTests.testCountsDays' passed (0.001 seconds)
+Test Case 'RulesTests.testDetects' started at 2026-12-30 07:27:03.115
+Test Case 'RulesTests.testDetects' passed (0.017 seconds)
+Test Case 'RulesTests.testEnvelopeIsPlainJSON' started at 2026-12-30 07:27:03.132
+Test Case 'RulesTests.testEnvelopeIsPlainJSON' passed (0.0 seconds)
+Test Case 'RulesTests.testMasksPersonalInfo' started at 2026-12-30 07:27:03.133
+Test Case 'RulesTests.testMasksPersonalInfo' passed (0.002 seconds)
+Test Case 'RulesTests.testReadsDates' started at 2026-12-30 07:27:03.134
+Test Case 'RulesTests.testReadsDates' passed (0.001 seconds)
+Test Case 'RulesTests.testReadsWhatTheWebWrites' started at 2026-12-30 07:27:03.136
+Test Case 'RulesTests.testReadsWhatTheWebWrites' passed (0.0 seconds)
+Test Case 'RulesTests.testReceiptsAndLongTextFitInOneEnvelope' started at 2026-12-30 07:27:03.136
+Test Case 'RulesTests.testReceiptsAndLongTextFitInOneEnvelope' passed (0.001 seconds)
+Test Case 'RulesTests.testSameColors' started at 2026-12-30 07:27:03.137
+Test Case 'RulesTests.testSameColors' passed (0.0 seconds)
+Test Case 'RulesTests.testShortensToOneLine' started at 2026-12-30 07:27:03.138
+Test Case 'RulesTests.testShortensToOneLine' passed (0.002 seconds)
+Test Suite 'RulesTests' passed at 2026-12-30 07:27:03.140
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.027 (0.027) seconds
+Test Suite 'SeasonTests' started at 2026-12-30 07:27:03.140
+Test Case 'SeasonTests.testCountsWhatEachSeasonTells' started at 2026-12-30 07:27:03.140
+Test Case 'SeasonTests.testCountsWhatEachSeasonTells' passed (0.001 seconds)
+Test Case 'SeasonTests.testNewsStaysForTwoWeeks' started at 2026-12-30 07:27:03.140
+Test Case 'SeasonTests.testNewsStaysForTwoWeeks' passed (0.0 seconds)
+Test Case 'SeasonTests.testNicknameIsWhatStandsOut' started at 2026-12-30 07:27:03.141
+Test Case 'SeasonTests.testNicknameIsWhatStandsOut' passed (0.327 seconds)
+Test Case 'SeasonTests.testNicknamesFollowTheSeason' started at 2026-12-30 07:27:03.468
+Test Case 'SeasonTests.testNicknamesFollowTheSeason' passed (0.001 seconds)
+Test Case 'SeasonTests.testSplitsTheYearIntoSeasons' started at 2026-12-30 07:27:03.469
+Test Case 'SeasonTests.testSplitsTheYearIntoSeasons' passed (0.0 seconds)
+Test Case 'SeasonTests.testTellsTheStoryOfTalks' started at 2026-12-30 07:27:03.469
+Test Case 'SeasonTests.testTellsTheStoryOfTalks' passed (0.001 seconds)
+Test Suite 'SeasonTests' passed at 2026-12-30 07:27:03.470
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.33 (0.33) seconds
+Test Suite 'ServerTests' started at 2026-12-30 07:27:03.470
+Test Case 'ServerTests.testBell' started at 2026-12-30 07:27:03.470
+/home/runner/work/For-Us/For-Us/ios/Core/Tests/ForUSCoreTests/ServerTests.swift:91: ServerTests.testBell : Test skipped - 이 리눅스의 Foundation 은 웹소켓을 쓰지 못한다. 서버 쪽은 server/test/live.test.mjs 가 본다
+Test Case 'ServerTests.testBell' skipped (0.179 seconds)
+Test Case 'ServerTests.testGuessingIsLimited' started at 2026-12-30 07:27:03.649
+Test Case 'ServerTests.testGuessingIsLimited' passed (0.092 seconds)
+Test Case 'ServerTests.testKnowsWhichWaysAreOpen' started at 2026-12-30 07:27:03.741
+Test Case 'ServerTests.testKnowsWhichWaysAreOpen' passed (0.103 seconds)
+Test Case 'ServerTests.testLeaving' started at 2026-12-30 07:27:03.844
+Test Case 'ServerTests.testLeaving' passed (0.219 seconds)
+Test Case 'ServerTests.testPhotoGoesThroughStorage' started at 2026-12-30 07:27:04.063
+Test Case 'ServerTests.testPhotoGoesThroughStorage' passed (0.351 seconds)
+Test Case 'ServerTests.testTablesAreClosed' started at 2026-12-30 07:27:04.414
+Test Case 'ServerTests.testTablesAreClosed' passed (0.087 seconds)
+Test Case 'ServerTests.testThinkingIsCounted' started at 2026-12-30 07:27:04.501
+Test Case 'ServerTests.testThinkingIsCounted' passed (0.278 seconds)
+Test Case 'ServerTests.testTwoPeople' started at 2026-12-30 07:27:04.779
+Test Case 'ServerTests.testTwoPeople' passed (0.262 seconds)
+Test Suite 'ServerTests' passed at 2026-12-30 07:27:05.041
+	 Executed 8 tests, with 1 test skipped and 0 failures (0 unexpected) in 1.571 (1.571) seconds
+Test Suite 'Debug-linux-x86_64.xctest' passed at 2026-12-30 07:27:05.041
+	 Executed 44 tests, with 2 tests skipped and 0 failures (0 unexpected) in 2.343 (2.343) seconds
+Test Suite 'All tests' passed at 2026-12-30 07:27:05.041
+	 Executed 44 tests, with 2 tests skipped and 0 failures (0 unexpected) in 2.343 (2.343) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.4.3 (ba0861fb203553c)
+↳ Target Platform: x86_64-unknown-linux-gnu
+✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.
