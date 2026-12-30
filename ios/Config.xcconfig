@@ -1,0 +1,12 @@
+// 앱이 붙을 서버. 비워 두면 개발 빌드는 가짜 상대가 있는 미리보기로 켜진다. 서버가 있어도 -demo hello 를 붙이면 미리보기로 켜진다.
+// 여기 적는 두 열쇠는 앱에 담겨 나가는 공개용이다. 서버의 비밀 열쇠(secret, service_role)는 절대 적지 않는다.
+
+// Supabase 주소에서 https:// 를 뺀 것. 예: abcdefgh.supabase.co
+FORUS_HOST = lcyhjacocynnluzuszfy.supabase.co
+// Supabase 의 publishable key
+FORUS_KEY = sb_publishable_wtbbKSPZNB-4vsrXtXyFVA__TOwQZyM
+// RevenueCat 의 Apple 용 공개 열쇠(appl_ 로 시작)
+FORUS_SHOP =
+
+// 개인 값은 이 파일 대신 Config.local.xcconfig 에 적어도 된다(저장소에 올라가지 않는다)
+#include? "Config.local.xcconfig"

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 알림 줄에 보이는 작은 그림. 겹친 자리를 비운 두 원 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="54" android:viewportHeight="54">
+    <group android:translateX="-27" android:translateY="-27">
+        <path android:fillColor="#FFFFFF" android:pathData="M54,39.88A16.5,16.5 0 1,0 54,68.12A16.5,16.5 0 0,1 54,39.88z M54,39.88A16.5,16.5 0 1,1 54,68.12A16.5,16.5 0 0,0 54,39.88z" />
+    </group>
+</vector>

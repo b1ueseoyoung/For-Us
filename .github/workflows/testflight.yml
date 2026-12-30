@@ -1,0 +1,31 @@
+name: testflight
+# app-0.1.0 처럼 app- 로 시작하는 태그를 올리면 빌드해서 TestFlight 로 보낸다. 필요한 열쇠는 SETUP.md 의 8번
+on: { push: { tags: ["app-*"] } }
+permissions: { contents: read }
+
+jobs:
+  upload:
+    runs-on: macos-26
+    timeout-minutes: 60
+    env: { TEAM: "${{ vars.APPLE_TEAM }}", KEY_ID: "${{ vars.ASC_KEY_ID }}", ISSUER: "${{ vars.ASC_ISSUER }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - name: 준비
+        env: { ASC_KEY: "${{ secrets.ASC_KEY }}" }
+        run: |
+          for v in ASC_KEY TEAM KEY_ID ISSUER; do [ -n "$(printenv $v)" ] || { echo "::error::$v 가 비어 있다. SETUP.md 를 본다"; exit 1; }; done
+          (umask 077; printf '%s\n' "$ASC_KEY" > "$RUNNER_TEMP/asc.p8")
+          grep -qE '^FORUS_HOST = .+' ios/Config.xcconfig || { echo "::error::ios/Config.xcconfig 에 서버 주소가 없다"; exit 1; } # 없으면 가입 화면에서 멈추는 앱이 나간다
+          sh ios/ci/prep.sh
+      - name: 빌드
+        working-directory: ios
+        run: |
+          set -o pipefail; V=${GITHUB_REF_NAME#app-}
+          sign="-allowProvisioningUpdates -authenticationKeyPath $RUNNER_TEMP/asc.p8 -authenticationKeyID $KEY_ID -authenticationKeyIssuerID $ISSUER"
+          xcodebuild archive -project ForUS.xcodeproj -scheme ForUS -configuration Release -destination "generic/platform=iOS" -archivePath "$RUNNER_TEMP/ForUS.xcarchive" DEVELOPMENT_TEAM="$TEAM" MARKETING_VERSION="$V" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" $sign | grep -E "error:|\*\* "
+          plutil -create xml1 "$RUNNER_TEMP/export.plist"
+          for kv in method=app-store-connect destination=upload signingStyle=automatic teamID="$TEAM"; do plutil -insert "${kv%%=*}" -string "${kv#*=}" "$RUNNER_TEMP/export.plist"; done
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/ForUS.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/export" $sign
+      - name: 열쇠 치우기
+        if: ${{ always() }}
+        run: rm -f "$RUNNER_TEMP/asc.p8"

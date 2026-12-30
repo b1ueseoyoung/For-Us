@@ -1,0 +1,6 @@
+.gradle/
+.kotlin/
+build/
+local.properties
+app/src/main/res/font/
+app/src/main/assets/OFL.txt

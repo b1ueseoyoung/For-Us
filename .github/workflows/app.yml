@@ -1,0 +1,129 @@
+name: app
+on:
+  push: { branches: [app], paths-ignore: ["android/**", .github/workflows/android.yml] }
+permissions: { contents: write }
+env: { GH_TOKEN: "${{ github.token }}" }
+concurrency: { group: "checks-${{ github.ref }}", cancel-in-progress: true }
+
+jobs:
+  # 진짜 Supabase 를 띄워서 서버 규칙과 앱의 통신 코드를 함께 검사한다
+  server:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: supabase/setup-cli@v3
+        with: { version: latest }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: mkdir -p "$RUNNER_TEMP/out"
+      - name: 서버 함수 검사
+        run: set -o pipefail; node --test server/test/functions.test.mjs 2>&1 | tee "$RUNNER_TEMP/out/functions.log"
+      - name: 서버 켜기
+        run: set -o pipefail; sh server/test/up.sh | tee "$RUNNER_TEMP/out/start.log"
+      - name: 서버 규칙 검사
+        working-directory: server
+        run: set -o pipefail; supabase test db 2>&1 | tee "$RUNNER_TEMP/out/db.log"
+      - name: 앱의 규칙과 통신 검사
+        if: ${{ !cancelled() }}
+        run: |
+          set -o pipefail
+          eval "$(cd server && supabase status -o env 2>/dev/null | grep -E '^(API_URL|ANON_KEY)=')"
+          export FORUS_URL="$API_URL" FORUS_KEY="$ANON_KEY"
+          psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -qc "insert into public.hooks values ('push', 'http://api.supabase.internal:8000/functions/v1/push', 'local-push') on conflict do nothing"
+          node --test server/test/live.test.mjs 2>&1 | tee "$RUNNER_TEMP/out/live.log" || bad=1
+          (cd ios/Core && swift test 2>&1) | tee "$RUNNER_TEMP/out/core.log" || bad=1
+          docker logs supabase_edge_runtime_forus 2>&1 | grep -viE "secret|key|token|eyJ" | tail -60 > "$RUNNER_TEMP/out/edge.log" || true
+          [ -z "${bad:-}" ]
+      - name: 결과 남기기
+        if: ${{ !cancelled() }}
+        run: |
+          grep -hE "error:|not ok|^✖" "$RUNNER_TEMP"/out/*.log | sort -u | head -8 | sed 's/^/::error::/' || true
+          sh ios/ci/publish.sh server "$RUNNER_TEMP/out"
+
+  # 검사와 화면 찍기(screens). 커밋 제목에 [모션] 이 있으면 다섯 배 느리게 돌린 녹화(motion) 도 올린다
+  ios:
+    if: ${{ !contains(github.event.head_commit.message, '[서버]') }}
+    # 맥이 모자라 배정받지 못할 때가 많아서 두 종류에 함께 신청한다. 하나만 돌아도 된다
+    # 검사는 두 묶음으로 나눠 함께 돌린다. 2 는 아래에 적은 것, 1 은 나머지 모두라서 새로 만든 검사도 빠지지 않는다
+    # 맥이 끊겨서 한 묶음만 다시 돌릴 때는 커밋 제목에 [묶음 1] 이나 [묶음 2] 를 적는다
+    # 서버만 고쳤으면 제목에 [서버] 를 적는다. 맥 검사는 쉰다
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-26-intel]
+        part: ${{ fromJSON(contains(github.event.head_commit.message, '[묶음 1]') && '[1]' || contains(github.event.head_commit.message, '[묶음 2]') && '[2]' || '[1, 2]') }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env: { SECOND: "testReport testKeyboardStays testMemo testDark testDarkPages testWritePlan testPressRightAfterLaunch testSettings testEnded testWheel testLadder testCourseWithoutAI testYoung" }
+    steps:
+      - uses: actions/checkout@v7
+      - name: 준비
+        run: |
+          set -o pipefail; mkdir -p "$RUNNER_TEMP/screens/shots" "$RUNNER_TEMP/motion/shots"
+          sh ios/ci/prep.sh 2>&1 | tee "$RUNNER_TEMP/screens/prep.log" || { echo "::error::준비 실패: $(tail -c 700 "$RUNNER_TEMP/screens/prep.log" | tr '\n' ' ')"; exit 1; }
+      - name: 빌드
+        id: build
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing -project ForUS.xcodeproj -scheme ForUS -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" -IDEBuildingContinueBuildingAfterErrors=YES CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual CODE_SIGNING_REQUIRED=NO 2>&1 | grep -E "error:|warning:|\*\* " | grep -v appintents | sort -u | tee "$RUNNER_TEMP/screens/build.log"
+          codesign -d --entitlements - "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/ForUS.app" 2>&1 | tail -20 >> "$RUNNER_TEMP/screens/build.log" || true
+          ls "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/ForUS.app/PlugIns" | tee -a "$RUNNER_TEMP/screens/build.log"
+          xcrun simctl bootstatus "$UDID" >/dev/null
+      - name: 검사와 화면 찍기
+        working-directory: ios
+        run: |
+          set -o pipefail
+          if [ ${{ matrix.part }} = 1 ]; then set -- -skip-testing:ForUSUITests/ScreenTests/testMotion -skip-testing:ForUSUITests/ScreenTests/testOutside; how=skip; else set --; how=only; fi
+          for t in $SECOND; do set -- "$@" "-$how-testing:ForUSUITests/ScreenTests/$t"; done
+          try() {
+            rm -rf "$RUNNER_TEMP/test.xcresult"
+            xcodebuild test-without-building -project ForUS.xcodeproj -scheme ForUS -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" -resultBundlePath "$RUNNER_TEMP/test.xcresult" -parallel-testing-enabled NO "$@" 2>&1 | tee "$RUNNER_TEMP/test-all.log" | grep -E "error:|Test Case|^MAP |\*\* " | tee "$RUNNER_TEMP/screens/test.log"
+          }
+          if try "$@"; then exit 0; fi
+          if grep -q "Test Case" "$RUNNER_TEMP/screens/test.log"; then exit 1; fi
+          # 시뮬레이터 탓에 검사를 시작도 못 했을 때만 이유를 남기고 한 번 더 한다
+          tail -n 60 "$RUNNER_TEMP/test-all.log" > "$RUNNER_TEMP/screens/start.log"
+          xcrun simctl shutdown "$UDID" || true; xcrun simctl boot "$UDID" || true; xcrun simctl bootstatus "$UDID" >/dev/null
+          try "$@"
+      # 맥이 밖에서 알림을 보내 주면서 앱 밖의 알림과 위젯을 본다
+      - name: 알림과 위젯 보기
+        if: ${{ matrix.part == 2 && !cancelled() && steps.build.outcome == 'success' }}
+        working-directory: ios
+        run: |
+          set -o pipefail
+          echo '{"aps":{"alert":{"title":"ForUS","body":"집 도착했어. 잘 자"},"mutable-content":1,"sound":"default"},"kind":"text"}' > "$RUNNER_TEMP/push.json"
+          while sleep 6; do xcrun simctl push "$UDID" com.b1ueseoyoung.forus "$RUNNER_TEMP/push.json" >/dev/null 2>&1; done & P=$!
+          xcodebuild test-without-building -project ForUS.xcodeproj -scheme ForUS -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" -resultBundlePath "$RUNNER_TEMP/outside.xcresult" -parallel-testing-enabled NO -only-testing:ForUSUITests/ScreenTests/testOutside 2>&1 | grep -E "error:|Test Case|^MAP |\*\* " | tee "$RUNNER_TEMP/screens/outside.log" || bad=1
+          kill $P || true; [ -z "${bad:-}" ]
+      - name: 실시간 연결 검사
+        if: ${{ matrix.part == 2 && !cancelled() }}
+        run: |
+          set -o pipefail
+          node server/test/bell.mjs & P=$!
+          (cd ios/Core && FORUS_BELL=http://127.0.0.1:9998 swift test --filter BellTests 2>&1) | grep -E "error:|Test Case|^MAP |Executed" | tee "$RUNNER_TEMP/screens/bell.log" || bad=1
+          kill $P || true; [ -z "${bad:-}" ]
+      - name: 화면 올리기
+        if: ${{ !cancelled() }} # 새로 올리면 바로 비켜 준다
+        run: |
+          for f in ~/Library/Logs/DiagnosticReports/ForUS*.ips; do [ -f "$f" ] && python3 ios/ci/crash.py < "$f" >> "$RUNNER_TEMP/screens/crash.log" || true; done
+          grep -hE "error:" "$RUNNER_TEMP"/screens/*.log | sort -u | head -8 | sed 's/^/::error::/' || true
+          xcrun xcresulttool export attachments --path "$RUNNER_TEMP/test.xcresult" --output-path "$RUNNER_TEMP/raw" >/dev/null 2>&1 || true
+          python3 ios/ci/shots.py "$RUNNER_TEMP/raw" "$RUNNER_TEMP/screens/shots" || true
+          if [ -d "$RUNNER_TEMP/outside.xcresult" ]; then
+            xcrun xcresulttool export attachments --path "$RUNNER_TEMP/outside.xcresult" --output-path "$RUNNER_TEMP/raw2" >/dev/null 2>&1 || true
+            python3 ios/ci/shots.py "$RUNNER_TEMP/raw2" "$RUNNER_TEMP/screens/shots" || true
+          fi
+          sh ios/ci/publish.sh screens-${{ matrix.part }} "$RUNNER_TEMP/screens"
+      # 오래 걸려서 커밋 제목에 [모션] 이 있을 때만 돌린다
+      - name: 모션 녹화
+        if: ${{ matrix.part == 1 && !cancelled() && steps.build.outcome == 'success' && contains(github.event.head_commit.message, '[모션]') }}
+        working-directory: ios
+        run: |
+          xcrun simctl io "$UDID" recordVideo --codec h264 --force "$RUNNER_TEMP/motion.mp4" & REC=$!
+          xcodebuild test-without-building -project ForUS.xcodeproj -scheme ForUS -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" -parallel-testing-enabled NO -only-testing:ForUSUITests/ScreenTests/testMotion 2>&1 | grep -E "error:|Test Case|^MAP |\*\* " | tee "$RUNNER_TEMP/motion/test.log"
+          kill -INT $REC; wait $REC || true
+          swift ci/frames.swift "$RUNNER_TEMP/motion.mp4" "$RUNNER_TEMP/motion/shots" 0.1 | tee -a "$RUNNER_TEMP/motion/test.log"
+          cd .. && sh ios/ci/publish.sh motion "$RUNNER_TEMP/motion"
+          ! grep "error:" "$RUNNER_TEMP/motion/test.log"
