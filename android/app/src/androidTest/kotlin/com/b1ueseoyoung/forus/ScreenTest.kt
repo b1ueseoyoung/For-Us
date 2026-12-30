@@ -82,7 +82,9 @@ class ScreenTest {
     private val field get() = see(By.res("field"))
     private val typed: String get() = this.field.text.orEmpty()
     /** 칸을 눌러 적는다. 이미 적힌 것 뒤에 잇지 않고 새로 적는다 */
-    private fun write(box: () -> UiObject2, s: String) { again { box().click() }; pause(0.5); again { box().text = s }; pause(0.2) }
+    private fun write(box: () -> UiObject2, s: String) { again { box().click() }; pause(0.5); again { see(By.clazz("android.widget.EditText").focused(true)).text = s }; pause(0.2) }
+    /** 두 번 이어서 누른다. 너무 붙여 누르면 한 번으로 친다 */
+    private fun twice(at: Point) { phone.click(at.x, at.y); pause(0.08); phone.click(at.x, at.y); pause(0.8) }
     private fun say(s: String) { write({ field }, s); tap("보내기") }
     private val keys: Boolean get() = "mInputShown=true" in phone.executeShellCommand("dumpsys input_method")
     private fun swipe(x0: Double, y0: Double, x1: Double, y1: Double, steps: Int = 24) = phone.swipe((wide * x0).toInt(), (high * y0).toInt(), (wide * x1).toInt(), (high * y1).toInt(), steps)
@@ -124,7 +126,7 @@ class ScreenTest {
         assertTrue(keys, "보낸 뒤에도 키보드가 남아 있어야 한다")
         lift("그때 우동도 먹자"); pause(0.4); shot("9-press"); tap("❤️ 반응"); see("내 반응 ❤️"); pause(0.4); shot("10-reacted")
         tap("약속으로 기억하기"); see("보기", true); shot("11-remembered"); tap("보기"); see("성수역"); pause(0.4); shot("12-calendar")
-        if (nextMonthOK) { tapOn("사진 1장"); pause(0.5); shot("12-calendar-photo") }
+        if (nextMonthOK) { tapOn("사진 1장"); pause(0.5); shot("12-calendar-photo"); down() }
         tapOn("메모장"); see("산미 없는 커피"); pause(0.4); shot("13-notes")
     }
 
@@ -169,7 +171,7 @@ class ScreenTest {
     @Test fun photoPage() {
         open("chat"); field; repeat(4) { if (find("나, 사진") == null) down() }; pause(0.4)
         tapOn("나, 사진"); see("사진, 나"); pause(0.8); shot("100-photo")
-        val at = Point(wide / 2, high / 2); phone.click(at.x, at.y); phone.click(at.x, at.y); pause(0.8); shot("101-photo-zoom"); phone.click(at.x, at.y); phone.click(at.x, at.y); pause(0.8)
+        val at = Point(wide / 2, high / 2); twice(at); shot("101-photo-zoom"); twice(at)
         tap("저장"); see("사진 앱에 저장했어요"); shot("102-photo-saved")
         swipe(0.5, 0.4, 0.5, 0.85, 12); assertTrue(gone("사진, 나"), "아래로 당겨도 닫히지 않는다"); field; pause(0.4)
         again { see("나, 사진").click(800) }; see("저장", true); see("공유", true); pause(0.4); shot("103-photo-press"); phone.pressBack(); assertTrue(gone("공유", true), "뒤로 가도 메뉴가 닫히지 않는다")
@@ -214,33 +216,33 @@ class ScreenTest {
     }
     @Test fun dark() {
         open("chat", "dark" to "1"); see("좋아"); pause(0.8); shot("15-dark-chat"); lift("토요일 7시에 성수역에서 볼까?"); pause(0.4); shot("16-dark-press"); tap("기억하기"); see("보기", true)
-        tap("기억함"); pause(0.6); shot("17-dark-memory"); tapOn("메모장"); tapOn("민호 메모"); pause(0.8); shot("39-dark-memo"); phone.pressBack(); if (find("완료", true) != null) phone.pressBack(); back(); tap("내 프로필"); see("한마디"); pause(0.5); shot("38-dark-me")
+        tap("기억함"); pause(0.6); shot("17-dark-memory"); tapOn("메모장"); tapOn("민호 메모"); pause(0.8); shot("39-dark-memo"); back(); tap("내 프로필"); see("한마디"); pause(0.5); shot("38-dark-me")
     }
 
     // MARK: 프로필, 메모, 약속
 
     @Test fun profile() {
-        open("chat"); tap("내 프로필"); see("한마디"); pause(0.6); shot("21-me"); write({ see("한마디", true).let { o -> phone.findObjects(By.desc("한마디")).lastOrNull() ?: o } }, "집 가는 중"); tap("하늘"); pause(0.5); shot("22-me-changed")
+        open("chat"); tap("내 프로필"); see("한마디"); pause(0.6); shot("21-me"); write({ see(By.desc("한마디")) }, "집 가는 중"); phone.pressBack(); reach("하늘", true); tap("하늘"); pause(0.5); shot("22-me-changed")
         reach("생일"); tapOn("생일"); see("저장", true); pause(0.6); shot("23-birthday"); tap("저장"); see("2000년 1월 1일"); back()
-        tapOn("오늘은 칼퇴"); see("내가 부르는 이름"); pause(0.5); shot("24-partner"); write({ phone.findObjects(By.desc("내가 부르는 이름")).last() }, "밍"); back(); see("밍", true); pause(0.4); shot("25-changed-home")
+        tapOn("오늘은 칼퇴"); see("내가 부르는 이름"); pause(0.5); shot("24-partner"); write({ see(By.desc("내가 부르는 이름")) }, "밍"); back(); see("밍", true); pause(0.4); shot("25-changed-home")
         tapOn("일째"); see("다가오는 날"); pause(0.4); shot("26-us"); tapOn("사귄 날"); see("저장", true); pause(0.6); shot("27-first-day")
     }
 
     @Test fun memo() {
-        open("chat"); tap("기억함"); tapOn("메모장"); tapOn("민호 메모"); val lines = { phone.findObjects(By.desc("메모 한 줄")) }; until { lines().firstOrNull() } ?: fail("메모가 열리지 않는다"); pause(0.5); shot("28-memo")
-        again { lines()[2].click() }; pause(0.6); phone.pressEnter(); pause(0.6); inst.sendStringSync("latte"); pause(0.5); shot("29-memo-line"); assertEquals("latte", lines()[3].text)
-        phone.pressEnter(); pause(0.4); phone.pressDelete(); pause(0.4); inst.sendStringSync("s"); pause(0.4); assertEquals("lattes", lines()[3].text, "빈 줄에서 지우면 앞줄 끝으로 간다")
-        tap("완료"); pause(0.6); back(); see("lattes"); shot("33-notes-after")
+        open("chat"); tap("기억함"); tapOn("메모장"); tapOn("민호 메모"); val lines = { phone.findObjects(By.res("메모 한 줄")) }; until { lines().firstOrNull() } ?: fail("메모가 열리지 않는다"); pause(0.5); shot("28-memo")
+        again { lines()[2].click() }; pause(0.6); phone.pressEnter(); pause(0.6); again { lines()[3].text = "라떼" }; pause(0.5); shot("29-memo-line"); assertEquals("라떼", lines()[3].text)
+        phone.pressEnter(); pause(0.4); phone.pressDelete(); pause(0.4); inst.sendStringSync("1"); pause(0.4); assertEquals("라떼1", lines()[3].text, "빈 줄에서 지우면 앞줄 끝으로 간다")
+        tap("완료"); pause(0.6); back(); see("라떼1"); shot("33-notes-after")
     }
 
     @Test fun plan() {
-        open("chat"); tap("약속으로 기억하기"); tap("보기"); pause(0.4); again { some("성수역", false).last().click() }; see("고치기", true); pause(0.5); shot("34-plan")
-        tap("고치기"); pause(0.5); shot("35-plan-edit"); write({ phone.findObjects(By.desc("약속 이름")).last() }, "성수역 산책"); phone.pressBack(); reach("저장", true); tap("저장"); see("대화에서 보기"); see("성수역 산책"); pause(0.4)
-        tap("대화에서 보기"); field; pause(1.0); shot("36-jumped"); see("토요일 7시에 성수역에서 볼까?"); tap("기억함"); again { some("성수역 산책", false).last().click() }; tap("캘린더에 추가"); pause(4.0); shot("37-calendar-add")
+        open("chat"); tap("약속으로 기억하기"); tap("보기"); see("다가오는 약속"); pause(0.6); again { some("성수역", false).last().click() }; see("고치기", true); pause(0.5); shot("34-plan")
+        tap("고치기"); pause(0.5); shot("35-plan-edit"); write({ see(By.desc("이름")) }, "성수역 산책"); phone.pressBack(); reach("저장", true); tap("저장"); see("대화에서 보기"); see("성수역 산책"); pause(0.4)
+        tap("대화에서 보기"); field; pause(1.0); shot("36-jumped"); see("토요일 7시에 성수역에서 볼까?"); tap("기억함"); see("다가오는 약속"); pause(0.6); again { some("성수역 산책", false).last().click() }; tap("캘린더에 추가"); pause(4.0); shot("37-calendar-add")
     }
     @Test fun writePlan() {
-        open("chat"); tap("기억함"); reach("약속 적기", true); tap("약속 적기"); see("약속 이름"); assertFalse(enabled("적기")); pause(0.4); shot("40-plan-new")
-        write({ phone.findObjects(By.desc("약속 이름")).last() }, "영화 보기"); phone.pressBack(); pause(0.4); tap("시간 정하기"); see("몇 시"); pause(0.4); shot("41-plan-new-time"); reach("적기", true); tap("적기"); see("캘린더에 추가"); see("영화 보기"); pause(0.4); shot("42-plan-added")
+        open("chat"); tap("기억함"); reach("약속 적기", true); tap("약속 적기"); see(By.desc("이름")); assertFalse(enabled("적기")); pause(0.4); shot("40-plan-new")
+        write({ see(By.desc("이름")) }, "영화 보기"); phone.pressBack(); pause(0.4); tap("시간 정하기"); see("몇 시"); pause(0.4); shot("41-plan-new-time"); reach("적기", true); tap("적기"); see("캘린더에 추가"); see("영화 보기"); pause(0.4); shot("42-plan-added")
     }
 
     // MARK: 계절 리포트
@@ -253,12 +255,12 @@ class ScreenTest {
             again { see("다음 장면").click() }; pause(0.6); shot("44-report-$n")
         }
         see("처음부터 다시"); pause(0.8); shot("47-report-end"); tap("사진 고르고 공유"); see("티켓", true); pause(2.5); shot("48-studio"); tap("티켓"); pause(2.0); shot("48-studio-ticket")
-        tap("폴라로이드"); tap("반응 받은 말"); pause(2.5); shot("48-studio-polaroid"); tap("2번째 사진을 맨 앞에 쓰기"); pause(2.0); tap("이미지로 공유"); pause(4.0); shot("48-report-share"); phone.pressBack(); pause(0.6)
+        tap("폴라로이드"); pause(1.0); swipe(0.8, 0.787, 0.2, 0.787); tap("반응 받은 말"); pause(2.5); shot("48-studio-polaroid"); tap("2번째 사진을 맨 앞에 쓰기"); pause(2.0); tap("이미지로 공유"); pause(4.0); shot("48-report-share"); phone.pressBack(); pause(0.6)
         tap("사진 앱에 저장"); see("사진 앱에 저장했어요"); tap("확인"); tap("닫기"); see("처음부터 다시"); tap("닫기"); see("가을 리포트가")
         tap("가을 리포트 배너 지우기"); see("되돌리기"); assertTrue(gone("가을 리포트가")); tap("되돌리기"); see("가을 리포트가")
         tap("내 프로필"); reach("지난 리포트"); tapOn("지난 리포트"); see("9월부터 11월까지"); pause(1.5); shot("49-past-reports")
     }
-    /** 다른 세 계절도 장면마다 찍는다 */
+    /** 다른 계절도 장면마다 찍는다. 겨울은 예시 대화에 지난겨울이 없어서 ReportTest 가 그린다 */
     private fun season(name: String) {
         open("chat", "past" to "1", "season" to name); field; tap("기억함"); tapOn("리포트가"); see("다음 장면"); pause(2.0)
         for (n in 0..14) { if (find("처음부터 다시") != null) break; find("민호일 것 같아요")?.let { again { it.click() }; pause(0.5) }; shot("50-$name-$n"); again { see("다음 장면").click() }; pause(0.6) }
@@ -266,7 +268,6 @@ class ScreenTest {
     }
     @Test fun spring() = season("spring")
     @Test fun summer() = season("summer")
-    @Test fun winter() = season("winter")
 
     // MARK: 설정
 

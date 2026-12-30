@@ -277,16 +277,17 @@ struct ReportView: View {
                 }
             } else if s.share && !reel.waiting {
                 HStack(spacing: 8) {
-                    pill("이 장면 공유", "square.and.arrow.up", ink) { send(s) }
+                    pill("이 장면 공유", "square.and.arrow.up", ink, over: s.id == "pile") { send(s) }
                     if s.id == "photo" { pill("사진 바꾸기", "photo", ink) { choose() } }
                 }
             }
         }
     }
-    private func pill(_ name: String, _ icon: String, _ ink: Color, _ tap: @escaping () -> Void) -> some View {
+    /// over 면 쌓인 말 위에 놓이므로 바탕을 채운다
+    private func pill(_ name: String, _ icon: String, _ ink: Color, over: Bool = false, _ tap: @escaping () -> Void) -> some View {
         Button(action: tap) {
             HStack(spacing: 7) { Image(systemName: icon).font(.system(size: 15, weight: .semibold)); Text(name).type(15, .bold) }
-                .padding(.horizontal, 16).frame(height: 44).background(ink.opacity(0.12), in: Capsule())
+                .foregroundStyle(over ? Color.on : ink).padding(.horizontal, 16).frame(height: 44).background(over ? Color.white : ink.opacity(0.12), in: Capsule())
         }
         .buttonStyle(Press())
     }

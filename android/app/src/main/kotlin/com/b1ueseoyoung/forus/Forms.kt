@@ -17,15 +17,22 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -79,13 +86,14 @@ import kotlinx.coroutines.flow.drop
 /** 옆에서 밀려 들어온 화면의 틀. fill 은 제목 줄과 그 위의 색 */
 @Composable
 fun PageFrame(title: String, back: () -> Unit, fill: Color = Hue.canvas, ink: Color = Hue.ink, side: (@Composable () -> Unit)? = null, body: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxSize().background(fill).safeDrawingPadding()) {
-        Box(Modifier.fillMaxWidth().height(52.dp).padding(horizontal = 6.dp)) {
+    val edge = WindowInsets.systemBars.union(WindowInsets.displayCutout)
+    Column(Modifier.fillMaxSize().background(Hue.canvas).imePadding()) {
+        Box(Modifier.fillMaxWidth().background(fill).windowInsetsPadding(edge.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)).height(52.dp).padding(horizontal = 6.dp)) {
             Box(Modifier.size(48.dp).tap(run = back).semantics { contentDescription = "뒤로" }.align(Alignment.CenterStart), Alignment.Center) { Icon(Icons.back, 24, color = ink) }
             if (title.isNotEmpty()) Txt(title, type(18, Suite.EXTRABOLD, -0.04, color = ink), Modifier.align(Alignment.Center).semantics { heading() }, lines = 1)
             if (side != null) Box(Modifier.align(Alignment.CenterEnd)) { side() }
         }
-        Column(Modifier.weight(1f).fillMaxWidth().background(Hue.canvas).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 56.dp), content = body)
+        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).windowInsetsPadding(edge.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)).padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 56.dp), content = body)
     }
 }
 /** 이 화면이 보이는 동안 시계와 배터리의 색을 바꾼다. dark 면 어두운 글자다 */

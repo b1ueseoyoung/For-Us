@@ -171,6 +171,8 @@ fun Modifier.tap(enabled: Boolean = true, label: String? = null, role: Role? = R
 }
 /** 뒤에 있는 것이 눌리지 않게 막는다 */
 fun Modifier.wall(): Modifier = pointerInput(Unit) {}
+/** 다른 화면에 덮인 동안에는 화면을 읽어 주는 기능도 읽지 않는다 */
+fun Modifier.mute(on: Boolean): Modifier = if (on) clearAndSetSemantics {} else this
 
 // MARK: 그림
 

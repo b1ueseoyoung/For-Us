@@ -266,7 +266,7 @@ fun HomeView() {
     val canvas = Hue.canvas
 
     Box(Modifier.fillMaxSize()) {
-        Box(Modifier.fillMaxSize().under(first).then(if (stack.any || focus != null) Modifier.clearAndSetSemantics {} else Modifier)) {
+        Box(Modifier.fillMaxSize().under(first).mute(stack.any || focus != null || report != null || photo != null)) {
             Column(Modifier.fillMaxSize().then(if (soft && veil > 0f) Modifier.blur((20 * veil).dp, BlurredEdgeTreatment.Unbounded) else Modifier).safeDrawingPadding()) {
                 HeadView(tab, news, typing, spots, ::open, ::go)
                 CompositionLocalProvider(LocalCovered provides away) {
@@ -285,7 +285,7 @@ fun HomeView() {
         stack.sheets.forEachIndexed { i, s ->
             key(s) {
                 val next = stack.sheets.getOrNull(i + 1)
-                Box(Modifier.fillMaxSize().under(next).graphicsLayer { translationX = size.width * s.x.value }.background(canvas).wall().then(if (next != null && !next.leaving) Modifier.clearAndSetSemantics {} else Modifier)) {
+                Box(Modifier.fillMaxSize().under(next).graphicsLayer { translationX = size.width * s.x.value }.background(canvas).wall().mute(next != null && !next.leaving || report != null)) {
                     PageScreen(s.page, stack::back, ::open, { shown = store.memory(it) }, { toast = null; report = it })
                 }
             }

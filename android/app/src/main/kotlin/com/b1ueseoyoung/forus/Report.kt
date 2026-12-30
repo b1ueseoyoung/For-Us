@@ -14,14 +14,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -253,7 +255,7 @@ fun ReportView(term: Term, close: () -> Unit) {
     Box(Modifier.fillMaxSize().background(Hue.on).wall(), Alignment.Center) {
         BoxWithConstraints(Modifier.fillMaxHeight().widthIn(max = 640.dp)) {
             val wide = min(maxWidth.value, maxHeight.value / 1.62f).dp // 접었다 펴는 휴대폰처럼 넓은 화면에서도 세로로 긴 그림을 지킨다
-            val bars = WindowInsets.safeDrawing.asPaddingValues()
+            val bars = WindowInsets.systemBars.union(WindowInsets.displayCutout).asPaddingValues() // 공유 화면에서 키보드가 올라와도 장면을 다시 짜지 않는다
             val up = bars.calculateTopPadding(); val low = bars.calculateBottomPadding()
             val k = Paint.W / wide.value
             suspend fun made(): Report {
@@ -262,7 +264,7 @@ fun ReportView(term: Term, close: () -> Unit) {
             }
             LaunchedEffect(k, maxHeight, up, low) { val r = made(); val old = report; report = r; Slides.all(r.recap, r.stage).let { if (old == null) reel.start(it) else reel.swap(it) } }
 
-            Box(Modifier.align(Alignment.Center).size(wide, maxHeight).clip(RoundedCornerShape(0.dp))) {
+            Box(Modifier.align(Alignment.Center).size(wide, maxHeight).clip(RoundedCornerShape(0.dp)).mute(studio)) {
                 val say = reel.slide?.let { if (reel.waiting) it.question!! else it.say } ?: "리포트를 만드는 중"
                 Film(Modifier.fillMaxSize().clearAndSetSemantics { contentDescription = say; liveRegion = LiveRegionMode.Polite }.testTag("film")) {
                     val stage = report?.stage; val slides = reel.slides; val i = reel.i; val t = reel.t; val before = reel.before
@@ -291,7 +293,8 @@ fun ReportView(term: Term, close: () -> Unit) {
 
                 val s = reel.slide
                 Box(Modifier.align(Alignment.BottomStart).padding(start = 16.dp, end = 16.dp, bottom = low + 8.dp)) {
-                    @Composable fun Pill(name: String, icon: ImageVector, run: () -> Unit) = Row(Modifier.tap(!busy, run = run).heightIn(44.dp).background(ink.copy(alpha = 0.12f), CircleShape).padding(horizontal = 16.dp), Arrangement.spacedBy(7.dp), Alignment.CenterVertically) { Icon(icon, 18, color = ink); Txt(name, type(15, Suite.BOLD, color = ink), lines = 1) }
+                    val over = s?.id == "pile" // 쌓인 말 위에 놓이므로 바탕을 채운다
+                    @Composable fun Pill(name: String, icon: ImageVector, run: () -> Unit) = Row(Modifier.tap(!busy, run = run).heightIn(44.dp).background(if (over) Color.White else ink.copy(alpha = 0.12f), CircleShape).padding(horizontal = 16.dp), Arrangement.spacedBy(7.dp), Alignment.CenterVertically) { val c = if (over) Hue.on else ink; Icon(icon, 18, color = c); Txt(name, type(15, Suite.BOLD, color = c), lines = 1) }
                     if (s?.id == "end") {
                         val night = term.season.night
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

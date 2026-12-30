@@ -34,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.semantics
@@ -41,6 +42,7 @@ import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -169,6 +171,8 @@ private fun Root(lock: Lock) {
         if (lock.opened) Crossfade(store.home, animationSpec = ease(250), label = "home") { if (it) HomeView() else JoinView() }
     }
     if (lock.covered) Dialog({}, DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false, usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        val view = LocalView.current; val light = Hue.canvas.luminance() > 0.5f
+        SideEffect { (view.parent as? DialogWindowProvider)?.window?.let { WindowCompat.getInsetsController(it, view).apply { isAppearanceLightStatusBars = light; isAppearanceLightNavigationBars = light } } } // 덮개는 따로 뜨는 창이라 시계의 색도 따로 정한다
         Box(Modifier.fillMaxSize().background(Hue.canvas).safeDrawingPadding(), Alignment.Center) {
             Rings(Modifier.width(132.dp))
             WideButton("잠금 풀기", Modifier.align(Alignment.BottomCenter).padding(horizontal = 24.dp).padding(bottom = 16.dp)) { lock.ask() }
