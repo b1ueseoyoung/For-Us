@@ -13,6 +13,7 @@ import com.b1ueseoyoung.forus.core.Card
 import com.b1ueseoyoung.forus.core.Course
 import com.b1ueseoyoung.forus.core.Dates
 import com.b1ueseoyoung.forus.core.Envelope
+import com.b1ueseoyoung.forus.core.Flag
 import com.b1ueseoyoung.forus.core.Glance
 import com.b1ueseoyoung.forus.core.ID
 import com.b1ueseoyoung.forus.core.Mask
@@ -224,6 +225,7 @@ class Store(
         if (!pair.ended) relay.leave()
         wipe(all = false)
     }
+    suspend fun flag(why: Flag, m: Message?) { if (live) relay.flag(why, m?.let { Flag.Said(it.text, it.at) }) }
     suspend fun erase() {
         relay.erase()
         door?.leave(); shop?.leave(); wipe(all = true)

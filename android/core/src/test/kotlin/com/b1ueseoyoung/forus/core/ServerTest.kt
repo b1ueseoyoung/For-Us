@@ -66,7 +66,8 @@ class ServerTest {
     }
 
     @Test fun leaving() = live {
-        val (a, b) = pair(); b.leave(); assertNull(a.linked()); a.erase(); fails(RelayError.Why.SIGNED_OUT) { a.pull() }
+        val (a, b) = pair(); a.flag(Flag.SCAM, Flag.Said("먼저 돈부터 보내 줘", Instant.now())); a.flag(Flag.SEXUAL, Flag.Said(null, Instant.now())); a.flag(Flag.OTHER, null)
+        b.leave(); assertNull(a.linked()); fails(RelayError.Why.NOT_LINKED) { a.flag(Flag.OTHER, null) }; a.erase(); fails(RelayError.Why.SIGNED_OUT) { a.pull() }
     }
 
     /** 상대가 보내면 종이 울린다 */

@@ -258,11 +258,11 @@ fun DayBody(title: String, day: LocalDate, clear: (() -> Unit)? = null, save: (L
 }
 val PAST: LocalDate = LocalDate.of(1930, 1, 1)
 
-/** 개인정보 처리방침. legal/privacy.md 를 그대로 보여 준다 */
+/** 이용약관과 개인정보 처리방침. legal 에 적힌 글을 그대로 보여 준다 */
 @Composable
-fun PrivacyText() {
+fun LegalText(file: String) {
     val context = LocalContext.current
-    val lines = remember { runCatching { context.assets.open("privacy.md").bufferedReader().readLines() }.getOrDefault(emptyList()).filter { it.isNotBlank() } }
+    val lines = remember { runCatching { context.assets.open("$file.md").bufferedReader().readLines() }.getOrDefault(emptyList()).filter { it.isNotBlank() } }
     Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
         lines.forEach { l ->
             when {

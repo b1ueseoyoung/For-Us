@@ -3,9 +3,9 @@ package com.b1ueseoyoung.forus
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
@@ -85,6 +85,7 @@ import androidx.compose.ui.util.lerp
 import androidx.compose.ui.zIndex
 import com.b1ueseoyoung.forus.core.Dates
 import com.b1ueseoyoung.forus.core.Play
+import com.b1ueseoyoung.forus.core.RelayError
 import com.b1ueseoyoung.forus.core.Remember
 import com.b1ueseoyoung.forus.core.Term
 import com.b1ueseoyoung.forus.core.day
@@ -113,6 +114,7 @@ sealed interface Page {
     data object Look : Page
     data object Pro : Page
     data object Privacy : Page
+    data object Terms : Page
 }
 /** 밀려 들어온 화면들. x 는 1 이면 화면 밖, 0 이면 제자리다 */
 class Stack(private val scope: CoroutineScope, private val calm: Boolean) {
@@ -141,6 +143,7 @@ sealed interface Act {
     data class Find(val memory: Memory) : Act
     data object Save : Act
     data object Share : Act
+    data object Report : Act
 }
 
 /** 이어진 뒤의 앱 전체. 전송, 꾹 누르기, 기억하기의 모션은 두 탭 위에 겹쳐서 그린다 */
@@ -175,6 +178,8 @@ fun HomeView() {
     var photo by remember { mutableStateOf<Message?>(null) }
     /** AI 를 써도 되는지 묻고 있는 말 */
     var asking by remember { mutableStateOf<Message?>(null) }
+    /** 신고하려고 고른 말 */
+    var flagging by remember { mutableStateOf<Message?>(null) }
     /** AI 가 정리하고 있는 말 */
     var working by remember { mutableStateOf<UUID?>(null) }
 
@@ -228,8 +233,10 @@ fun HomeView() {
             is Act.Find -> find(a.memory)
             Act.Save -> scope.launch { toast = Toast(Album.save(context, store.photo(m.id))) }
             Act.Share -> scope.launch { share(context, store.photo(m.id)) }
+            Act.Report -> { hush(); flagging = m }
         }
     }
+    fun unlink() { scope.launch { try { store.unlink() } catch (_: RelayError) { toast = Toast("지금은 할 수 없어요. 인터넷이 끊겼을 수 있어요.") } } }
     fun detail(a: DetailAct) {
         when (a) {
             is DetailAct.Jump -> if (!store.reveal(a.id)) toast = Toast("이 기기에 없는 말이에요") else { stack.clear(); go(Tab.CHAT); jump = a.id }
@@ -248,7 +255,7 @@ fun HomeView() {
         nudge = ::nudge, enlarge = { m -> if (focus == null && m.hasPhoto) { hush(); toast = null; photo = m } }, decide = ::decide,
     )
 
-    LaunchedEffect(store.knocks) { if (store.knocks > 0) { stack.clear(); report = null; photo = null; shown = null; deciding = null; asking = null; toast = null; go(Tab.CHAT) } }
+    LaunchedEffect(store.knocks) { if (store.knocks > 0) { stack.clear(); report = null; photo = null; shown = null; deciding = null; asking = null; flagging = null; toast = null; go(Tab.CHAT) } }
     val permit = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { if (it) Notify.join(store) }
     LaunchedEffect(Unit) {
         if (store.live && store.prefs.bell) { if (Notify.asks(context)) permit.launch(android.Manifest.permission.POST_NOTIFICATIONS) else Notify.join(store) } // 둘이 이어진 뒤에 묻는다
@@ -261,7 +268,7 @@ fun HomeView() {
     val veil by animateFloatAsState(if (dim) 1f else 0f, if (dim) forus() else ease(180), label = "veil")
     val soft = android.os.Build.VERSION.SDK_INT >= 31
     val hidden = focus?.message?.id ?: flight?.id
-    val away = stack.any || report != null || photo != null || deciding != null || asking != null || shown != null || store.shut
+    val away = stack.any || report != null || photo != null || deciding != null || asking != null || flagging != null || shown != null || store.shut
     val first = stack.sheets.firstOrNull()
     val canvas = Hue.canvas
 
@@ -278,7 +285,7 @@ fun HomeView() {
             }
             if (veil > 0f) Box(Modifier.fillMaxSize().drawBehind { drawRect(canvas, alpha = veil * if (soft) 0.46f else 0.86f) })
         }
-        focus?.let { f -> key(f.message.id) { FocusView(f, store.memory(f.message), goes(store, f.message), { dim = it }) { act(it, f.message) } } }
+        focus?.let { f -> key(f.message.id) { FocusView(f, store.memory(f.message), goes(store, f.message), !f.message.mine && !store.pair.ended, { dim = it }) { act(it, f.message) } } }
         flight?.let { f -> key(f.id) { ChatSize { FlightView(f) { if (flight === f) flight = null } } } }
         flash?.let { f -> key(f) { FlashView(f, tone.ours) } }
 
@@ -298,6 +305,7 @@ fun HomeView() {
     shown?.let { x -> Sheet({ shown = null }) { done -> DetailCard(x) { a -> done { detail(a) } } } }
     deciding?.let { w -> Sheet({ deciding = null }) { done -> DecideBody(w) { p -> done { play(p) } } } }
     asking?.let { m -> Sheet({ asking = null }) { done -> ConsentBody { done { remember(m) } } } }
+    flagging?.let { m -> Sheet({ flagging = null }) { done -> FlagBody(m) { leave -> done { if (leave) unlink() } } } }
 }
 /** 위에 다른 화면이 밀려 들어오면 조금 비켜나고, 다 덮이면 그리지 않는다 */
 private fun Modifier.under(next: Stack.Sheet?): Modifier = if (next == null) this else graphicsLayer { translationX = -size.width * 0.25f * (1 - next.x.value) }.drawWithContent { if (next.x.value > 0f) drawContent() }
@@ -320,7 +328,8 @@ private fun PageScreen(p: Page, back: () -> Unit, open: (Page) -> Unit, detail: 
         Page.Settings -> SettingsView(back, open)
         Page.Look -> LookView(back)
         Page.Pro -> ProView(back, open)
-        Page.Privacy -> PageFrame("개인정보 처리방침", back) { PrivacyText() }
+        Page.Privacy -> PageFrame("개인정보 처리방침", back) { LegalText("privacy") }
+        Page.Terms -> PageFrame("이용약관", back) { LegalText("terms") }
     }
 }
 
@@ -346,7 +355,7 @@ private fun FlashView(f: Flash, color: Color) {
 
 /** 꾹 누른 말풍선만 떠오르고, 위에 반응, 아래에 할 일이 펼쳐진다 */
 @Composable
-private fun FocusView(f: Focus, saved: Memory?, goes: String?, dim: (Boolean) -> Unit, finish: (Act) -> Unit) {
+private fun FocusView(f: Focus, saved: Memory?, goes: String?, flags: Boolean, dim: (Boolean) -> Unit, finish: (Act) -> Unit) {
     val tone = LocalTone.current
     val scope = rememberCoroutineScope()
     val m = f.message
@@ -389,6 +398,7 @@ private fun FocusView(f: Focus, saved: Memory?, goes: String?, dim: (Boolean) ->
                     else if (course) Item("두 사람 달력에 넣기", Icons.calendar, Act.Book) else if (m.game == null) Item("기억하기", null, Act.Keep, goes)
                     Item("복사", Icons.copy, Act.Copy)
                 }
+                if (flags) Item("신고", Icons.flag, Act.Report)
                 Box(Modifier.heightIn(31.dp).padding(horizontal = 13.dp), Alignment.CenterStart) { Txt("${Say.stamp(m.at)} ${Say.clock(m.at)}", type(12.5, color = Hue.sub)) }
             }
         }

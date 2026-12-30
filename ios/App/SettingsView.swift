@@ -6,10 +6,10 @@ struct SettingsView: View {
     private enum Ask: String, Identifiable {
         case logout = "로그아웃", unlink = "연결 끊기", erase = "계정 삭제"
         var id: String { rawValue }
-        func say(_ partner: String) -> String {
+        @MainActor func say(_ store: Store) -> String {
             switch self {
             case .logout: "대화는 이 휴대폰에 남아 있어요. 다시 로그인하면 이어져요."
-            case .unlink: "이 휴대폰의 대화와 사진, 기억함이 모두 지워지고 되돌릴 수 없어요. \(partner) 휴대폰에 있는 대화는 지워지지 않아요."
+            case .unlink: store.farewell
             case .erase: "계정과 이 휴대폰의 대화, 사진, 기억함이 모두 지워지고 되돌릴 수 없어요. 구독은 App Store에서 따로 해지해야 해요."
             }
         }
@@ -22,6 +22,9 @@ struct SettingsView: View {
     @State private var failed = false
     @State private var blocked = false
     @State private var bare = false
+    @State private var flagging = false
+    /// 신고한 뒤에 연결도 끊기로 했다. 시트가 다 내려간 뒤에 끊는다
+    @State private var leaving = false
     @Environment(\.scenePhase) private var phase
     var open: (Page) -> Void
 
@@ -42,6 +45,8 @@ struct SettingsView: View {
                 }
                 Panel {
                     if store.shop != nil && (store.adult != false || store.plus.until != nil) { line("ForUS Pro", store.plus.until == nil ? "" : "구독 중") { open(.pro) }; Rule() }
+                    if store.pair.ended != true { line("신고하기") { flagging = true }; Rule() }
+                    line("이용약관") { open(.terms) }; Rule()
                     line("개인정보 처리방침") { open(.privacy) }
                 }
                 Panel {
@@ -58,10 +63,11 @@ struct SettingsView: View {
         .task { await store.count() }
         .task(id: phase) { if store.live { blocked = await Notify.blocked() } } // 아이폰 설정에서 바꾸고 돌아올 수 있다
         .sheet(isPresented: $consent) { ConsentSheet { consent = false } }
+        .sheet(isPresented: $flagging, onDismiss: { if leaving { leaving = false; run(.unlink) } }) { FlagSheet { leaving = $0; flagging = false } }
         .alert(asking?.rawValue ?? "", isPresented: Binding { asking != nil } set: { if !$0 { asking = nil } }, presenting: asking) { a in
             Button(a.rawValue, role: .destructive) { run(a) }
             Button("취소", role: .cancel) {}
-        } message: { Text($0.say(store.partner)) }
+        } message: { Text($0.say(store)) }
         .alert("지금은 할 수 없어요. 인터넷이 끊겼을 수 있어요.", isPresented: $failed) {}
         .alert("아이폰에 암호가 있어야 화면을 잠글 수 있어요", isPresented: $bare) {}
     }
@@ -192,7 +198,7 @@ struct ProView: View {
                 } else { ProgressView().frame(maxWidth: .infinity).padding(.vertical, 40) }
                 HStack(spacing: 18) {
                     Button("구독 복원") { act { try await store.shop?.restore() } none: { "복원할 구독이 없어요." } }
-                    Link("이용약관", destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
+                    Button("이용약관") { open(.terms) }
                     Button("개인정보 처리방침") { open(.privacy) }
                 }
                 .buttonStyle(.plain).type(14, .semibold).foregroundStyle(Color.sub).padding(.top, 22)
@@ -224,13 +230,17 @@ struct ProView: View {
     }
 }
 
-/// 개인정보 처리방침. legal/privacy.md 를 그대로 보여 준다
-struct PrivacyView: View {
-    private static let lines: [String] = Bundle.main.url(forResource: "privacy", withExtension: "md").flatMap { try? String(contentsOf: $0, encoding: .utf8) }?.split(whereSeparator: \.isNewline).map(String.init) ?? []
+/// 이용약관과 개인정보 처리방침. legal 에 적힌 글을 그대로 보여 준다
+struct LegalView: View {
+    enum Paper: String, Identifiable { case terms = "이용약관", privacy = "개인정보 처리방침"; var id: String { rawValue } }
+    var paper: Paper
+    private var lines: [String] {
+        Bundle.main.url(forResource: "\(paper)", withExtension: "md").flatMap { try? String(contentsOf: $0, encoding: .utf8) }?.split(whereSeparator: \.isNewline).map(String.init) ?? []
+    }
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                ForEach(Array(Self.lines.enumerated()), id: \.offset) { _, l in
+                ForEach(Array(lines.enumerated()), id: \.offset) { _, l in
                     if l.hasPrefix("# ") { Text(l.dropFirst(2)).type(27, .heavy, -0.055).padding(.bottom, 6) } else if l.hasPrefix("## ") {
                         Text(l.dropFirst(3)).type(18, .extrabold, -0.04).padding(.top, 28).padding(.bottom, 8).accessibilityAddTraits(.isHeader)
                     } else if l.hasPrefix("- ") {
@@ -240,6 +250,6 @@ struct PrivacyView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 56)
         }
-        .scrollIndicators(.hidden).page("개인정보 처리방침")
+        .scrollIndicators(.hidden).page(paper.rawValue)
     }
 }

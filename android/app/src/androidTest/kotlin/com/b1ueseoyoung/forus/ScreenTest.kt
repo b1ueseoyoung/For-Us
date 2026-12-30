@@ -283,6 +283,15 @@ class ScreenTest {
         tap("개인정보 처리방침"); see("모으는 것과 쓰는 까닭"); pause(0.4); shot("67-privacy"); back(); see("마음껏"); reach("연결 끊기", true); tap("연결 끊기"); see("되돌릴 수 없어요"); pause(0.4); shot("68-unlink")
         again { some("연결 끊기", true).last().click() }; see("초대 코드예요"); pause(0.5); shot("69-unlinked")
     }
+    /** 받은 말을 신고한다. 신고한 뒤에 연결도 끊을 수 있다 */
+    @Test fun flag() {
+        open("chat"); lift("토요일 7시에 성수역에서 볼까?"); see("신고", true); pause(0.4); shot("72-flag-menu"); tap("신고")
+        see("어떤 점이 불편했어요?"); assertFalse(enabled("신고하기"), "이유를 고르지 않고도 보낼 수 있다"); pause(0.4); shot("73-flag"); tap("협박하거나 괴롭혀요"); tap("신고하기")
+        see("신고를 받았어요"); see("1366"); pause(0.4); shot("74-flagged"); tap("확인"); assertTrue(gone("신고를 받았어요")); field
+        tap("내 프로필"); reach("설정", true); tap("설정"); reach("이용약관", true); tap("이용약관"); see("하면 안 되는 것"); pause(0.4); shot("75-terms"); back()
+        reach("신고하기", true); tap("신고하기"); see("대화는 보내지 않아요"); pause(0.4); shot("76-flag-person"); tap("다른 이유예요"); again { some("신고하기", true).last().click() }
+        see("신고를 받았어요"); again { some("연결 끊기", true).last().click() }; see("되돌릴 수 없어요"); pause(0.4); shot("77-flag-unlink"); again { some("연결 끊기", true).last().click() }; see("초대 코드예요")
+    }
     @Test fun young() {
         open("chat", "ai" to "1"); tap("약속으로 기억하기"); agree(LocalDate.now().year - 15); see("만 18세부터 쓸 수 있어요"); pause(0.4); shot("70-young"); tap("확인"); see("보기", true)
         tap("내 프로필"); reach("설정", true); tap("설정"); see("만 18세부터"); assertFalse(enabled("AI로 정리하기")); assertNull(find("ForUS Pro")); shot("71-young-settings")

@@ -76,6 +76,10 @@ class Server(private val url: String, private val key: String, session: Session?
     override suspend fun pull(): List<Envelope> = call("pull", JsonElement.serializer()).jsonArray.mapNotNull { runCatching { Wire.decodeFromJsonElement(Envelope.serializer(), it) }.getOrNull() }
     override suspend fun ack(ids: List<UUID>) { call("ack", JsonElement.serializer()) { put("ids", Wire.encodeToJsonElement(ListSerializer(Id), ids)) } }
     override suspend fun leave() { call("leave", JsonElement.serializer()) }
+    override suspend fun flag(why: Flag, said: Flag.Said?) = check(call("flag", String.serializer()) {
+        put("why", why.key)
+        if (said != null) { put("kind", if (said.text == null) "photo" else "text"); put("said", said.text); put("said_ms", said.at.toEpochMilli()) }
+    })
     override suspend fun device(phone: String, shows: Boolean?) {
         if (shows == null) call("undevice", JsonElement.serializer()) { put("token", phone) }
         else call("device", JsonElement.serializer()) { put("token", phone); put("shows", shows); put("android", true) }

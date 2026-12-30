@@ -91,6 +91,16 @@ public enum RelayError: String, Error, Equatable, Sendable {
     case signedOut, offline, broken
 }
 
+/// 신고하는 이유. 서버에는 이 이름으로 적힌다
+public enum Flag: String, CaseIterable, Sendable {
+    case threat, sexual, scam, other
+    /// 신고할 때 고른 말. 사진이면 글이 없다
+    public struct Said: Equatable, Sendable {
+        public var text: String?, at: Date
+        public init(text: String?, at: Date) { self.text = text; self.at = at }
+    }
+}
+
 /// AI 가 정리한 것
 public struct Thought: Codable, Equatable, Sendable {
     public var kind: String, list: String, title: String, about: String
@@ -136,6 +146,8 @@ public protocol Relay: Sendable {
     func link(_ code: String) -> URL?
     /// 연결 끊기, 계정 지우기. apple 은 Apple 로 가입한 사람이 지우기 직전에 다시 확인하며 받은 코드
     func leave() async throws
+    /// 상대를 신고한다. 고른 말이 없으면 이유만 보낸다
+    func flag(_ why: Flag, _ said: Flag.Said?) async throws
     func erase(apple: String?) async throws
 }
 public extension Relay {
@@ -151,5 +163,6 @@ public extension Relay {
     func device(_ token: String, shows: Bool?) async throws {}
     func link(_ code: String) -> URL? { nil }
     func leave() async throws {}
+    func flag(_ why: Flag, _ said: Flag.Said?) async throws {}
     func erase(apple: String?) async throws {}
 }

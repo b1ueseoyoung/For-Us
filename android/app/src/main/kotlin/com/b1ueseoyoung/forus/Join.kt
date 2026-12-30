@@ -56,6 +56,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.b1ueseoyoung.forus.core.RGB
 import com.b1ueseoyoung.forus.core.RelayError
@@ -82,7 +83,7 @@ private fun HelloView() {
     val met = remember { Animatable(if (calm) 1f else 0f) }
     var note by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
-    var reading by remember { mutableStateOf(false) }
+    var reading by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) { met.animateTo(1f, tween(1100, easing = CubicBezierEasing(0.2f, 0.8f, 0.2f, 1f))) }
 
     fun sign(way: Way) {
@@ -110,10 +111,13 @@ private fun HelloView() {
             WideButton("카카오로 계속하기", fill = RGB(0xFEE500).c, text = RGB(0x191600).c, enabled = !busy) { sign(Way.KAKAO) }
             WideButton("Google로 계속하기", fill = Hue.raised, line = true, enabled = !busy) { sign(Way.GOOGLE) }
         }
-        Box(Modifier.fillMaxWidth().padding(top = 4.dp).tap { reading = true }.heightIn(48.dp), Alignment.Center) { Txt("개인정보 처리방침", type(13, Suite.SEMIBOLD, color = Hue.sub)) }
+        Txt("계속하면 이용약관에 동의하는 것으로 봐요", type(13, color = Hue.sub, align = TextAlign.Center), Modifier.fillMaxWidth().padding(top = 14.dp))
+        Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(18.dp, Alignment.CenterHorizontally)) {
+            listOf("이용약관" to "terms", "개인정보 처리방침" to "privacy").forEach { (name, file) -> Box(Modifier.tap { reading = file }.heightIn(48.dp), Alignment.Center) { Txt(name, type(13, Suite.SEMIBOLD, color = Hue.sub)) } }
+        }
     }
     note?.let { Ask(it, no = null, close = { note = null }) }
-    if (reading) Sheet({ reading = false }) { SheetBody { PrivacyText() } }
+    reading?.let { file -> Sheet({ reading = null }) { SheetBody { LegalText(file) } } }
 }
 
 @Composable

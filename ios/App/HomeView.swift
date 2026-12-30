@@ -35,6 +35,8 @@ struct HomeView: View {
     @State private var after: (() -> Void)?
     /// AI 를 써도 되는지 묻고 있는 말
     @State private var asking: Message?
+    /// 신고하려고 고른 말
+    @State private var flagging: Message?
     /// AI 가 정리하고 있는 말
     @State private var working: UUID?
 
@@ -51,9 +53,10 @@ struct HomeView: View {
         .fullScreenCover(item: $photo) { PhotoPage(shot: $0) }
         .sheet(item: $deciding, onDismiss: { let run = after; after = nil; run?() }) { w in DecideSheet(way: w) { p in after = { play(p) }; deciding = nil } }
         .sheet(item: $asking, onDismiss: { let run = after; after = nil; run?() }) { m in ConsentSheet { after = { remember(m) }; asking = nil } }
+        .sheet(item: $flagging, onDismiss: { let run = after; after = nil; run?() }) { m in FlagSheet(message: m) { leave in if leave { after = unlink }; flagging = nil } }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in if tab == .chat && path.isEmpty { fold(true) } }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in fold(false) }
-        .onChange(of: store.knocks) { path = []; report = nil; photo = nil; shown = nil; event = nil; deciding = nil; toast = nil; go(.chat) }
+        .onChange(of: store.knocks) { path = []; report = nil; photo = nil; shown = nil; event = nil; deciding = nil; flagging = nil; toast = nil; go(.chat) }
         .task { if store.live && store.prefs.bell { await Notify.ask() }; await store.count() }
     }
     @ViewBuilder private func screen(_ p: Page) -> some View {
@@ -66,7 +69,8 @@ struct HomeView: View {
         case .settings: SettingsView { path.append($0) }
         case .look: LookView()
         case .pro: ProView { path.append($0) }
-        case .privacy: PrivacyView()
+        case .privacy: LegalView(paper: .privacy)
+        case .terms: LegalView(paper: .terms)
         }
     }
     private func detail(_ id: UUID) { toast = nil; shown = store.memory(id).map(Shown.init) }
@@ -105,7 +109,7 @@ struct HomeView: View {
                 .blur(radius: dim ? 20 : 0)
                 .accessibilityHidden(focus != nil)
                 Color.canvas.opacity(dim ? 0.46 : 0).ignoresSafeArea().allowsHitTesting(false)
-                if let focus { FocusView(focus: focus, size: geo.size, saved: store.memory(of: focus.message), goes: goes(focus.message), open: $dim) { act($0, focus.message) }.id(focus.message.id) }
+                if let focus { FocusView(focus: focus, size: geo.size, saved: store.memory(of: focus.message), goes: goes(focus.message), flags: !focus.message.mine && store.pair.ended != true, open: $dim) { act($0, focus.message) }.id(focus.message.id) }
                 if let f = flight, let to = f.to { FlightView(flight: f, to: to) { flight = nil }.chatSize().id(f.id) }
                 if let spark { SparkView(spark: spark, color: tone.ours) }
                 if let toast { ToastView(toast: toast).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom).padding(.horizontal, 16).padding(.bottom, 76).id(toast.id) }
@@ -177,9 +181,11 @@ struct HomeView: View {
         case .save:
             guard let data = m.photo else { return }
             Task { show(await Album.save(data)) }
+        case .flag: hush(); flagging = m
         case .share: if let image = m.photo.flatMap(UIImage.init(data:)) { Share.open(image) }
         }
     }
+    private func unlink() { Task { do { try await store.unlink() } catch { show("지금은 할 수 없어요. 인터넷이 끊겼을 수 있어요.") } } }
     private func enlarge(_ m: Message) {
         guard focus == nil, let shot = Shot(m, who: m.mine ? "나" : store.partner) else { return }
         hush(); toast = nil; photo = shot
@@ -231,7 +237,7 @@ struct HomeView: View {
 struct Flight { var id: UUID, text: String, from: CGRect; var to: CGRect? }
 struct Spark { let id = UUID(); var from: CGPoint, to: CGPoint }
 struct Focus {
-    enum Action { case none, react(String), copy, remember, book, find(Memory), save, share }
+    enum Action { case none, react(String), copy, remember, book, find(Memory), save, share, flag }
     var message: Message, frame: CGRect
 }
 struct Toast { struct Action { var title: String, run: () -> Void }; let id = UUID(); var text: String; var action: Action? }
@@ -280,7 +286,7 @@ private struct ToastView: View {
 /// 꾹 누른 말풍선만 떠오르고, 위에 반응, 아래에 할 일이 펼쳐진다
 private struct FocusView: View {
     @Environment(\.tone) private var tone
-    var focus: Focus, size: CGSize, saved: Memory?, goes: String?
+    var focus: Focus, size: CGSize, saved: Memory?, goes: String?, flags: Bool
     @Binding var open: Bool
     var finish: (Focus.Action) -> Void
     private static let emoji = ["❤️", "👍", "😂", "😮", "😢"]
@@ -288,7 +294,7 @@ private struct FocusView: View {
     var body: some View {
         let m = focus.message, r = focus.frame, mine = m.mine
         let note = saved == nil && m.game == nil ? goes : nil, menu = !m.isPhoto || m.hasPhoto
-        let menuHeight: CGFloat = !menu ? 0 : m.game != nil && m.play?.way != .course ? 89 : note == nil ? 135 : 151, floor = size.height - 8
+        let menuHeight: CGFloat = !menu ? 0 : (m.game != nil && m.play?.way != .course ? 89 : note == nil ? 135 : 151) + (flags ? 46 : 0), floor = size.height - 8
         let y = max(76, min(r.minY, floor - menuHeight - 12 - r.height))
         let left = { (w: CGFloat) in min(max(mine ? r.maxX - w : r.minX, 10), size.width - w - 10) }
         ZStack(alignment: .topLeading) {
@@ -317,6 +323,7 @@ private struct FocusView: View {
                         else if m.play?.way == .course { item("두 사람 달력에 넣기", "calendar", .book) } else if m.game == nil { item("기억하기", nil, .remember, note) }
                         item("복사", "square.on.square", .copy)
                     }
+                    if flags { item("신고", "flag", .flag) }
                     Text("\(Say.stamp(m.at)) \(Say.clock(m.at))").type(12.5).foregroundStyle(Color.sub).padding(.horizontal, 13).frame(height: 31)
                 }
                 .padding(6).frame(width: 224, alignment: .leading).background(Color.raised, in: RoundedRectangle(cornerRadius: 20))

@@ -17,7 +17,7 @@ targets:
   ForUS:
     type: application
     platform: iOS
-    sources: [App, Shared, { path: ../legal/privacy.md, buildPhase: resources }]
+    sources: [App, Shared, { path: ../legal/privacy.md, buildPhase: resources }, { path: ../legal/terms.md, buildPhase: resources }]
     dependencies: [{ package: ForUSCore }, { package: RevenueCat }, { target: ForUSWidget }, { target: ForUSPush }]
     entitlements:
       path: App/ForUS.entitlements

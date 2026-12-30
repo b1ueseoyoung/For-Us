@@ -35,7 +35,7 @@ private struct HelloView: View {
     @State private var early = false
     @State private var way = Way.google
     @State private var busy = false
-    @State private var reading = false
+    @State private var reading: LegalView.Paper?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -49,7 +49,9 @@ private struct HelloView: View {
                 WideButton(title: "Google로 계속하기", fill: .raised, line: true) { sign(.google) }.padding(.top, 8)
             }
             .disabled(busy).opacity(busy ? 0.5 : 1)
-            Button("개인정보 처리방침") { reading = true }.buttonStyle(.plain).type(13, .semibold).foregroundStyle(Color.sub).frame(maxWidth: .infinity).frame(height: 40).padding(.top, 4)
+            Text("계속하면 이용약관에 동의하는 것으로 봐요").type(13).foregroundStyle(Color.sub).frame(maxWidth: .infinity).padding(.top, 14)
+            HStack(spacing: 18) { ForEach([LegalView.Paper.terms, .privacy]) { p in Button(p.rawValue) { reading = p }.buttonStyle(.plain).type(13, .semibold).frame(height: 36) } }
+                .foregroundStyle(Color.sub).frame(maxWidth: .infinity)
         }
         .padding(.horizontal, 24).padding(.top, 44).padding(.bottom, 12)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
@@ -57,7 +59,7 @@ private struct HelloView: View {
         .alert("아직 로그인할 수 없는 빌드예요", isPresented: $closed) {}
         .alert("로그인하지 못했어요. 잠시 뒤에 다시 해 볼까요?", isPresented: $failed) {}
         .alert("\(way == .kakao ? "카카오" : "Google") 로그인은 아직 준비 중이에요", isPresented: $early) {}
-        .sheet(isPresented: $reading) { NavigationStack { PrivacyView() } }
+        .sheet(item: $reading) { p in NavigationStack { LegalView(paper: p) } }
         .onAppear { withAnimation(calm ? nil : .timingCurve(0.2, 0.8, 0.2, 1, duration: 1.1)) { met = true } }
     }
     private func sign(_ way: Way) {

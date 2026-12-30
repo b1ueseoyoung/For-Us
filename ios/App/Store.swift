@@ -278,6 +278,11 @@ struct Topic: Identifiable, Equatable {
         if pair.ended != true { try await relay.leave() }
         await wipe(all: false)
     }
+    func flag(_ why: Flag, _ m: Message?) async throws {
+        if live { try await relay.flag(why, m.map { Flag.Said(text: $0.text, at: $0.at) }) }
+    }
+    /// 연결을 끊기 전에 알려 줄 말
+    var farewell: String { "이 휴대폰의 대화와 사진, 기억함이 모두 지워지고 되돌릴 수 없어요. \(partner) 휴대폰에 있는 대화는 지워지지 않아요." }
     func erase() async throws {
         try await relay.erase(apple: door?.confirm())
         await door?.leave(); shop?.leave(); await wipe(all: true)

@@ -47,6 +47,11 @@ public actor Server: Relay {
     public func pull() async throws -> [Envelope] { try await call("pull") }
     public func ack(_ ids: [UUID]) async throws { let _: Int = try await call("ack", ["ids": ids]) }
     public func leave() async throws { let _: Nothing = try await call("leave") }
+    public func flag(_ why: Flag, _ said: Flag.Said?) async throws {
+        struct Args: Encodable { var why: String, kind: String?, said: String?, said_ms: Int64? }
+        let answer: String = try await call("flag", Args(why: why.rawValue, kind: said.map { $0.text == nil ? "photo" : "text" }, said: said?.text, said_ms: said.map { Int64($0.at.timeIntervalSince1970 * 1000) }))
+        if answer != "ok" { throw RelayError(rawValue: answer) ?? .broken }
+    }
     public func device(_ token: String, shows: Bool?) async throws {
         struct Args: Encodable { var token: String, sandbox: Bool?, shows: Bool? }
         let _: Nothing = try await call(shows == nil ? "undevice" : "device", Args(token: token, sandbox: shows == nil ? nil : sandbox, shows: shows))

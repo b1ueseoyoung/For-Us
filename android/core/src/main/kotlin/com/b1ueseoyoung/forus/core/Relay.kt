@@ -113,6 +113,13 @@ class RelayError(val why: Why) : Exception(why.key) {
     }
 }
 
+/** 신고하는 이유. 서버에는 이 이름으로 적힌다 */
+enum class Flag(val key: String) {
+    THREAT("threat"), SEXUAL("sexual"), SCAM("scam"), OTHER("other");
+    /** 신고할 때 고른 말. 사진이면 글이 없다 */
+    data class Said(val text: String?, val at: Instant)
+}
+
 /** AI 가 정리한 것 */
 @Serializable
 data class Thought(val kind: String, val list: String, val title: String, val about: String, val date: String? = null, val time: String? = null, val place: String? = null)
@@ -152,5 +159,7 @@ interface Relay {
     suspend fun device(phone: String, shows: Boolean?) {}
     /** 연결 끊기, 계정 지우기 */
     suspend fun leave() {}
+    /** 상대를 신고한다. 고른 말이 없으면 이유만 보낸다 */
+    suspend fun flag(why: Flag, said: Flag.Said?) {}
     suspend fun erase() {}
 }

@@ -2,8 +2,6 @@ package com.b1ueseoyoung.forus
 
 import android.Manifest
 import android.app.Activity
-import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -49,10 +47,13 @@ private enum class Leaving(val title: String) {
     LOGOUT("로그아웃"), UNLINK("연결 끊기"), ERASE("계정 삭제");
     fun say(partner: String) = when (this) {
         LOGOUT -> "대화는 이 휴대폰에 남아 있어요. 다시 로그인하면 이어져요."
-        UNLINK -> "이 휴대폰의 대화와 사진, 기억함이 모두 지워지고 되돌릴 수 없어요. $partner 휴대폰에 있는 대화는 지워지지 않아요."
+        UNLINK -> farewell(partner)
         ERASE -> "계정과 이 휴대폰의 대화, 사진, 기억함이 모두 지워지고 되돌릴 수 없어요. 구독은 Google Play에서 따로 해지해야 해요."
     }
 }
+
+/** 연결을 끊기 전에 알려 줄 말 */
+fun farewell(partner: String) = "이 휴대폰의 대화와 사진, 기억함이 모두 지워지고 되돌릴 수 없어요. $partner 휴대폰에 있는 대화는 지워지지 않아요."
 
 /** 설정. 내 프로필의 맨 아래 줄에서 들어간다 */
 @Composable
@@ -62,6 +63,7 @@ fun SettingsView(back: () -> Unit, open: (Page) -> Unit) {
     val scope = rememberCoroutineScope()
     var asking by remember { mutableStateOf<Leaving?>(null) }
     var consent by remember { mutableStateOf(false) }
+    var flagging by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var note by remember { mutableStateOf<String?>(null) }
     var blocked by remember { mutableStateOf(false) }
@@ -105,6 +107,8 @@ fun SettingsView(back: () -> Unit, open: (Page) -> Unit) {
             if (store.thinks) Panel(Modifier.alpha(if (store.adult == false) 0.5f else 1f)) { Toggle("AI로 정리하기", store.sends, ai, store.adult != false) { on -> if (on) consent = true else store.edit { copy(ai = false) } } }
             Panel {
                 if (store.shop != null && (store.adult != false || store.plus.until != null)) { Line("ForUS Pro", Modifier.tap(sink = false) { open(Page.Pro) }) { Value(if (store.plus.until == null) "" else "구독 중", true) }; Rule() }
+                if (!store.pair.ended) { Line("신고하기", Modifier.tap(sink = false) { flagging = true }) { Value("", true) }; Rule() }
+                Line("이용약관", Modifier.tap(sink = false) { open(Page.Terms) }) { Value("", true) }; Rule()
                 Line("개인정보 처리방침", Modifier.tap(sink = false) { open(Page.Privacy) }) { Value("", true) }
             }
             Panel(Modifier.alpha(if (busy) 0.5f else 1f)) {
@@ -117,6 +121,7 @@ fun SettingsView(back: () -> Unit, open: (Page) -> Unit) {
         }
     }
     if (consent) Sheet({ consent = false }) { done -> ConsentBody { done {} } }
+    if (flagging) Sheet({ flagging = false }) { done -> FlagBody { leave -> done { if (leave) run(Leaving.UNLINK) } } }
     asking?.let { a -> Ask(a.title, a.say(store.partner), a.title, danger = true, close = { asking = null }) { run(a) } }
     note?.let { Ask(it, no = null, close = { note = null }) }
 }
@@ -213,7 +218,7 @@ fun ProView(back: () -> Unit, open: (Page) -> Unit) {
             Wrap(18.dp, Modifier.padding(top = 14.dp)) {
                 @Composable fun Small(word: String, run: () -> Unit) = Box(Modifier.tap(!busy, run = run).heightIn(40.dp), Alignment.Center) { Txt(word, type(14, Suite.SEMIBOLD, color = Hue.sub)) }
                 Small("구독 복원") { act("복원할 구독이 없어요.") { store.shop?.restore() } }
-                Small("이용약관") { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/intl/ko_kr/about/play-terms/"))) } }
+                Small("이용약관") { open(Page.Terms) }
                 Small("개인정보 처리방침") { open(Page.Privacy) }
             }
         }
