@@ -52,6 +52,7 @@ enum Way: String { case apple, kakao, google }
     private func answer(_ r: Result<ASAuthorizationAppleIDCredential, Error>) { waiting?.resume(with: r); waiting = nil; sheet = nil }
 
     private func web(_ way: Way) async throws -> Server.Session {
+        guard try await Server.ways(url: url, key: key).contains(way.rawValue) else { throw RelayError.notFound } // 서버에 아직 켜지 않은 로그인
         let secret = Self.random(), sealed = Self.base64(Data(SHA256.hash(data: Data(secret.utf8))))
         let to = url.appending(path: "auth/v1/authorize").appending(queryItems: [URLQueryItem(name: "provider", value: way.rawValue), URLQueryItem(name: "redirect_to", value: "forus://auth"),
                                                                                  URLQueryItem(name: "code_challenge", value: sealed), URLQueryItem(name: "code_challenge_method", value: "s256")])

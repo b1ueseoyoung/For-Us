@@ -32,6 +32,8 @@ private struct HelloView: View {
     @State private var met = false
     @State private var closed = false
     @State private var failed = false
+    @State private var early = false
+    @State private var way = Way.google
     @State private var busy = false
     @State private var reading = false
 
@@ -54,15 +56,16 @@ private struct HelloView: View {
         .background { rings.accessibilityHidden(true) }
         .alert("아직 로그인할 수 없는 빌드예요", isPresented: $closed) {}
         .alert("로그인하지 못했어요. 잠시 뒤에 다시 해 볼까요?", isPresented: $failed) {}
+        .alert("\(way == .kakao ? "카카오" : "Google") 로그인은 아직 준비 중이에요", isPresented: $early) {}
         .sheet(isPresented: $reading) { NavigationStack { PrivacyView() } }
         .onAppear { withAnimation(calm ? nil : .timingCurve(0.2, 0.8, 0.2, 1, duration: 1.1)) { met = true } }
     }
     private func sign(_ way: Way) {
         guard let door = store.door else { closed = true; return }
-        busy = true
+        busy = true; self.way = way
         Task {
             defer { busy = false }
-            do { if let user = try await door.enter(way) { await store.entered(user) } } catch { failed = true }
+            do { if let user = try await door.enter(way) { await store.entered(user) } } catch RelayError.notFound { early = true } catch { failed = true }
         }
     }
 
