@@ -9,3 +9,5 @@ server/supabase/functions/.env
 ios/Config.local.xcconfig
 ios/*/Info.plist
 ios/*/*.entitlements
+*.p12
+*.jks

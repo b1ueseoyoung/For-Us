@@ -119,8 +119,12 @@ jobs:
           mkdir -p "$RUNNER_TEMP/out"
           sh android/setup.sh
           set -o pipefail
-          (cd android && gradle --console=plain :app:assembleRelease 2>&1) | tee "$RUNNER_TEMP/out/build.log"
-          ls -l android/app/build/outputs/apk/release | tee -a "$RUNNER_TEMP/out/build.log"
+          # Play 에 올릴 파일까지 한 번 쓰고 버릴 열쇠로 만들어 본다
+          export ANDROID_KEY_FILE="$RUNNER_TEMP/try.p12" ANDROID_KEY_PASSWORD=only-for-this-run
+          keytool -genkeypair -keystore "$ANDROID_KEY_FILE" -storetype PKCS12 -alias upload -keyalg RSA -keysize 2048 -validity 1 -dname CN=ForUS -storepass "$ANDROID_KEY_PASSWORD" 2>/dev/null
+          (cd android && gradle --console=plain :app:assembleRelease :app:bundleRelease 2>&1) | tee "$RUNNER_TEMP/out/build.log"
+          ls -l android/app/build/outputs/apk/release android/app/build/outputs/bundle/release | tee -a "$RUNNER_TEMP/out/build.log"
+          jarsigner -verify android/app/build/outputs/bundle/release/app-release.aab | tee -a "$RUNNER_TEMP/out/build.log" | grep "jar verified"
       - name: 결과 남기기
         if: ${{ !cancelled() }}
         run: |

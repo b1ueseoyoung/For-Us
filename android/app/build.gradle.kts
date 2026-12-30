@@ -16,6 +16,9 @@ fun firebase(): String {
     return "\"${all.at("project_info").at("project_id")}|${app.at("client_info").at("mobilesdk_app_id")}|${(app.at("api_key") as List<*>).first().at("current_key")}\""
 }
 
+// Play 에 올릴 파일을 서명하는 열쇠. 없으면 서명하지 않은 배포용 파일이 나온다
+val upload: String? = providers.environmentVariable("ANDROID_KEY_FILE").orNull
+
 android {
     namespace = "com.b1ueseoyoung.forus"
     compileSdk { version = release(37) { minorApiLevel = 1 } }
@@ -23,15 +26,22 @@ android {
         applicationId = "com.b1ueseoyoung.forus"
         minSdk = 29
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = providers.gradleProperty("forus.build").orNull?.toInt() ?: 1
+        versionName = providers.gradleProperty("forus.version").orNull ?: "1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "HOST", given("forus.host"))
         buildConfigField("String", "KEY", given("forus.key"))
         buildConfigField("String", "SHOP", given("forus.shop"))
         buildConfigField("String", "FIREBASE", firebase())
     }
-    buildTypes { release { isMinifyEnabled = true; isShrinkResources = true; proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt")) } }
+    if (upload != null) signingConfigs { create("play") {
+        storeFile = file(upload); keyAlias = "upload"
+        providers.environmentVariable("ANDROID_KEY_PASSWORD").orNull.let { storePassword = it; keyPassword = it }
+    } }
+    buildTypes { release {
+        isMinifyEnabled = true; isShrinkResources = true; proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+        if (upload != null) signingConfig = signingConfigs.getByName("play")
+    } }
     buildFeatures { compose = true; buildConfig = true }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     // 개인정보 처리방침은 아이폰 앱과 같은 파일을 담는다

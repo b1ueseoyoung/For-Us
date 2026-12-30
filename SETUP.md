@@ -87,6 +87,7 @@ forus.key=Supabase 의 publishable key
 1. [AI Studio](https://aistudio.google.com) 에서 API 키를 만들고 **결제를 연결합니다.** 무료 등급은 보낸 글이 학습에 쓰일 수 있어서 약속한 내용과 어긋납니다.
 2. 프로젝트의 **Logs(기록)** 를 끕니다. 2026년 10월 26일 뒤에 만든 프로젝트는 처음부터 켜져 있습니다. 앱도 요청마다 기록하지 말라고(`store: false`) 보냅니다.
 3. Supabase Secrets 에 `GEMINI_KEY` 를 넣습니다.
+4. AI 의 정확도를 재려면 같은 키를 GitHub 저장소의 Settings → Secrets and variables → Actions 에도 `GEMINI_KEY` 라는 Secret 으로 넣습니다. 제목에 `[정확도]` 가 들어간 커밋을 `app` 에 올리면 `eval/` 의 시험 문장으로 재서 결과를 남깁니다. 시험 문장은 모두 지어낸 것입니다.
 
 **나이.** [Google 의 약관](https://ai.google.dev/gemini-api/terms)은 18세 미만이 쓸 만한 앱에 이 AI 를 쓰지 못하게 합니다. 그래서 AI 를 켤 때 생일을 묻고, 만 18세 이상이라고 확인한 계정의 부탁만 서버가 받습니다. 대화는 만 14세부터 쓸 수 있으므로, 이렇게 나누는 것으로 약관에 맞는지는 앱을 내놓기 전에 확인해 주세요. 가장 확실한 방법은 앱 전체를 만 18세 이상으로 두는 것입니다.
 
@@ -142,9 +143,37 @@ Google 은 유료 등급에서도 부정 사용을 막으려고 보낸 글을 �
 **Google Play**
 
 1. [Play Console](https://play.google.com/console) 에 개발자로 등록합니다. 개인 계정은 테스터 12명이 14일 동안 이어서 써 본 뒤에야 정식으로 내놓을 수 있습니다([Google 의 안내](https://support.google.com/googleplay/android-developer/answer/14151465)).
-2. 구독은 Play Console 에 한 달 3,900원, 1년 29,000원 상품을 만들고, RevenueCat 에 Play Store 앱을 추가해 같은 `pro` 에 붙입니다. 공개 키(`goog_` 로 시작)를 `android/gradle.properties` 의 `forus.shop` 에 적습니다.
+2. 올릴 파일을 서명할 열쇠를 이 PC 에서 만듭니다. 비밀번호를 물으면 직접 지어서 적고, 만든 `upload.p12` 와 비밀번호는 안전한 곳에 따로 보관합니다. JDK 가 있어야 합니다.
+
+   ```sh
+   keytool -genkeypair -keystore upload.p12 -storetype PKCS12 -alias upload -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=ForUS"
+   ```
+3. GitHub 저장소의 Settings → Secrets and variables → Actions 에 Secret 두 개를 넣습니다. `ANDROID_KEY_PASSWORD` 는 위에서 지은 비밀번호이고, `ANDROID_KEY` 는 파일을 글자로 바꾼 것입니다. PowerShell 에서 아래를 실행하면 복사됩니다.
+
+   ```powershell
+   [Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD\upload.p12")) | Set-Clipboard
+   ```
+4. `play-0.1.0` 처럼 `play-` 로 시작하는 태그를 올리면 Actions 의 play 에 `ForUS-play` 파일이 생깁니다. 안에 든 `app-release.aab` 를 Play Console 의 **내부 테스트**에 올립니다. 내부 테스트는 [100명까지, 12명을 채우지 않고도](https://support.google.com/googleplay/android-developer/answer/9845334) 할 수 있습니다.
+5. Play Console 의 앱 콘텐츠에 적을 것입니다.
+
+   | 항목 | 적을 것 |
+   |---|---|
+   | 카테고리 | 커뮤니케이션 |
+   | 개인정보처리방침 | `https://<GitHub 이름>.github.io/For-Us/privacy.html` |
+   | 계정 삭제 주소 | `https://<GitHub 이름>.github.io/For-Us/delete.html` |
+   | 데이터 보안: 모으는 것 | 이메일, 사용자 ID, 이름, 메시지, 사진, 구매 내역, 기기 번호. 전송할 때 암호화하고, 지워 달라고 할 수 있음 |
+   | 사용자 제작 콘텐츠 | 있음. 앱 안에서 신고와 차단(연결 끊기)을 할 수 있음 |
+   | 앱 액세스 | 두 사람이 연결해야 쓸 수 있으므로 심사용 계정 두 개와 연결하는 방법을 적음 |
+6. 구독은 Play Console 에 한 달 3,900원, 1년 29,000원 상품을 만들고, RevenueCat 에 Play Store 앱을 추가해 같은 `pro` 에 붙입니다. 공개 키(`goog_` 로 시작)를 `android/gradle.properties` 의 `forus.shop` 에 적습니다.
 
 ## 내놓기 전에
 
-- `legal/privacy.md` 에 운영자 이름, 연락처, 시행일을 적고, 누구나 볼 수 있는 웹 주소에도 올립니다. 초안이므로 법률 검토를 받으세요.
+- `legal/` 의 개인정보 처리방침, 이용약관, 계정 지우기에 운영자 이름, 연락처, 시행일을 적습니다. 초안이므로 법률 검토를 받으세요.
+- 저장소의 Settings → Pages 에서 **Source 를 GitHub Actions** 로 고릅니다. 그 뒤로는 `main` 의 `legal/` 이 바뀔 때마다 `https://<GitHub 이름>.github.io/For-Us/` 에 올라갑니다.
+- 구독을 켜려면 App Store Connect 의 사용권 계약(EULA)에 `legal/terms.md` 를 넣습니다.
+- 신고는 Supabase 의 SQL Editor 에서 봅니다. 확인한 뒤 그 계정을 막으려면 Authentication → Users 에서 `about` 의 번호를 찾아 Ban 하거나 지웁니다.
+
+  ```sql
+  select at, why, kind, said, said_at, from_user, about from public.flags order by at desc;
+  ```
 - 앱을 내놓은 뒤 App Store 주소를 Supabase Secrets 의 `STORE_URL` 에 넣으면, 앱이 없는 사람이 초대 링크를 눌렀을 때 그리로 갑니다. Play 스토어 주소는 `PLAY_URL` 에 넣습니다.
